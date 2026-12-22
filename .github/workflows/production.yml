@@ -242,7 +242,7 @@ jobs:
           import hashlib, json, os, re
           from pathlib import Path
           root=Path(os.environ["RUNNER_TEMP"])/"release"
-          allowed={"README.md","publication.json","state.tar.gz.enc","state.tar.gz.enc.sha256","lists/hosts","lists/adguard.txt"} | {"monitoring/"+n for n in ("hero.svg","status.svg","coverage.svg","history.svg","reputation.svg","registry.svg","latest.json","history.json")}
+          allowed={"README.md","publication.json","state.tar.gz.enc","state.tar.gz.enc.sha256","lists/hosts","lists/adguard.txt"} | {"monitoring/"+n for n in ("hero.svg","status.svg","coverage.svg","history.svg","reputation.svg","registry.svg","latest.json","history.json","candidate-rotation.json")}
           actual={str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
           if actual!=allowed or any(p.is_symlink() for p in root.rglob("*")):
               raise SystemExit("Unexpected release content")
