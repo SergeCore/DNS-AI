@@ -1,0 +1,24 @@
+{
+  "changed": false,
+  "domains": 213,
+  "files": {
+    "README.md": "ed8bdf5fbec225078d472334516eae49bb1dc6756aca94a6bcb0059db95eb98f",
+    "lists/adguard.txt": "36114aeb1313a0f2b6f915cd99e3174766591f6e79f6ea3b56bc0563ea34b050",
+    "lists/hosts": "ce14a9fc81bbaaac079beb7ddd95c3473c4f50483de1383ee1d4dd0feea47db8",
+    "monitoring/candidate-rotation.json": "09865abb99ac1546919c2dc58916116aa8023ae760749657e8e1cfddc65fecaa",
+    "monitoring/coverage.svg": "e4eadb6530683d2c477c9e4c0531aed28bda4fbf17f2919e859a2ac2c8c6b62f",
+    "monitoring/hero.svg": "6d38a9a5655e2b24688d520767f4b66488bd58be4a76efe1f497390777483d11",
+    "monitoring/history.json": "34aec68c6c074d433a2f9d1f3d6d2059a45949f39f472aa5e021302346e37733",
+    "monitoring/history.svg": "0574778799c73b1cc91416c6fc8ffd58b1106891bf414cc46cc1cc3d59fa3ba2",
+    "monitoring/latest.json": "7fa51ed9bd44e7b7dc3c8eaadd8ddf2e527569f6e2d0d58db7282490598d7b4e",
+    "monitoring/registry.svg": "727962f04ecf9eca84a1b5fab8500e0da3f92c33022aa9f7d3b649d4b933bb2f",
+    "monitoring/reputation.svg": "8be80e1fd5917bd589089a3859cffd834ba46c25fc18c39515674857d24797ac",
+    "monitoring/status.svg": "dca7a4e30da4c8991fdbd3e0a030b7b94d5bc421bc73091c9663c0106a2b6f3a",
+    "state.tar.gz.enc": "dc3a44451bd3bce6aa72ecec031dd88b5802a8167c0c6ef576306e7b43ff8174",
+    "state.tar.gz.enc.sha256": "a0a29533cb488b3c794cbab5a1c1d8d54a7a013676e96f5e47943f43d4a745f1"
+  },
+  "pairs": 597,
+  "revision": "0581cad86420bdef",
+  "run_id": "51144403803-1",
+  "status": "publish"
+}
