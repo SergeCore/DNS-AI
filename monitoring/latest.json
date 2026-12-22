@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-22T19:35:41.878906+00:00",
+  "time": "2026-12-22T19:57:42.616617+00:00",
   "publication": "publish",
   "counts": {
     "published_domains": 213,
@@ -20,16 +20,16 @@
     "total_groups": 77,
     "sampled_groups": 24,
     "unsampled_groups": 53,
-    "tls_ok_groups": 11,
+    "tls_ok_groups": 15,
     "services": 12
   },
   "existing_audit": {
     "sampled": 32,
-    "tls_ok": 11,
-    "tls_failed": 21
+    "tls_ok": 17,
+    "tls_failed": 15
   },
   "waitlist": {
-    "total_waiting": 777,
+    "total_waiting": 779,
     "quarantined": 0,
     "promoted": 0,
     "archived_candidates": 190
@@ -37,8 +37,8 @@
   "resilience": {
     "published_pairs": 597,
     "sampled_pairs": 50,
-    "tls_verified_pairs": 21,
-    "unverified_pairs": 29,
+    "tls_verified_pairs": 28,
+    "unverified_pairs": 22,
     "suspected_pairs": 50
   },
   "feed_integrity": {
@@ -65,7 +65,7 @@
     "donor_unique_ips": 9,
     "published_unique_ips": 10,
     "new_unique_ips": 4,
-    "donor_pairs": 209
+    "donor_pairs": 211
   },
   "security_signals": {
     "blocked_by_policy": 0,
@@ -494,84 +494,89 @@
       "records": 597,
       "quarantined": 0,
       "time": "2026-12-22T19:35:41.878906+00:00"
+    },
+    {
+      "records": 597,
+      "quarantined": 0,
+      "time": "2026-12-22T19:57:42.616617+00:00"
     }
   ],
   "pair_history": [
     {
       "total": 151,
-      "ok": 134,
-      "single": 8,
-      "repeated": 2,
-      "unknown": 7,
-      "stale": 128,
-      "success_percent": 93,
-      "coverage_percent": 95,
+      "ok": 120,
+      "single": 9,
+      "repeated": 5,
+      "unknown": 17,
+      "stale": 111,
+      "success_percent": 90,
+      "coverage_percent": 89,
       "name": "Gemini / Google AI"
     },
     {
       "total": 111,
-      "ok": 99,
-      "single": 2,
-      "repeated": 3,
+      "ok": 93,
+      "single": 4,
+      "repeated": 7,
       "unknown": 7,
-      "stale": 95,
-      "success_percent": 95,
+      "stale": 88,
+      "success_percent": 89,
       "coverage_percent": 94,
       "name": "DeepL"
     },
     {
       "total": 109,
       "ok": 94,
-      "single": 3,
+      "single": 6,
       "repeated": 3,
-      "unknown": 9,
-      "stale": 88,
-      "success_percent": 94,
-      "coverage_percent": 92,
+      "unknown": 6,
+      "stale": 83,
+      "success_percent": 91,
+      "coverage_percent": 94,
       "name": "ChatGPT / OpenAI"
     },
     {
       "total": 66,
       "ok": 51,
-      "single": 1,
-      "repeated": 10,
-      "unknown": 4,
+      "single": 2,
+      "repeated": 12,
+      "unknown": 1,
       "stale": 49,
-      "success_percent": 82,
-      "coverage_percent": 94,
+      "success_percent": 78,
+      "coverage_percent": 98,
       "name": "Claude / Anthropic"
     },
     {
       "total": 46,
-      "ok": 27,
-      "single": 0,
-      "repeated": 10,
-      "unknown": 9,
-      "stale": 25,
-      "success_percent": 73,
-      "coverage_percent": 80,
+      "ok": 29,
+      "single": 1,
+      "repeated": 13,
+      "unknown": 3,
+      "stale": 24,
+      "success_percent": 67,
+      "coverage_percent": 93,
       "name": "Cursor"
     },
     {
       "total": 37,
-      "ok": 33,
+      "ok": 31,
       "single": 0,
-      "repeated": 2,
-      "unknown": 2,
-      "stale": 31,
-      "success_percent": 94,
-      "coverage_percent": 95,
+      "repeated": 3,
+      "unknown": 3,
+      "stale": 29,
+      "success_percent": 91,
+      "coverage_percent": 92,
       "name": "JetBrains AI"
     },
     {
       "total": 32,
-      "ok": 31,
+      "ok": 30,
       "single": 0,
       "repeated": 0,
-      "unknown": 1,
-      "stale": 30,
+      "unknown": 2,
+      "stale": 29,
       "success_percent": 100,
-      "coverage_percent": 97,
+      "coverage_percent": 94,
       "name": "Grok / xAI"
     },
     {

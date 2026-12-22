@@ -1,6 +1,6 @@
 # DNS-AI Observatory
 
-**Список проверен и опубликован** · 22.12.2026 22:35 (UTC+3)
+**Список проверен и опубликован** · 22.12.2026 22:57 (UTC+3)
 
 **[AdGuard](lists/adguard.txt) · [Hosts](lists/hosts) · [Проверки CI](https://github.com/SergeCore/DNS-AI/actions/workflows/production.yml)**
 
