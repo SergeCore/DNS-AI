@@ -23,6 +23,10 @@ def render_readme(metrics):
                        else 'нет доверенного замера')
         for name, key in [('Беларусь', 'belarus'), ('Россия', 'russia')]
     )
+    q=metrics.get('qualification')
+    qualification = (f"\nРабочие пары: **{metric('qualification','working_pairs')}**; кандидаты на повторную проверку: **{metric('qualification','excluded_pairs')}**. "
+                     f"Домены без подтверждённой пары: **{metric('qualification','uncovered_domains')}**. "
+                     "Публикация ограничена набором положительной TLS-квалификации; региональная доступность не гарантируется.\n" if q else '')
     return f"""# DNS-AI Observatory
 
 **{status}** · {stamp}
@@ -30,7 +34,7 @@ def render_readme(metrics):
 **[AdGuard](lists/adguard.txt) · [Hosts](lists/hosts) · [Проверки CI](https://github.com/SergeCore/DNS-AI/actions/workflows/production.yml)**
 
 Домены: **{metric('counts', 'published_domains')}** · DNS-пары: **{metric('counts', 'published_pairs')}** · IP: **{metric('infrastructure', 'unique_ips')}**.
-
+{qualification}
 ![Сводка](monitoring/status.svg)
 
 ## История проверок и DNS-покрытие

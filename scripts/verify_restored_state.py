@@ -11,7 +11,8 @@ from pathlib import Path
 import re
 import sys
 
-from validate_public_release import FILES
+from validate_public_release import FILES, QUALIFIED_FILES
+from qualification import CONTINUITY
 from coverage_layout import DETAIL_FILES
 
 
@@ -56,7 +57,7 @@ def verify(root, public):
     manifest = read_object(regular(public, 'publication.json', 100_000))
     files = manifest.get('files')
     # Accept only the complete old or new fixed public inventory for continuity.
-    require(isinstance(files, dict) and set(files) in (expected, expected | DETAIL_FILES), 'invalid manifest inventory')
+    require(isinstance(files, dict) and set(files) in (expected, expected | DETAIL_FILES, QUALIFIED_FILES - {'publication.json'}), 'invalid manifest inventory')
     expected = set(files)
     for name in sorted(expected):
         path = regular(public, name, 160_000_000 if name == 'state.tar.gz.enc' else 20_000_000)
@@ -65,9 +66,10 @@ def verify(root, public):
     checksum = regular(public, 'state.tar.gz.enc.sha256', 100).read_bytes()
     require(checksum == (files['state.tar.gz.enc'] + '  state.tar.gz.enc\n').encode('ascii'),
             'ciphertext checksum mismatch')
+    engine = read_object(regular(public,CONTINUITY,100_000)) if CONTINUITY in files else None
     for name in ('hosts', 'adguard.txt'):
         previous = regular(root, 'previous/' + name, 20_000_000)
-        require(digest(previous) == files['lists/' + name], 'restored DNS file differs')
+        require(digest(previous) == (engine['files'][name] if engine else files['lists/' + name]), 'restored DNS file differs')
 
     decision = read_object(regular(root, 'previous/last-decision.json', 20_000_000))
     aggregate = read_object(regular(public, 'monitoring/latest.json', 20_000_000))
@@ -75,18 +77,29 @@ def verify(root, public):
     require(isinstance(run_id, str) and re.fullmatch(r'[0-9]+-[0-9]+', run_id)
             and decision.get('run_id') == run_id, 'restored run identity mismatch')
     require(manifest.get('status') in ('publish', 'hold')
-            and decision.get('status') == manifest['status'] == aggregate.get('publication'),
+            and decision.get('status') == (engine['status'] if engine else manifest['status'])
+            and manifest['status'] == aggregate.get('publication'),
             'restored decision mismatch')
     counts = aggregate.get('counts')
     require(isinstance(counts, dict), 'aggregate counts missing')
     rows = [s.split() for s in regular(public, 'lists/hosts', 20_000_000)
             .read_text(encoding='ascii').splitlines() if s.strip() and not s.startswith('#')]
     require(all(len(row) == 2 for row in rows), 'invalid public hosts row')
+    if engine:
+        source_rows=[s.split() for s in regular(root,'previous/hosts',20_000_000).read_text(encoding='ascii').splitlines() if s.strip() and not s.startswith('#')]
+        require(all(len(r)==2 for r in source_rows), 'invalid engine source row')
+        require(len(source_rows)==engine.get('pairs') and len({r[1] for r in source_rows})==engine.get('domains'), 'engine source totals mismatch')
+        source_revision=hashlib.sha256(('\n'.join(sorted(' '.join(r) for r in source_rows))+'\n').encode('ascii')).hexdigest()[:16]
+        require(source_revision==engine.get('revision') and {tuple(r) for r in rows}<={tuple(r) for r in source_rows}, 'public feed is not a qualified source subset')
+
     normalized = sorted(' '.join(row) for row in rows)
     revision = hashlib.sha256(('\n'.join(normalized) + '\n').encode('ascii')).hexdigest()[:16]
     require(manifest.get('revision') == revision, 'public hosts revision mismatch')
     for k, num in (('pairs', len(rows)), ('domains', len({r[1] for r in rows}))):
-        values = (manifest.get(k), counts.get('published_' + k), decision.get('published_' + k))
+        values = (manifest.get(k), counts.get('published_' + k))
+        if engine:
+            require(engine.get('run_id')==run_id and decision.get('published_'+k)==engine.get(k), 'restored engine counts mismatch')
+        else: values += (decision.get('published_' + k),)
         require(all(type(v) is int and v == num for v in values), 'restored counts mismatch')
 
 

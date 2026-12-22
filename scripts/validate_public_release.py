@@ -18,8 +18,10 @@ from dashboard_readme import render_readme
 from service_scope_chart import render_service_scope_svg
 from coverage_layout import SERVICES, render_coverage
 from cycle_metrics import render_audit, render_history
+from qualification import CONTINUITY, render_status, read_policy
 
 METRICS = {
+    "qualification": "candidate_pairs working_pairs excluded_pairs candidate_domains uncovered_domains",
     "counts": "published_domains published_pairs verified_new quarantined_new retired_old",
     "infrastructure": "unique_ips unique_domains mapping_count tested_ips untested_ips tls_ok_ips",
     "service_ip_matrix": "total_groups sampled_groups unsampled_groups tls_ok_groups services",
@@ -104,6 +106,8 @@ CHARTS = set(SVG_LABELS)
 FILES = {'README.md', 'publication.json', 'state.tar.gz.enc', 'state.tar.gz.enc.sha256',
          'lists/hosts', 'lists/adguard.txt', 'monitoring/latest.json', 'monitoring/history.json',
          'monitoring/candidate-rotation.json'} | {'monitoring/'+n+'.svg' for n in CHARTS}
+
+QUALIFIED_FILES = FILES | {CONTINUITY}
 
 def need(condition, category):
     if not condition:
@@ -230,7 +234,7 @@ def file_sha(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
-def validate(root, run_id):
+def validate(root, run_id, policy=None, require_qualified=False):
     root = Path(root)
     need(root.is_dir() and not root.is_symlink() and re.fullmatch(r'[1-9][0-9]{0,19}-[1-9][0-9]{0,8}',run_id), 'invalid input')
     actual = set()
@@ -240,18 +244,20 @@ def validate(root, run_id):
         if stat.S_ISDIR(st.st_mode):
             need(name in {'monitoring','lists'}, 'unexpected release directory')
         else:
-            need(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and name in FILES, 'unexpected release member')
+            need(stat.S_ISREG(st.st_mode) and st.st_nlink == 1 and name in QUALIFIED_FILES, 'unexpected release member')
             limit = 160_000_000 if name == 'state.tar.gz.enc' else 8_000_000 if name.startswith('lists/') else 1_000_000
             need(0 < st.st_size <= limit, 'invalid file size')
             actual.add(name)
-    need(actual == FILES, 'incomplete release')
+    qualified = actual == QUALIFIED_FILES
+    need(qualified or (not require_qualified and actual == FILES), 'incomplete release')
+    allowed = QUALIFIED_FILES if qualified else FILES
     m = jread(root/'publication.json')
     mf = {'status','changed','domains','pairs','revision','run_id','files'}
     keys(m, mf, mf)
     need(m['run_id']==run_id and m['status'] in ('publish','hold') and type(m['changed']) is bool and re.fullmatch(r'[0-9a-f]{16}',m['revision']), 'invalid release identity')
     need(m['status'] != 'hold' or not m['changed'], 'HOLD cannot change feed')
     need(all(type(m[k]) is int and 0 < m[k] <= 1_000_000 for k in ('domains','pairs')), 'invalid release counts')
-    keys(m['files'], FILES-{'publication.json'}, FILES-{'publication.json'})
+    keys(m['files'], allowed-{'publication.json'}, allowed-{'publication.json'})
     for k,digest in m['files'].items():
         need(file_sha(root/k)==digest, 'release hash mismatch')
     state = root/'state.tar.gz.enc'
@@ -265,9 +271,22 @@ def validate(root, run_id):
     rotation = jread(root/'monitoring/candidate-rotation.json')
     keys(rotation, ROTATION, ('observed_events','candidate_transitions'))
     need(all(type(v) is int and num(v) for v in rotation.values()), 'unexpected rotation metric')
-    for name in CHARTS - {'hero', 'coverage', 'reputation', 'registry', 'history'}: validate_svg(root/('monitoring/'+name+'.svg'))
+    for name in CHARTS - {'hero', 'coverage', 'reputation', 'registry', 'history', 'status'}: validate_svg(root/('monitoring/'+name+'.svg'))
+    if not qualified: validate_svg(root/'monitoring/status.svg')
     validate_readme((root/'README.md').read_text(encoding='utf-8'), dashboard, rotation)
     pairs = validate_feeds(root, m)
+    if qualified:
+        q=dashboard.get('qualification',{})
+        need(set(q)==set(METRICS['qualification'].split()) and all(type(v) is int and v>=0 for v in q.values()), 'qualification counters')
+        need(q['working_pairs']==m['pairs'] and q['working_pairs']+q['excluded_pairs']==q['candidate_pairs'] and q['candidate_domains']==m['domains']+q['uncovered_domains'], 'qualification totals')
+        engine=jread(root/CONTINUITY)
+        keys(engine, ('run_id','status','pairs','domains','revision','files'), ('run_id','status','pairs','domains','revision','files'))
+        need(engine['run_id']==m['run_id'] and engine['status'] in ('publish','hold') and engine['pairs']==q['candidate_pairs'] and engine['domains']==q['candidate_domains'] and re.fullmatch(r'[0-9a-f]{16}',engine['revision']), 'engine continuity')
+        keys(engine['files'],('hosts','adguard.txt'),('hosts','adguard.txt'))
+        need(all(type(v) is str and re.fullmatch(r'[0-9a-f]{64}',v) for v in engine['files'].values()), 'engine continuity hashes')
+        if policy is not None: need(pairs<=read_policy(policy), 'unqualified published pair')
+        elif require_qualified: raise ValueError('missing qualification policy')
+        need((root/'monitoring/status.svg').read_text(encoding='utf-8')==render_status(dashboard), 'qualification status chart mismatch')
     need((root/'monitoring/history.svg').read_text(encoding='utf-8') == render_history(dashboard), 'history chart mismatch')
     for name in ('reputation','registry'):
         need((root/('monitoring/'+name+'.svg')).read_text(encoding='utf-8') == render_audit(dashboard,name), 'audit chart mismatch')
@@ -320,9 +339,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--run-id',required=True)
+    parser.add_argument('--qualification-policy',type=Path)
+    parser.add_argument('--require-qualified',action='store_true')
     args = parser.parse_args()
     try:
-        validate(args.root,args.run_id)
+        validate(args.root,args.run_id,args.qualification_policy,args.require_qualified)
     except (ValueError,TypeError,KeyError,OSError,ET.ParseError,RecursionError):
         parser.exit(1,'Public release validation failed; contents withheld.\n')
     print('Public release validated.')

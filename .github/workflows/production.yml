@@ -298,11 +298,16 @@ jobs:
             exit 1
           fi
           echo "Validated release prepared; private state encrypted."
+      - name: Apply positive client qualification (no key)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 "$RUNNER_TEMP/control/scripts/apply_qualification.py" --root "$RUNNER_TEMP/release" --policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --services "$RUNNER_TEMP/runtime/config/services.json" --prior-public "$RUNNER_TEMP/prior-public"
       - name: Check public contents before any artifact upload
         shell: bash
         run: |
           set -euo pipefail
-          python3 "$RUNNER_TEMP/control/scripts/validate_public_release.py" --root "$RUNNER_TEMP/release" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 "$RUNNER_TEMP/control/scripts/validate_public_release.py" --root "$RUNNER_TEMP/release" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --qualification-policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --require-qualified
       - name: Transfer validated public release
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
@@ -336,7 +341,7 @@ jobs:
           git -C "$RUNNER_TEMP/control" fetch -q --depth=1 https://github.com/SergeCore/DNS-AI.git "$GITHUB_SHA"
           git -C "$RUNNER_TEMP/control" checkout -q --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/control" rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 "$RUNNER_TEMP/control/scripts/validate_public_release.py" --root "$RUNNER_TEMP/release" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 "$RUNNER_TEMP/control/scripts/validate_public_release.py" --root "$RUNNER_TEMP/release" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --qualification-policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --require-qualified
       - name: Verify and publish atomically
         shell: bash
         env:
@@ -351,8 +356,8 @@ jobs:
           root=Path(os.environ["RUNNER_TEMP"])/"release"
           import sys
           sys.path.insert(0,str(Path(os.environ["RUNNER_TEMP"])/"control"/"scripts"))
-          from validate_public_release import FILES
-          allowed=FILES
+          from validate_public_release import QUALIFIED_FILES
+          allowed=QUALIFIED_FILES
           actual={str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
           if actual!=allowed or any(p.is_symlink() for p in root.rglob("*")):
               raise SystemExit("Unexpected release content")
