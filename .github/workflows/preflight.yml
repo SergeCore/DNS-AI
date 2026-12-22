@@ -3,7 +3,9 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/preflight.yml'
+      - '.github/workflows/**'
+      - 'scripts/**'
+      - 'tests/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,8 +14,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - name: Check public distribution runtime
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check public distribution runtime and publication tests
         shell: bash
         run: |
           set -euo pipefail
@@ -24,4 +28,6 @@ jobs:
           command -v git
           command -v sha256sum
           ldd --version | head -n 1
-          echo 'Public runtime preflight completed; production generation not enabled.'
+          python3 -c 'import cryptography'
+          python3 -m unittest discover -s tests -v
+          echo 'Public runtime preflight completed; production generation requires independent acceptance.'

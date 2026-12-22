@@ -16,7 +16,7 @@ Upstream source: [RussiaFancyLists](https://github.com/Noktomezo/RussiaFancyList
 
 [Provider health check](https://github.com/SergeCore/DNS-AI/actions/runs/51094724914) · [Compiled shadow workflow](https://github.com/SergeCore/DNS-AI/actions/workflows/compiled-shadow.yml)
 
-The encrypted compiled engine and historical seed have been uploaded and successfully decrypted by the public runner. The first live shadow failed; a diagnostic rerun is in progress. No production schedule or validated public feed has been enabled.
+The encrypted compiled engine and historical seed have been uploaded and successfully decrypted by the public runner. The first two live shadow runs failed within the compiled decision stage. A hardened diagnostic shadow is underway. No production schedule or validated public feed has been enabled. A public release must pass an explicit allowlist, semantic feed/aggregate checks and ciphertext integrity verification before upload; restored state must match the preceding public snapshot. The existing subscriptions remain unchanged.
 
 [Encrypted distribution](https://github.com/SergeCore/DNS-AI/tree/engine-distribution) · [First shadow run](https://github.com/SergeCore/DNS-AI/actions/runs/51104941734) · [Diagnostic shadow](https://github.com/SergeCore/DNS-AI/actions/runs/51106528639) · [Gated lifecycle workflow](https://github.com/SergeCore/DNS-AI/actions/workflows/production.yml)
 

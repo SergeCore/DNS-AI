@@ -100,4 +100,6 @@ def stage(root, output, engine, key):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('--root',type=Path,required=True); p.add_argument('--output',type=Path,required=True); p.add_argument('--engine',type=Path,required=True); a=p.parse_args()
-    stage(a.root,a.output,a.engine,bytes.fromhex(os.environ['DNS_AI_STATE_KEY']))
+    key = bytes.fromhex(os.environ.pop('DNS_AI_STATE_KEY'))
+    if len(key) != 32: raise ValueError('Invalid state key length')
+    stage(a.root,a.output,a.engine,key)
