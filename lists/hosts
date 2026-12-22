@@ -7,16 +7,16 @@
 # Adaptive availability monitoring and IP reputation checks.
 # Availability may vary by network and region.
 #
-# Generated: 22.12.2026 22:18:54 (UTC+3)
-# Last check: 22.12.2026 22:18:06 (UTC+3)
-# Last successful check: 22.12.2026 22:18:06 (UTC+3)
+# Generated: 22.12.2026 22:36:32 (UTC+3)
+# Last check: 22.12.2026 22:35:41 (UTC+3)
+# Last successful check: 22.12.2026 22:35:41 (UTC+3)
 # Last DNS change: 03.12.2026 08:10:27 (UTC+3)
 #
 # Status: PUBLISH
 # Domains: 213
 # DNS records: 597
 # Unique IPs: 10
-# Run ID: 51146078423-1
+# Run ID: 51149843374-1
 #
 # Windows: after updating the system hosts file, open Command Prompt
 # as administrator and run the following command to clear the DNS cache:

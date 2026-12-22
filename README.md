@@ -1,121 +1,21 @@
 # DNS-AI Observatory
 
-**Последний завершённый цикл DNS-AI.**
+**Список проверен и опубликован** · 22.12.2026 22:35 (UTC+3)
 
-Дата измерения: 2026-12-22T19:18:06.271575+00:00
+**[AdGuard](lists/adguard.txt) · [Hosts](lists/hosts) · [Проверки CI](https://github.com/SergeCore/DNS-AI/actions/workflows/production.yml)**
 
-Домены: 213 · DNS-пары: 597.
-
-Показатели относятся к последнему завершённому циклу. Неизмеренное не считается отказом.
-
-## DNS-AI
-
-![DNS-AI](monitoring/hero.svg)
-
-## Сводка
+Домены: **213** · DNS-пары: **597** · IP: **10**.
 
 ![Сводка](monitoring/status.svg)
 
-## Доступность
+## Доступность сервисов
 
-![Доступность](monitoring/coverage.svg)
+![Доступность и давность проверок](monitoring/coverage.svg)
 
-## История
+Накопленные проверки, не гарантия текущей доступности. Беларусь: нет доверенного замера · Россия: нет доверенного замера.
+
+## История публикаций
 
 ![История](monitoring/history.svg)
 
-## Аудит IP
-
-![Аудит IP](monitoring/registry.svg)
-
-## Репутация
-
-![Репутация](monitoring/reputation.svg)
-
-## Жизненный цикл IP
-
-| Метрика | Значение |
-|---|---:|
-| active | 10 |
-| standby | 2 |
-| candidate | 0 |
-| pending_validation | 2 |
-| quarantined | 0 |
-| retired | 0 |
-
-## Резерв
-
-| Метрика | Значение |
-|---|---:|
-| total_waiting | 777 |
-| quarantined | 0 |
-| promoted | 0 |
-| archived_candidates | 190 |
-
-## Устойчивость
-
-| Метрика | Значение |
-|---|---:|
-| published_pairs | 597 |
-| sampled_pairs | 48 |
-| tls_verified_pairs | 20 |
-| unverified_pairs | 28 |
-| suspected_pairs | 49 |
-
-## Донор
-
-| Метрика | Значение |
-|---|---:|
-| donor_unique_ips | 9 |
-| published_unique_ips | 10 |
-| new_unique_ips | 4 |
-| donor_pairs | 209 |
-
-## Бюджет проверок
-
-| Метрика | Значение |
-|---|---:|
-| logical_checks | 66 |
-| actual_requests | 48 |
-| deferred_requests | 0 |
-| cache_hits | 18 |
-| max_requests | 80 |
-
-## Целостность
-
-| Метрика | Значение |
-|---|---:|
-| published_pairs | 597 |
-| previous_pairs | 597 |
-| retirements | 0 |
-| additions | 0 |
-| unexplained_removals | 0 |
-| unverified_additions | 0 |
-| duplicate_pairs | 0 |
-
-## Региональные измерения
-
-- russia: доверенный узел не подключён
-- belarus: доверенный узел не подключён
-
-[Метрики JSON](monitoring/latest.json) · [История JSON](monitoring/history.json)
-
-## Ротация донора
-
-| Показатель | Значение |
-|---|---:|
-| added_pairs | 503 |
-| removed_pairs | 509 |
-| unchanged_pairs | 414 |
-| removed_still_active | 25 |
-| removed_with_repeated_failures | 1 |
-| events_dropped | 0 |
-| observed_events | 2922 |
-| candidate_transitions | 4 |
-
-[Агрегированная ротация](monitoring/candidate-rotation.json)
-
-## Списки DNS
-
-- [AdGuard](lists/adguard.txt)
-- [Hosts](lists/hosts)
+[Репутация IP](monitoring/reputation.svg) · [Аудит IP](monitoring/registry.svg) · [Метрики](monitoring/latest.json) · [История JSON](monitoring/history.json) · [Ротация](monitoring/candidate-rotation.json) · [Целостность публикации](publication.json)
