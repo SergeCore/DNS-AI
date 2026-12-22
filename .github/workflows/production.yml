@@ -1,5 +1,9 @@
 name: Public DNS lifecycle
 on:
+  schedule:
+    # Match the established upstream cadence; sweep all retained IPs once daily.
+    - cron: '0 1-23/3 * * *'
+    - cron: '15 5 * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -313,7 +317,7 @@ jobs:
           rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/diagnostics-env" "$RUNNER_TEMP/failed-stage" "$RUNNER_TEMP/stage.log" "$RUNNER_TEMP/decision-filetrace.log"
   publish:
     needs: stage
-    if: github.ref == 'refs/heads/main' && inputs.publish == true
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.publish == true)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
