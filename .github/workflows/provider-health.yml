@@ -1,0 +1,72 @@
+name: Provider credential health
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/provider-health.yml'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  provider-health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify provider access without exposing credentials
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          ABUSEIPDB_API_KEY: ${{ secrets.ABUSEIPDB_API_KEY }}
+          THREATFOX_API_KEY: ${{ secrets.THREATFOX_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+
+          class RejectRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          opener = urllib.request.build_opener(RejectRedirect())
+          ip = "8.8.8.8"
+          checks = (
+              ("VirusTotal", "VIRUSTOTAL_API_KEY",
+               "https://www.virustotal.com/api/v3/ip_addresses/" + ip,
+               "x-apikey", None,
+               lambda obj: obj.get("data", {}).get("id") == ip),
+              ("AbuseIPDB", "ABUSEIPDB_API_KEY",
+               "https://api.abuseipdb.com/api/v2/check?ipAddress=" + ip + "&maxAgeInDays=7",
+               "Key", None,
+               lambda obj: obj.get("data", {}).get("ipAddress") == ip),
+              ("ThreatFox", "THREATFOX_API_KEY",
+               "https://threatfox-api.abuse.ch/api/v1/",
+               "Auth-Key", {"query": "search_ioc", "search_term": ip, "exact_match": False},
+               lambda obj: obj.get("query_status") in ("ok", "no_result")),
+          )
+          failed = False
+          for name, env, url, header, payload, validate in checks:
+              key = os.environ.get(env, "")
+              if not key:
+                  status = "MISSING SECRET"
+              else:
+                  try:
+                      headers = {"Accept": "application/json", header: key}
+                      data = None
+                      if payload is not None:
+                          headers["Content-Type"] = "application/json"
+                          data = json.dumps(payload).encode()
+                      request = urllib.request.Request(url, data=data, headers=headers)
+                      with opener.open(request, timeout=15) as response:
+                          raw = response.read(1048577)
+                          status = ("PASS" if len(raw) <= 1048576 and validate(json.loads(raw))
+                                    else "UNEXPECTED RESPONSE")
+                  except urllib.error.HTTPError as error:
+                      status = "HTTP " + str(error.code)
+                  except Exception:
+                      status = "NETWORK OR RESPONSE ERROR"
+              print(name + ": " + status, flush=True)
+              failed |= status != "PASS"
+          sys.exit(int(failed))
+          PY
