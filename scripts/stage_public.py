@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from dashboard_readme import render_readme
+from service_scope_chart import render_service_scope_svg
 
 CONFIG = ('domains.txt', 'ip-denylist.json', 'ip-reputation.json', 'personal.hosts', 'required-domains.txt', 'services.json')
 STATE = ('hosts', 'adguard.txt', 'health.json', 'resilience.json', 'ip-waitlist.json', 'ip-registry.json', 'last-decision.json', 'candidate-rotation.json', 'history.json')
@@ -77,7 +78,10 @@ def stage(root, output, engine, key):
     preview=root/'public-preview'; aggregate=read_json(preview/'monitoring/latest.json')
     if (aggregate['counts']['published_pairs'],aggregate['counts']['published_domains'])!=(len(pairs),domains): raise ValueError('Dashboard mismatch')
     if aggregate['publication']!=decision['status']: raise ValueError('Dashboard decision mismatch')
-    for name in DASHBOARD: shutil.copyfile(preview/'monitoring'/name,output/'monitoring'/name)
+    for name in DASHBOARD:
+        if name != 'hero.svg':
+            shutil.copyfile(preview/'monitoring'/name,output/'monitoring'/name)
+    (output/'monitoring/hero.svg').write_text(render_service_scope_svg(pairs),encoding='utf-8')
     rotation=read_json(gen/'candidate-rotation.json')
     rotation_public={k:rotation[k] for k in ('added_pairs','removed_pairs','unchanged_pairs','removed_still_active','removed_with_repeated_failures','events_dropped') if type(rotation.get(k)) is int and rotation[k]>=0}
     rotation_public['observed_events']=len(rotation.get('events', []))

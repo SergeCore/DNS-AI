@@ -6,6 +6,8 @@
 
 ![Последние измерения DNS-AI](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/monitoring/status.svg)
 
+![Copilot и Meta Muse](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/monitoring/hero.svg)
+
 ## Доступность сервисов
 
 ![Доступность сервисов и давность проверок](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/monitoring/coverage.svg)

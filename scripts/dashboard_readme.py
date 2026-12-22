@@ -33,6 +33,8 @@ def render_readme(metrics):
 
 ![Сводка](monitoring/status.svg)
 
+![Copilot и Meta Muse](monitoring/hero.svg)
+
 ## Доступность сервисов
 
 ![Доступность и давность проверок](monitoring/coverage.svg)

@@ -15,6 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from dashboard_readme import render_readme
+from service_scope_chart import render_service_scope_svg
 
 METRICS = {
     "counts": "published_domains published_pairs verified_new quarantined_new retired_old",
@@ -246,9 +247,10 @@ def validate(root, run_id):
     rotation = jread(root/'monitoring/candidate-rotation.json')
     keys(rotation, ROTATION, ('observed_events','candidate_transitions'))
     need(all(type(v) is int and num(v) for v in rotation.values()), 'unexpected rotation metric')
-    for name in CHARTS: validate_svg(root/('monitoring/'+name+'.svg'))
+    for name in CHARTS - {'hero'}: validate_svg(root/('monitoring/'+name+'.svg'))
     validate_readme((root/'README.md').read_text(encoding='utf-8'), dashboard, rotation)
-    validate_feeds(root, m)
+    pairs = validate_feeds(root, m)
+    need((root/'monitoring/hero.svg').read_text(encoding='utf-8') == render_service_scope_svg(pairs), 'service scope chart mismatch')
 
 def validate_feeds(root, m):
     fields = []
@@ -278,6 +280,7 @@ def validate_feeds(root, m):
     need(fields[0] == fields[1] and len(fields[0])==m['pairs'] and len({d for _,d in fields[0]})==m['domains'], 'feeds disagree')
     ordered = '\n'.join(sorted(ip+' '+d for ip,d in fields[0]))+'\n'
     need(hashlib.sha256(ordered.encode('ascii')).hexdigest()[:16] == m['revision'], 'revision mismatch')
+    return fields[0]
 
 def valid_comment(line, manifest):
     if line in {'','='*72,'DNS-AI | Hosts DNS Rules','DNS-AI | AdGuard DNS Rules',

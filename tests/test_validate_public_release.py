@@ -29,6 +29,7 @@ class PublicReleaseTests(unittest.TestCase):
         self.put('monitoring/candidate-rotation.json', {'observed_events':0,'candidate_transitions':0})
         for name,label in gate.SVG_LABELS.items():
             (self.root/f'monitoring/{name}.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" aria-label="'+label+'"><text>DNS-AI</text></svg>')
+        (self.root/'monitoring/hero.svg').write_text(gate.render_service_scope_svg({('1.1.1.1','fixture.example')}),encoding='utf-8')
         (self.root/'README.md').write_text(gate.render_readme(self.dashboard),encoding='utf-8')
         (self.root/'lists/hosts').write_text('1.1.1.1 fixture.example\n')
         (self.root/'lists/adguard.txt').write_text('||fixture.example^$dnsrewrite=NOERROR;A;1.1.1.1\n')
@@ -122,6 +123,15 @@ class PublicReleaseTests(unittest.TestCase):
         self.dashboard['publication']='hold'
         self.assertIn('Сохранён предыдущий список',gate.render_readme(self.dashboard))
         self.assertNotIn('Список проверен и опубликован',gate.render_readme(self.dashboard))
+
+    def test_service_card_zero_and_counts_bound_to_feed(self):
+        from service_scope_chart import service_counts
+        sample = {('1.1.1.1','api.individual.githubcopilot.com'),('1.1.1.2','api.individual.githubcopilot.com'),
+                  ('1.1.1.3','copilot.microsoft.com'),('1.1.1.4','api.meta.ai')}
+        self.assertEqual([(x[1],x[2]) for x in service_counts(sample)],[(1,2),(1,1),(1,1)])
+        (self.root/'monitoring/hero.svg').write_text(gate.render_service_scope_svg(sample),encoding='utf-8')
+        self.seal()
+        self.rejected()
 
     def test_unexpected_readme(self):
         f=self.root/'README.md'
