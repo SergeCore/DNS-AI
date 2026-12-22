@@ -1,0 +1,11 @@
+{
+  "domains": 213,
+  "files": {
+    "adguard.txt": "dc766be6ca7e8c481752a9ac8d6870535187a5a1cfcd9006c8be23489c2b97ab",
+    "hosts": "7d90ffa9068af71197118ad1ef1e42c14a26b20a2ada41250e5f2723e8dab071"
+  },
+  "pairs": 597,
+  "revision": "0581cad86420bdef",
+  "run_id": "51161395778-1",
+  "status": "publish"
+}

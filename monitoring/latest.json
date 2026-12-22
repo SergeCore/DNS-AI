@@ -1,740 +1,736 @@
 {
-  "time": "2026-12-22T20:30:18.365179+00:00",
-  "publication": "publish",
   "counts": {
-    "published_domains": 213,
-    "published_pairs": 597,
-    "verified_new": 0,
+    "published_domains": 172,
+    "published_pairs": 308,
     "quarantined_new": 0,
-    "retired_old": 0
+    "retired_old": 0,
+    "verified_new": 0
   },
-  "infrastructure": {
-    "unique_ips": 10,
-    "unique_domains": 213,
-    "mapping_count": 597,
-    "tested_ips": 10,
-    "untested_ips": 0,
-    "tls_ok_ips": 6
-  },
-  "service_ip_matrix": {
-    "total_groups": 77,
-    "sampled_groups": 24,
-    "unsampled_groups": 53,
-    "tls_ok_groups": 15,
-    "services": 12
+  "donor_inventory": {
+    "donor_pairs": 211,
+    "donor_unique_ips": 9,
+    "new_unique_ips": 4,
+    "published_unique_ips": 10
   },
   "existing_audit": {
     "sampled": 32,
-    "tls_ok": 17,
-    "tls_failed": 15
+    "tls_failed": 15,
+    "tls_ok": 17
   },
-  "waitlist": {
-    "total_waiting": 779,
+  "failover": {
+    "promotions": 0,
+    "swaps": 0
+  },
+  "feed_integrity": {
+    "additions": 0,
+    "duplicate_pairs": 0,
+    "previous_pairs": 597,
+    "published_pairs": 597,
+    "retirements": 0,
+    "unexplained_removals": 0,
+    "unverified_additions": 0
+  },
+  "history": [
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T17:46:30.804471+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T17:51:05.585039+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:03:40.311664+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:07:05.078538+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:13:11.096944+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:37:01.637433+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:56:18.536411+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:58:13.286360+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:04:23.558589+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:13:00.713204+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:22:53.799274+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:25:37.009096+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:29:30.241386+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:44:59.635468+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:47:41.418814+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:50:05.511991+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:52:38.090134+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:56:18.281790+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:07:56.337206+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:12:06.314492+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:23:04.854960+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:30:42.420869+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:38:57.881566+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:40:56.727503+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:44:30.685764+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:53:12.110452+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T20:58:15.665494+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T21:01:40.382695+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T21:52:39.616761+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T22:12:01.885231+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T22:18:11.559951+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T22:22:24.838856+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T22:25:44.400209+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T23:58:00.497861+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 416,
+      "time": "2026-11-26T09:07:21.661146+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 420,
+      "time": "2026-11-26T12:55:01.533159+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 424,
+      "time": "2026-11-26T13:01:26.185029+00:00"
+    },
+    {
+      "quarantined": 6,
+      "records": 426,
+      "time": "2026-11-26T13:05:55.880108+00:00"
+    },
+    {
+      "quarantined": 5,
+      "records": 430,
+      "time": "2026-11-26T13:32:50.587647+00:00"
+    },
+    {
+      "quarantined": 5,
+      "records": 434,
+      "time": "2026-11-26T13:53:23.854181+00:00"
+    },
+    {
+      "quarantined": 5,
+      "records": 437,
+      "time": "2026-11-26T14:20:00.892816+00:00"
+    },
+    {
+      "quarantined": 5,
+      "records": 441,
+      "time": "2026-11-26T14:55:38.371368+00:00"
+    },
+    {
+      "quarantined": 5,
+      "records": 444,
+      "time": "2026-11-26T15:35:59.619081+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 444,
+      "time": "2026-11-26T16:13:06.555182+00:00"
+    },
+    {
+      "quarantined": 6,
+      "records": 446,
+      "time": "2026-11-26T16:17:43.994131+00:00"
+    },
+    {
+      "quarantined": 6,
+      "records": 448,
+      "time": "2026-11-26T16:35:52.814156+00:00"
+    },
+    {
+      "quarantined": 7,
+      "records": 449,
+      "time": "2026-11-26T16:44:59.195227+00:00"
+    },
+    {
+      "quarantined": 7,
+      "records": 450,
+      "time": "2026-11-26T16:54:41.248185+00:00"
+    },
+    {
+      "quarantined": 7,
+      "records": 451,
+      "time": "2026-11-26T17:05:53.808672+00:00"
+    },
+    {
+      "quarantined": 7,
+      "records": 453,
+      "time": "2026-11-26T17:19:26.113739+00:00"
+    },
+    {
+      "quarantined": 7,
+      "records": 454,
+      "time": "2026-11-26T18:57:08.120273+00:00"
+    },
+    {
+      "quarantined": 7,
+      "records": 455,
+      "time": "2026-11-26T19:24:53.215697+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 462,
+      "time": "2026-11-27T03:56:35.748732+00:00"
+    },
+    {
+      "quarantined": 2,
+      "records": 468,
+      "time": "2026-11-27T06:32:12.374372+00:00"
+    },
+    {
+      "quarantined": 2,
+      "records": 474,
+      "time": "2026-11-27T13:26:25.154407+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 480,
+      "time": "2026-11-27T15:13:39.419812+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 487,
+      "time": "2026-11-27T16:45:35.967399+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 494,
+      "time": "2026-11-27T16:56:52.173753+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 502,
+      "time": "2026-11-27T16:58:11.987276+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 508,
+      "time": "2026-11-27T17:11:18.494097+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 508,
+      "time": "2026-11-27T17:34:33.648205+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 508,
+      "time": "2026-11-27T17:48:43.626627+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 508,
+      "time": "2026-11-27T17:52:10.245554+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 508,
+      "time": "2026-11-27T23:53:20.030605+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 516,
+      "time": "2026-11-28T08:39:56.392922+00:00"
+    },
+    {
+      "quarantined": 2,
+      "records": 522,
+      "time": "2026-11-28T14:19:41.136200+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 529,
+      "time": "2026-11-28T17:56:02.313429+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 537,
+      "time": "2026-11-29T00:13:07.276494+00:00"
+    },
+    {
+      "quarantined": 1,
+      "records": 545,
+      "time": "2026-11-29T08:15:42.017050+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 550,
+      "time": "2026-11-29T14:22:55.305341+00:00"
+    },
+    {
+      "quarantined": 2,
+      "records": 556,
+      "time": "2026-11-29T18:29:42.356189+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 564,
+      "time": "2026-11-30T01:03:49.393710+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 568,
+      "time": "2026-11-30T14:50:54.266586+00:00"
+    },
+    {
+      "quarantined": 6,
+      "records": 570,
+      "time": "2026-11-30T17:04:12.407699+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 576,
+      "time": "2026-12-01T06:24:42.233735+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 582,
+      "time": "2026-12-01T18:37:25.719474+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 587,
+      "time": "2026-12-01T19:04:04.834560+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 587,
+      "time": "2026-12-02T00:01:21.201428+00:00"
+    },
+    {
+      "quarantined": 5,
+      "records": 591,
+      "time": "2026-12-02T03:54:58.814466+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 596,
+      "time": "2026-12-03T03:24:42.117830+00:00"
+    },
+    {
+      "quarantined": 3,
+      "records": 597,
+      "time": "2026-12-03T05:10:27.262737+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 597,
+      "time": "2026-12-22T19:10:30.344399+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 597,
+      "time": "2026-12-22T19:18:06.271575+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 597,
+      "time": "2026-12-22T19:35:41.878906+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 597,
+      "time": "2026-12-22T19:57:42.616617+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 597,
+      "time": "2026-12-22T20:06:21.742411+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 597,
+      "time": "2026-12-22T20:14:07.802680+00:00"
+    },
+    {
+      "quarantined": 0,
+      "records": 597,
+      "time": "2026-12-22T20:21:58.915204+00:00"
+    },
+    {
+      "checked_pairs": 308,
+      "quarantined": 289,
+      "records": 308,
+      "stale_pairs": 0,
+      "successful_pairs": 308,
+      "time": "2026-12-22T20:30:18.365179+00:00"
+    }
+  ],
+  "infrastructure": {
+    "mapping_count": 308,
+    "tested_ips": 10,
+    "tls_ok_ips": 6,
+    "unique_domains": 172,
+    "unique_ips": 6,
+    "untested_ips": 0
+  },
+  "ip_audit_summary": {
+    "current_full": 14,
+    "current_partial": 0,
+    "current_unchecked": 0,
+    "flagged": 0,
+    "fresh": 0,
+    "fresh_percent": 0,
+    "partial": 0,
+    "stale": 14,
+    "total": 14,
+    "unknown": 0
+  },
+  "lifecycle_counts": {
+    "active": 10,
+    "candidate": 0,
+    "pending_validation": 1,
     "quarantined": 0,
-    "promoted": 0,
-    "archived_candidates": 190
+    "retired": 0,
+    "standby": 3
+  },
+  "pair_history": [
+    {
+      "coverage_percent": 100,
+      "name": "CapCut",
+      "ok": 3,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 3,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "ChatGPT / OpenAI",
+      "ok": 60,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 60,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "Claude / Anthropic",
+      "ok": 31,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 31,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "Cursor",
+      "ok": 22,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 22,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "DeepL",
+      "ok": 52,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 52,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "ElevenLabs",
+      "ok": 11,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 11,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "Gemini / Google AI",
+      "ok": 84,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 84,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "Grok / xAI",
+      "ok": 18,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 18,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "JetBrains AI",
+      "ok": 21,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 21,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "Microsoft Copilot",
+      "ok": 2,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 2,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "Mistral AI",
+      "ok": 1,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 1,
+      "unknown": 0
+    },
+    {
+      "coverage_percent": 100,
+      "name": "Другие сервисы",
+      "ok": 3,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 100,
+      "total": 3,
+      "unknown": 0
+    }
+  ],
+  "probe_budget": {
+    "actual_requests": 50,
+    "cache_hits": 16,
+    "deferred_requests": 0,
+    "logical_checks": 66,
+    "max_requests": 80
+  },
+  "providers": {
+    "abuseipdb": {
+      "alerts_current": 0,
+      "checked_current": 14,
+      "errors": 0,
+      "rate_limited": 0,
+      "requests": 14,
+      "retained_alerts": 0,
+      "retained_requests": 14,
+      "status": "queried"
+    },
+    "ripestat": {
+      "observed": 3,
+      "requests": 4,
+      "rpki_invalid": 0,
+      "rpki_valid": 3,
+      "status": "partial",
+      "unknown": 1
+    },
+    "threatfox": {
+      "alerts_current": 0,
+      "checked_current": 14,
+      "errors": 0,
+      "rate_limited": 0,
+      "requests": 14,
+      "retained_alerts": 0,
+      "retained_requests": 14,
+      "status": "queried"
+    },
+    "virustotal": {
+      "alerts_current": 0,
+      "checked_current": 14,
+      "errors": 0,
+      "rate_limited": 0,
+      "requests": 14,
+      "retained_alerts": 0,
+      "retained_requests": 14,
+      "status": "queried"
+    }
+  },
+  "publication": "publish",
+  "qualification": {
+    "candidate_domains": 213,
+    "candidate_pairs": 597,
+    "excluded_pairs": 289,
+    "uncovered_domains": 41,
+    "working_pairs": 308
+  },
+  "regions": {
+    "belarus": {
+      "configured": false
+    },
+    "russia": {
+      "configured": false
+    }
   },
   "resilience": {
     "published_pairs": 597,
     "sampled_pairs": 50,
+    "suspected_pairs": 64,
     "tls_verified_pairs": 28,
-    "unverified_pairs": 22,
-    "suspected_pairs": 64
-  },
-  "feed_integrity": {
-    "published_pairs": 597,
-    "previous_pairs": 597,
-    "retirements": 0,
-    "additions": 0,
-    "unexplained_removals": 0,
-    "unverified_additions": 0,
-    "duplicate_pairs": 0
-  },
-  "probe_budget": {
-    "logical_checks": 66,
-    "actual_requests": 50,
-    "deferred_requests": 0,
-    "cache_hits": 16,
-    "max_requests": 80
-  },
-  "failover": {
-    "swaps": 0,
-    "promotions": 0
-  },
-  "donor_inventory": {
-    "donor_unique_ips": 9,
-    "published_unique_ips": 10,
-    "new_unique_ips": 4,
-    "donor_pairs": 211
+    "unverified_pairs": 22
   },
   "security_signals": {
     "blocked_by_policy": 0,
-    "rpki_quarantined": 0,
+    "http_warnings": 0,
     "reputation_quarantined": 0,
-    "tls_quarantined": 0,
-    "http_warnings": 0
+    "rpki_quarantined": 0,
+    "tls_quarantined": 0
   },
-  "history": [
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T17:46:30.804471+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T17:51:05.585039+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T18:03:40.311664+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T18:07:05.078538+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T18:13:11.096944+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T18:37:01.637433+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T18:56:18.536411+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T18:58:13.286360+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:04:23.558589+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:13:00.713204+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:22:53.799274+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:25:37.009096+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:29:30.241386+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:44:59.635468+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:47:41.418814+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:50:05.511991+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:52:38.090134+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T19:56:18.281790+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:07:56.337206+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:12:06.314492+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:23:04.854960+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:30:42.420869+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:38:57.881566+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:40:56.727503+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:44:30.685764+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:53:12.110452+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T20:58:15.665494+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T21:01:40.382695+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T21:52:39.616761+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T22:12:01.885231+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T22:18:11.559951+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T22:22:24.838856+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T22:25:44.400209+00:00"
-    },
-    {
-      "records": 407,
-      "quarantined": 4,
-      "time": "2026-11-25T23:58:00.497861+00:00"
-    },
-    {
-      "records": 416,
-      "quarantined": 0,
-      "time": "2026-11-26T09:07:21.661146+00:00"
-    },
-    {
-      "records": 420,
-      "quarantined": 4,
-      "time": "2026-11-26T12:55:01.533159+00:00"
-    },
-    {
-      "records": 424,
-      "quarantined": 4,
-      "time": "2026-11-26T13:01:26.185029+00:00"
-    },
-    {
-      "records": 426,
-      "quarantined": 6,
-      "time": "2026-11-26T13:05:55.880108+00:00"
-    },
-    {
-      "records": 430,
-      "quarantined": 5,
-      "time": "2026-11-26T13:32:50.587647+00:00"
-    },
-    {
-      "records": 434,
-      "quarantined": 5,
-      "time": "2026-11-26T13:53:23.854181+00:00"
-    },
-    {
-      "records": 437,
-      "quarantined": 5,
-      "time": "2026-11-26T14:20:00.892816+00:00"
-    },
-    {
-      "records": 441,
-      "quarantined": 5,
-      "time": "2026-11-26T14:55:38.371368+00:00"
-    },
-    {
-      "records": 444,
-      "quarantined": 5,
-      "time": "2026-11-26T15:35:59.619081+00:00"
-    },
-    {
-      "records": 444,
-      "quarantined": 0,
-      "time": "2026-11-26T16:13:06.555182+00:00"
-    },
-    {
-      "records": 446,
-      "quarantined": 6,
-      "time": "2026-11-26T16:17:43.994131+00:00"
-    },
-    {
-      "records": 448,
-      "quarantined": 6,
-      "time": "2026-11-26T16:35:52.814156+00:00"
-    },
-    {
-      "records": 449,
-      "quarantined": 7,
-      "time": "2026-11-26T16:44:59.195227+00:00"
-    },
-    {
-      "records": 450,
-      "quarantined": 7,
-      "time": "2026-11-26T16:54:41.248185+00:00"
-    },
-    {
-      "records": 451,
-      "quarantined": 7,
-      "time": "2026-11-26T17:05:53.808672+00:00"
-    },
-    {
-      "records": 453,
-      "quarantined": 7,
-      "time": "2026-11-26T17:19:26.113739+00:00"
-    },
-    {
-      "records": 454,
-      "quarantined": 7,
-      "time": "2026-11-26T18:57:08.120273+00:00"
-    },
-    {
-      "records": 455,
-      "quarantined": 7,
-      "time": "2026-11-26T19:24:53.215697+00:00"
-    },
-    {
-      "records": 462,
-      "quarantined": 1,
-      "time": "2026-11-27T03:56:35.748732+00:00"
-    },
-    {
-      "records": 468,
-      "quarantined": 2,
-      "time": "2026-11-27T06:32:12.374372+00:00"
-    },
-    {
-      "records": 474,
-      "quarantined": 2,
-      "time": "2026-11-27T13:26:25.154407+00:00"
-    },
-    {
-      "records": 480,
-      "quarantined": 3,
-      "time": "2026-11-27T15:13:39.419812+00:00"
-    },
-    {
-      "records": 487,
-      "quarantined": 1,
-      "time": "2026-11-27T16:45:35.967399+00:00"
-    },
-    {
-      "records": 494,
-      "quarantined": 1,
-      "time": "2026-11-27T16:56:52.173753+00:00"
-    },
-    {
-      "records": 502,
-      "quarantined": 1,
-      "time": "2026-11-27T16:58:11.987276+00:00"
-    },
-    {
-      "records": 508,
-      "quarantined": 1,
-      "time": "2026-11-27T17:11:18.494097+00:00"
-    },
-    {
-      "records": 508,
-      "quarantined": 1,
-      "time": "2026-11-27T17:34:33.648205+00:00"
-    },
-    {
-      "records": 508,
-      "quarantined": 1,
-      "time": "2026-11-27T17:48:43.626627+00:00"
-    },
-    {
-      "records": 508,
-      "quarantined": 1,
-      "time": "2026-11-27T17:52:10.245554+00:00"
-    },
-    {
-      "records": 508,
-      "quarantined": 1,
-      "time": "2026-11-27T23:53:20.030605+00:00"
-    },
-    {
-      "records": 516,
-      "quarantined": 0,
-      "time": "2026-11-28T08:39:56.392922+00:00"
-    },
-    {
-      "records": 522,
-      "quarantined": 2,
-      "time": "2026-11-28T14:19:41.136200+00:00"
-    },
-    {
-      "records": 529,
-      "quarantined": 3,
-      "time": "2026-11-28T17:56:02.313429+00:00"
-    },
-    {
-      "records": 537,
-      "quarantined": 1,
-      "time": "2026-11-29T00:13:07.276494+00:00"
-    },
-    {
-      "records": 545,
-      "quarantined": 1,
-      "time": "2026-11-29T08:15:42.017050+00:00"
-    },
-    {
-      "records": 550,
-      "quarantined": 3,
-      "time": "2026-11-29T14:22:55.305341+00:00"
-    },
-    {
-      "records": 556,
-      "quarantined": 2,
-      "time": "2026-11-29T18:29:42.356189+00:00"
-    },
-    {
-      "records": 564,
-      "quarantined": 0,
-      "time": "2026-11-30T01:03:49.393710+00:00"
-    },
-    {
-      "records": 568,
-      "quarantined": 4,
-      "time": "2026-11-30T14:50:54.266586+00:00"
-    },
-    {
-      "records": 570,
-      "quarantined": 6,
-      "time": "2026-11-30T17:04:12.407699+00:00"
-    },
-    {
-      "records": 576,
-      "quarantined": 3,
-      "time": "2026-12-01T06:24:42.233735+00:00"
-    },
-    {
-      "records": 582,
-      "quarantined": 3,
-      "time": "2026-12-01T18:37:25.719474+00:00"
-    },
-    {
-      "records": 587,
-      "quarantined": 3,
-      "time": "2026-12-01T19:04:04.834560+00:00"
-    },
-    {
-      "records": 587,
-      "quarantined": 3,
-      "time": "2026-12-02T00:01:21.201428+00:00"
-    },
-    {
-      "records": 591,
-      "quarantined": 5,
-      "time": "2026-12-02T03:54:58.814466+00:00"
-    },
-    {
-      "records": 596,
-      "quarantined": 3,
-      "time": "2026-12-03T03:24:42.117830+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 3,
-      "time": "2026-12-03T05:10:27.262737+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 0,
-      "time": "2026-12-22T19:10:30.344399+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 0,
-      "time": "2026-12-22T19:18:06.271575+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 0,
-      "time": "2026-12-22T19:35:41.878906+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 0,
-      "time": "2026-12-22T19:57:42.616617+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 0,
-      "time": "2026-12-22T20:06:21.742411+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 0,
-      "time": "2026-12-22T20:14:07.802680+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 0,
-      "time": "2026-12-22T20:21:58.915204+00:00"
-    },
-    {
-      "records": 597,
-      "quarantined": 0,
-      "time": "2026-12-22T20:30:18.365179+00:00",
-      "checked_pairs": 547,
-      "successful_pairs": 431,
-      "stale_pairs": 331
-    }
-  ],
-  "pair_history": [
-    {
-      "total": 151,
-      "ok": 109,
-      "single": 18,
-      "repeated": 13,
-      "unknown": 11,
-      "stale": 78,
-      "success_percent": 78,
-      "coverage_percent": 93,
-      "name": "Gemini / Google AI"
-    },
-    {
-      "total": 111,
-      "ok": 79,
-      "single": 14,
-      "repeated": 9,
-      "unknown": 9,
-      "stale": 60,
-      "success_percent": 77,
-      "coverage_percent": 92,
-      "name": "DeepL"
-    },
-    {
-      "total": 109,
-      "ok": 86,
-      "single": 9,
-      "repeated": 6,
-      "unknown": 8,
-      "stale": 68,
-      "success_percent": 85,
-      "coverage_percent": 93,
-      "name": "ChatGPT / OpenAI"
-    },
-    {
-      "total": 66,
-      "ok": 43,
-      "single": 8,
-      "repeated": 13,
-      "unknown": 2,
-      "stale": 34,
-      "success_percent": 67,
-      "coverage_percent": 97,
-      "name": "Claude / Anthropic"
-    },
-    {
-      "total": 46,
-      "ok": 27,
-      "single": 2,
-      "repeated": 13,
-      "unknown": 4,
-      "stale": 15,
-      "success_percent": 64,
-      "coverage_percent": 91,
-      "name": "Cursor"
-    },
-    {
-      "total": 37,
-      "ok": 30,
-      "single": 2,
-      "repeated": 3,
-      "unknown": 2,
-      "stale": 24,
-      "success_percent": 86,
-      "coverage_percent": 95,
-      "name": "JetBrains AI"
-    },
-    {
-      "total": 32,
-      "ok": 26,
-      "single": 4,
-      "repeated": 0,
-      "unknown": 2,
-      "stale": 24,
-      "success_percent": 87,
-      "coverage_percent": 94,
-      "name": "Grok / xAI"
-    },
-    {
-      "total": 24,
-      "ok": 14,
-      "single": 2,
-      "repeated": 0,
-      "unknown": 8,
-      "stale": 12,
-      "success_percent": 88,
-      "coverage_percent": 67,
-      "name": "ElevenLabs"
-    },
-    {
-      "total": 6,
-      "ok": 5,
-      "single": 0,
-      "repeated": 0,
-      "unknown": 1,
-      "stale": 5,
-      "success_percent": 100,
-      "coverage_percent": 83,
-      "name": "CapCut"
-    },
-    {
-      "total": 4,
-      "ok": 3,
-      "single": 0,
-      "repeated": 0,
-      "unknown": 1,
-      "stale": 3,
-      "success_percent": 100,
-      "coverage_percent": 75,
-      "name": "Microsoft Copilot"
-    },
-    {
-      "total": 1,
-      "ok": 0,
-      "single": 0,
-      "repeated": 0,
-      "unknown": 1,
-      "stale": 0,
-      "success_percent": null,
-      "coverage_percent": 0,
-      "name": "Mistral AI"
-    },
-    {
-      "total": 2,
-      "ok": 2,
-      "single": 0,
-      "repeated": 0,
-      "unknown": 0,
-      "stale": 2,
-      "name": "GitHub Copilot / Visual Studio",
-      "success_percent": 100,
-      "coverage_percent": 100
-    },
-    {
-      "total": 8,
-      "ok": 7,
-      "single": 0,
-      "repeated": 0,
-      "unknown": 1,
-      "stale": 6,
-      "success_percent": 100,
-      "coverage_percent": 88,
-      "name": "Другие сервисы"
-    }
-  ],
-  "lifecycle_counts": {
-    "active": 10,
-    "standby": 3,
-    "candidate": 0,
-    "pending_validation": 1,
+  "service_ip_matrix": {
+    "sampled_groups": 24,
+    "services": 12,
+    "tls_ok_groups": 15,
+    "total_groups": 77,
+    "unsampled_groups": 53
+  },
+  "time": "2026-12-22T20:30:18.365179+00:00",
+  "waitlist": {
+    "archived_candidates": 190,
+    "promoted": 0,
     "quarantined": 0,
-    "retired": 0
-  },
-  "ip_audit_summary": {
-    "total": 14,
-    "fresh": 0,
-    "stale": 14,
-    "partial": 0,
-    "unknown": 0,
-    "flagged": 0,
-    "fresh_percent": 0,
-    "current_full": 14,
-    "current_partial": 0,
-    "current_unchecked": 0
-  },
-  "providers": {
-    "abuseipdb": {
-      "requests": 14,
-      "retained_requests": 14,
-      "retained_alerts": 0,
-      "errors": 0,
-      "rate_limited": 0,
-      "status": "queried",
-      "checked_current": 14,
-      "alerts_current": 0
-    },
-    "virustotal": {
-      "requests": 14,
-      "retained_requests": 14,
-      "retained_alerts": 0,
-      "errors": 0,
-      "rate_limited": 0,
-      "status": "queried",
-      "checked_current": 14,
-      "alerts_current": 0
-    },
-    "threatfox": {
-      "requests": 14,
-      "retained_requests": 14,
-      "retained_alerts": 0,
-      "errors": 0,
-      "rate_limited": 0,
-      "status": "queried",
-      "checked_current": 14,
-      "alerts_current": 0
-    },
-    "ripestat": {
-      "requests": 4,
-      "observed": 3,
-      "unknown": 1,
-      "rpki_valid": 3,
-      "rpki_invalid": 0,
-      "status": "partial"
-    }
-  },
-  "regions": {
-    "russia": {
-      "configured": false
-    },
-    "belarus": {
-      "configured": false
-    }
+    "total_waiting": 779
   }
 }
