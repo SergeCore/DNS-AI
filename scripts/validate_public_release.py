@@ -14,6 +14,7 @@ import stat
 from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from dashboard_readme import render_readme
 
 METRICS = {
     "counts": "published_domains published_pairs verified_new quarantined_new retired_old",
@@ -97,37 +98,6 @@ DNS-записи
 Выборка GitHub Runner отсутствует
 Нет подтверждённых данных RIPEstat
 Реальные опубликованные снимки, последние 40 запусков""".splitlines())
-README_LINES = set("""# DNS-AI Observatory
-## DNS-AI
-![DNS-AI](monitoring/hero.svg)
-## Сводка
-![Сводка](monitoring/status.svg)
-## Доступность
-![Доступность](monitoring/coverage.svg)
-## История
-![История](monitoring/history.svg)
-## Аудит IP
-![Аудит IP](monitoring/registry.svg)
-## Репутация
-![Репутация](monitoring/reputation.svg)
-## Жизненный цикл IP
-| Метрика | Значение |
-|---|---:|
-## Резерв
-## Устойчивость
-## Донор
-## Бюджет проверок
-## Целостность
-## Региональные измерения
-[Метрики JSON](monitoring/latest.json) · [История JSON](monitoring/history.json)
-**Последний завершённый цикл DNS-AI.**
-Показатели относятся к последнему завершённому циклу. Неизмеренное не считается отказом.
-## Ротация донора
-| Показатель | Значение |
-[Агрегированная ротация](monitoring/candidate-rotation.json)
-## Списки DNS
-- [AdGuard](lists/adguard.txt)
-- [Hosts](lists/hosts)""".splitlines())
 CHARTS = set(SVG_LABELS)
 FILES = {'README.md', 'publication.json', 'state.tar.gz.enc', 'state.tar.gz.enc.sha256',
          'lists/hosts', 'lists/adguard.txt', 'monitoring/latest.json', 'monitoring/history.json',
@@ -235,19 +205,7 @@ def validate_svg(path):
         need(not text or (el.tag == SG+'text' and (text in SVG_TEXT or SVG_VAR_RE.fullmatch(text))), 'unexpected SVG text')
 
 def validate_readme(text, dashboard, rotation):
-    allowed = set(README_LINES)
-    for section in METRICS:
-        for k,v in dashboard.get(section,{}).items():
-            allowed.add('| '+k+' | '+('—' if v is None else str(v))+' |')
-    allowed.update('| '+k+' | '+str(v)+' |' for k,v in rotation.items())
-    allowed.add('Дата измерения: '+dashboard['time'])
-    c = dashboard['counts']
-    allowed.add('Домены: '+str(c['published_domains'])+' · DNS-пары: '+str(c['published_pairs'])+'.')
-    for region,state in dashboard['regions'].items():
-        allowed.add('- '+region+': '+('настроено; см. агрегированные данные приватного отчёта' if state['configured'] else 'доверенный узел не подключён'))
-    lines = text.splitlines()
-    need(lines and lines[0] == '# DNS-AI Observatory' and all(not l or l in allowed for l in lines), 'unexpected README text')
-    need({'## Списки DNS','## Ротация донора','**Последний завершённый цикл DNS-AI.**'} <= set(lines), 'incomplete README')
+    need(text == render_readme(dashboard), 'unexpected README text')
 
 def file_sha(path):
     with path.open('rb') as stream:

@@ -11,6 +11,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'scripts'))
 spec = importlib.util.spec_from_file_location('stage_public', ROOT/'scripts/stage_public.py')
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
@@ -43,7 +44,7 @@ class StageTests(unittest.TestCase):
         (p/'README.md').write_text('# Test preview\n')
         for f in module.DASHBOARD:
             (p/'monitoring'/f).write_text('<svg xmlns="http://www.w3.org/2000/svg"/>' if f.endswith('.svg') else '[]')
-        (p/'monitoring'/'latest.json').write_text(json.dumps({'publication':status,'counts':{'published_pairs':1,'published_domains':1}}))
+        (p/'monitoring'/'latest.json').write_text(json.dumps({'publication':status,'time':TIME,'counts':{'published_pairs':1,'published_domains':1},'regions':{'belarus':{'configured':False},'russia':{'configured':False}}}))
         stub=base/'check-engine'
         stub.write_text('#!/bin/sh\n[ -z "${DNS_AI_STATE_KEY+x}" ] || exit 91\n[ "$1" = check_artifacts ] || exit 92\n[ -s "$2" ] && [ -s "$3" ]\n')
         stub.chmod(0o700)

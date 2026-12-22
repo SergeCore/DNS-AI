@@ -29,7 +29,7 @@ class PublicReleaseTests(unittest.TestCase):
         self.put('monitoring/candidate-rotation.json', {'observed_events':0,'candidate_transitions':0})
         for name,label in gate.SVG_LABELS.items():
             (self.root/f'monitoring/{name}.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" aria-label="'+label+'"><text>DNS-AI</text></svg>')
-        (self.root/'README.md').write_text('# DNS-AI Observatory\n**Последний завершённый цикл DNS-AI.**\n## Ротация донора\n## Списки DNS\n')
+        (self.root/'README.md').write_text(gate.render_readme(self.dashboard),encoding='utf-8')
         (self.root/'lists/hosts').write_text('1.1.1.1 fixture.example\n')
         (self.root/'lists/adguard.txt').write_text('||fixture.example^$dnsrewrite=NOERROR;A;1.1.1.1\n')
         # Opaque envelope-shape fixture, not a key, valid GCM tag, or archive.
@@ -106,6 +106,22 @@ class PublicReleaseTests(unittest.TestCase):
                 target.write_text(original.replace('</svg>',unexpected+'</svg>'))
                 self.seal()
                 self.rejected()
+
+    def test_dashboard_summary_is_compact_and_bound_to_public_metrics(self):
+        rendered=gate.render_readme(self.dashboard)
+        self.assertIn('01.12.2026 13:00 (UTC+3)',rendered)
+        self.assertIn('Домены: **1** · DNS-пары: **1** · IP: **—**',rendered)
+        self.assertIn('Беларусь: нет доверенного замера',rendered)
+        self.assertLess(rendered.index('[AdGuard]'),rendered.index('![Сводка]'))
+        self.assertNotIn('published_pairs',rendered)
+        (self.root/'README.md').write_text(rendered.replace('DNS-пары: **1**','DNS-пары: **100**'),encoding='utf-8')
+        self.seal()
+        self.rejected()
+
+    def test_hold_dashboard_never_claims_publication(self):
+        self.dashboard['publication']='hold'
+        self.assertIn('Сохранён предыдущий список',gate.render_readme(self.dashboard))
+        self.assertNotIn('Список проверен и опубликован',gate.render_readme(self.dashboard))
 
     def test_unexpected_readme(self):
         f=self.root/'README.md'

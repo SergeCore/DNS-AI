@@ -11,6 +11,7 @@ import tarfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from dashboard_readme import render_readme
 
 CONFIG = ('domains.txt', 'ip-denylist.json', 'ip-reputation.json', 'personal.hosts', 'required-domains.txt', 'services.json')
 STATE = ('hosts', 'adguard.txt', 'health.json', 'resilience.json', 'ip-waitlist.json', 'ip-registry.json', 'last-decision.json', 'candidate-rotation.json', 'history.json')
@@ -77,14 +78,12 @@ def stage(root, output, engine, key):
     if (aggregate['counts']['published_pairs'],aggregate['counts']['published_domains'])!=(len(pairs),domains): raise ValueError('Dashboard mismatch')
     if aggregate['publication']!=decision['status']: raise ValueError('Dashboard decision mismatch')
     for name in DASHBOARD: shutil.copyfile(preview/'monitoring'/name,output/'monitoring'/name)
-    readme=(preview/'README.md').read_text(encoding='utf-8').replace('**Исторический снимок приватного движка; не текущие измерения.**','**Последний завершённый цикл DNS-AI.**').replace('Показатели относятся к исходному приватному снимку.','Показатели относятся к последнему завершённому циклу.')
     rotation=read_json(gen/'candidate-rotation.json')
     rotation_public={k:rotation[k] for k in ('added_pairs','removed_pairs','unchanged_pairs','removed_still_active','removed_with_repeated_failures','events_dropped') if type(rotation.get(k)) is int and rotation[k]>=0}
     rotation_public['observed_events']=len(rotation.get('events', []))
     rotation_public['candidate_transitions']=len(rotation.get('candidate_transitions', []))
     (output/'monitoring/candidate-rotation.json').write_text(json.dumps(rotation_public,indent=2)+'\n',encoding='ascii')
-    readme+='\n## Ротация донора\n\n| Показатель | Значение |\n|---|---:|\n'+'\n'.join(f'| {k} | {v} |' for k,v in rotation_public.items())+'\n\n[Агрегированная ротация](monitoring/candidate-rotation.json)\n'
-    (output/'README.md').write_text(readme+'\n## Списки DNS\n\n- [AdGuard](lists/adguard.txt)\n- [Hosts](lists/hosts)\n',encoding='utf-8')
+    (output/'README.md').write_text(render_readme(aggregate),encoding='utf-8')
     subprocess.run([str(engine),'check_artifacts',str(output/'lists/hosts'),str(output/'lists/adguard.txt'),'--denylist',str(root/'config/ip-denylist.json')],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
     raw=root/'next-state.tar.gz'
     with tarfile.open(raw,'w:gz') as archive:
