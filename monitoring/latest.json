@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-22T20:21:58.915204+00:00",
+  "time": "2026-12-22T20:30:18.365179+00:00",
   "publication": "publish",
   "counts": {
     "published_domains": 213,
@@ -25,8 +25,8 @@
   },
   "existing_audit": {
     "sampled": 32,
-    "tls_ok": 11,
-    "tls_failed": 21
+    "tls_ok": 17,
+    "tls_failed": 15
   },
   "waitlist": {
     "total_waiting": 779,
@@ -36,9 +36,9 @@
   },
   "resilience": {
     "published_pairs": 597,
-    "sampled_pairs": 49,
-    "tls_verified_pairs": 23,
-    "unverified_pairs": 26,
+    "sampled_pairs": 50,
+    "tls_verified_pairs": 28,
+    "unverified_pairs": 22,
     "suspected_pairs": 64
   },
   "feed_integrity": {
@@ -52,9 +52,9 @@
   },
   "probe_budget": {
     "logical_checks": 66,
-    "actual_requests": 49,
+    "actual_requests": 50,
     "deferred_requests": 0,
-    "cache_hits": 17,
+    "cache_hits": 16,
     "max_requests": 80
   },
   "failover": {
@@ -514,107 +514,104 @@
       "records": 597,
       "quarantined": 0,
       "time": "2026-12-22T20:21:58.915204+00:00"
+    },
+    {
+      "records": 597,
+      "quarantined": 0,
+      "time": "2026-12-22T20:30:18.365179+00:00",
+      "checked_pairs": 547,
+      "successful_pairs": 431,
+      "stale_pairs": 331
     }
   ],
   "pair_history": [
     {
       "total": 151,
-      "ok": 117,
-      "single": 16,
-      "repeated": 7,
+      "ok": 109,
+      "single": 18,
+      "repeated": 13,
       "unknown": 11,
-      "stale": 88,
-      "success_percent": 84,
+      "stale": 78,
+      "success_percent": 78,
       "coverage_percent": 93,
       "name": "Gemini / Google AI"
     },
     {
       "total": 111,
-      "ok": 85,
-      "single": 12,
-      "repeated": 8,
-      "unknown": 6,
-      "stale": 69,
-      "success_percent": 81,
-      "coverage_percent": 95,
+      "ok": 79,
+      "single": 14,
+      "repeated": 9,
+      "unknown": 9,
+      "stale": 60,
+      "success_percent": 77,
+      "coverage_percent": 92,
       "name": "DeepL"
     },
     {
       "total": 109,
-      "ok": 90,
-      "single": 7,
+      "ok": 86,
+      "single": 9,
       "repeated": 6,
-      "unknown": 6,
-      "stale": 74,
-      "success_percent": 87,
-      "coverage_percent": 94,
+      "unknown": 8,
+      "stale": 68,
+      "success_percent": 85,
+      "coverage_percent": 93,
       "name": "ChatGPT / OpenAI"
     },
     {
       "total": 66,
       "ok": 43,
-      "single": 5,
+      "single": 8,
       "repeated": 13,
-      "unknown": 5,
-      "stale": 35,
-      "success_percent": 70,
-      "coverage_percent": 92,
+      "unknown": 2,
+      "stale": 34,
+      "success_percent": 67,
+      "coverage_percent": 97,
       "name": "Claude / Anthropic"
     },
     {
       "total": 46,
-      "ok": 29,
+      "ok": 27,
       "single": 2,
       "repeated": 13,
-      "unknown": 2,
-      "stale": 17,
-      "success_percent": 66,
-      "coverage_percent": 96,
+      "unknown": 4,
+      "stale": 15,
+      "success_percent": 64,
+      "coverage_percent": 91,
       "name": "Cursor"
     },
     {
       "total": 37,
-      "ok": 29,
-      "single": 0,
+      "ok": 30,
+      "single": 2,
       "repeated": 3,
-      "unknown": 5,
-      "stale": 25,
-      "success_percent": 91,
-      "coverage_percent": 86,
+      "unknown": 2,
+      "stale": 24,
+      "success_percent": 86,
+      "coverage_percent": 95,
       "name": "JetBrains AI"
     },
     {
       "total": 32,
-      "ok": 27,
-      "single": 3,
+      "ok": 26,
+      "single": 4,
       "repeated": 0,
       "unknown": 2,
-      "stale": 25,
-      "success_percent": 90,
+      "stale": 24,
+      "success_percent": 87,
       "coverage_percent": 94,
       "name": "Grok / xAI"
     },
     {
       "total": 24,
-      "ok": 15,
-      "single": 0,
-      "repeated": 2,
-      "unknown": 7,
-      "stale": 14,
-      "success_percent": 88,
-      "coverage_percent": 71,
-      "name": "ElevenLabs"
-    },
-    {
-      "total": 10,
-      "ok": 8,
-      "single": 0,
+      "ok": 14,
+      "single": 2,
       "repeated": 0,
-      "unknown": 2,
-      "stale": 8,
-      "success_percent": 100,
-      "coverage_percent": 80,
-      "name": "Другие сервисы"
+      "unknown": 8,
+      "stale": 12,
+      "success_percent": 88,
+      "coverage_percent": 67,
+      "name": "ElevenLabs"
     },
     {
       "total": 6,
@@ -648,6 +645,28 @@
       "success_percent": null,
       "coverage_percent": 0,
       "name": "Mistral AI"
+    },
+    {
+      "total": 2,
+      "ok": 2,
+      "single": 0,
+      "repeated": 0,
+      "unknown": 0,
+      "stale": 2,
+      "name": "GitHub Copilot / Visual Studio",
+      "success_percent": 100,
+      "coverage_percent": 100
+    },
+    {
+      "total": 8,
+      "ok": 7,
+      "single": 0,
+      "repeated": 0,
+      "unknown": 1,
+      "stale": 6,
+      "success_percent": 100,
+      "coverage_percent": 88,
+      "name": "Другие сервисы"
     }
   ],
   "lifecycle_counts": {
@@ -665,7 +684,10 @@
     "partial": 0,
     "unknown": 0,
     "flagged": 0,
-    "fresh_percent": 0
+    "fresh_percent": 0,
+    "current_full": 14,
+    "current_partial": 0,
+    "current_unchecked": 0
   },
   "providers": {
     "abuseipdb": {
@@ -674,7 +696,9 @@
       "retained_alerts": 0,
       "errors": 0,
       "rate_limited": 0,
-      "status": "queried"
+      "status": "queried",
+      "checked_current": 14,
+      "alerts_current": 0
     },
     "virustotal": {
       "requests": 14,
@@ -682,7 +706,9 @@
       "retained_alerts": 0,
       "errors": 0,
       "rate_limited": 0,
-      "status": "queried"
+      "status": "queried",
+      "checked_current": 14,
+      "alerts_current": 0
     },
     "threatfox": {
       "requests": 14,
@@ -690,15 +716,17 @@
       "retained_alerts": 0,
       "errors": 0,
       "rate_limited": 0,
-      "status": "queried"
+      "status": "queried",
+      "checked_current": 14,
+      "alerts_current": 0
     },
     "ripestat": {
       "requests": 4,
-      "observed": 4,
-      "unknown": 0,
-      "rpki_valid": 4,
+      "observed": 3,
+      "unknown": 1,
+      "rpki_valid": 3,
       "rpki_invalid": 0,
-      "status": "queried"
+      "status": "partial"
     }
   },
   "regions": {
