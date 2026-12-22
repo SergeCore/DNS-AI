@@ -19,9 +19,12 @@ jobs:
           umask 077
           git clone --quiet --depth=1 --branch engine-distribution https://github.com/SergeCore/DNS-AI.git "$RUNNER_TEMP/distribution"
           cd "$RUNNER_TEMP/distribution"
-          sha256sum -c engine.tar.gz.gpg.sha256
-          sha256sum -c state.tar.gz.gpg.sha256
-          test -d LICENSES
+          sha256sum -c engine.tar.gz.enc.sha256
+          sha256sum -c state.tar.gz.enc.sha256
+          test -s Nuitka-LICENSE-RUNTIME.txt
+          test -s Python-LICENSE.txt
+          python3 -c "import cryptography" || python3 -m pip install --target "$RUNNER_TEMP/crypto" cryptography==50.0.0
+          echo "PYTHONPATH=$RUNNER_TEMP/crypto" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/compiled"
       - name: Decrypt and verify compiled engine
         env:
@@ -31,7 +34,20 @@ jobs:
           set -euo pipefail
           umask 077
           test -n "$DNS_AI_STATE_KEY"
-          printf '%s\n' "$DNS_AI_STATE_KEY" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --decrypt --output "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/distribution/engine.tar.gz.gpg" 2>"$RUNNER_TEMP/decrypt-engine.log"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          t = Path(os.environ["RUNNER_TEMP"])
+          header = b"DNSAI1:engine:"
+          encrypted = (t / "distribution/engine.tar.gz.enc").read_bytes()
+          if not encrypted.startswith(header) or len(encrypted) > 160_000_000:
+              raise SystemExit("Invalid encrypted bundle")
+          start = len(header)
+          key = bytes.fromhex(os.environ["DNS_AI_STATE_KEY"])
+          raw = AESGCM(key).decrypt(encrypted[start:start+12], encrypted[start+12:], header)
+          (t / "engine.tar.gz").write_bytes(raw)
+          PY
           unset DNS_AI_STATE_KEY
           python3 - <<'PY'
           import os, re, tarfile
@@ -58,7 +74,20 @@ jobs:
           set -euo pipefail
           umask 077
           test -n "$DNS_AI_STATE_KEY"
-          printf '%s\n' "$DNS_AI_STATE_KEY" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --decrypt --output "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/distribution/state.tar.gz.gpg" 2>"$RUNNER_TEMP/decrypt.log"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          t = Path(os.environ["RUNNER_TEMP"])
+          header = b"DNSAI1:state:"
+          encrypted = (t / "distribution/state.tar.gz.enc").read_bytes()
+          if not encrypted.startswith(header) or len(encrypted) > 160_000_000:
+              raise SystemExit("Invalid encrypted bundle")
+          start = len(header)
+          key = bytes.fromhex(os.environ["DNS_AI_STATE_KEY"])
+          raw = AESGCM(key).decrypt(encrypted[start:start+12], encrypted[start+12:], header)
+          (t / "seed.tar.gz").write_bytes(raw)
+          PY
           unset DNS_AI_STATE_KEY
           python3 - <<'PY'
           import os, tarfile
@@ -127,4 +156,4 @@ jobs:
         if: always()
         shell: bash
         run: |
-          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/decrypt.log" "$RUNNER_TEMP/decrypt-engine.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled"
+          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled"
