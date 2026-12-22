@@ -1,11 +1,101 @@
-# DNS-AI by SergeCore
+# DNS-AI Observatory
 
-DNS aggregation, validation and automated rule distribution for hosts and AdGuard-compatible clients.
+**Исторический снимок приватного движка; не текущие измерения.**
 
-## Status
+Дата измерения: 2026-12-03T05:10:27.262737+00:00
 
-Migration in progress. This repository does not yet publish production DNS lists. Existing subscriptions remain unchanged during verification.
+Домены: 213 · DNS-пары: 597.
 
-The public repository will provide versioned rule files, release integrity information, and a public status dashboard after validation. The original source repository remains private.
+Показатели относятся к исходному приватному снимку. Неизмеренное не считается отказом.
 
-Upstream source: [RussiaFancyLists](https://github.com/Noktomezo/RussiaFancyLists).
+## DNS-AI
+
+![DNS-AI](monitoring/hero.svg)
+
+## Сводка
+
+![Сводка](monitoring/status.svg)
+
+## Доступность
+
+![Доступность](monitoring/coverage.svg)
+
+## История
+
+![История](monitoring/history.svg)
+
+## Аудит IP
+
+![Аудит IP](monitoring/registry.svg)
+
+## Репутация
+
+![Репутация](monitoring/reputation.svg)
+
+## Жизненный цикл IP
+
+| Метрика | Значение |
+|---|---:|
+| active | 10 |
+| standby | 0 |
+| candidate | 0 |
+| pending_validation | 1 |
+| quarantined | 0 |
+| retired | 0 |
+
+## Резерв
+
+| Метрика | Значение |
+|---|---:|
+| total_waiting | 648 |
+| quarantined | 0 |
+| promoted | 0 |
+| archived_candidates | 190 |
+
+## Устойчивость
+
+| Метрика | Значение |
+|---|---:|
+| published_pairs | 597 |
+| sampled_pairs | 51 |
+| tls_verified_pairs | 35 |
+| unverified_pairs | 16 |
+| suspected_pairs | 44 |
+
+## Донор
+
+| Метрика | Значение |
+|---|---:|
+| donor_unique_ips | 11 |
+| published_unique_ips | 10 |
+| new_unique_ips | 1 |
+| donor_pairs | 208 |
+
+## Бюджет проверок
+
+| Метрика | Значение |
+|---|---:|
+| logical_checks | 66 |
+| actual_requests | 51 |
+| deferred_requests | 0 |
+| cache_hits | 15 |
+| max_requests | 80 |
+
+## Целостность
+
+| Метрика | Значение |
+|---|---:|
+| published_pairs | 597 |
+| previous_pairs | 596 |
+| retirements | 0 |
+| additions | 1 |
+| unexplained_removals | 0 |
+| unverified_additions | 0 |
+| duplicate_pairs | 0 |
+
+## Региональные измерения
+
+- russia: доверенный узел не подключён
+- belarus: доверенный узел не подключён
+
+[Метрики JSON](monitoring/latest.json) · [История JSON](monitoring/history.json)
