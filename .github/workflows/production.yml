@@ -21,6 +21,10 @@ jobs:
       previous_head: ${{ steps.seed.outputs.previous_head }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    env:
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      SSL_CERT_DIR: /etc/ssl/certs
+      SSLKEYLOGFILE: ''
     timeout-minutes: 25
     steps:
       - name: Fetch and verify staged runtime
@@ -31,6 +35,14 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          test -s "$SSL_CERT_FILE"
+          test -d "$SSL_CERT_DIR"
+          python3 - <<'PY'
+          import ssl
+          context = ssl.create_default_context()
+          if context.verify_mode != ssl.CERT_REQUIRED or not context.check_hostname or context.cert_store_stats()["x509_ca"] < 1:
+              raise SystemExit("Runner TLS trust store unavailable")
+          PY
           git clone --quiet --depth=1 --branch engine-distribution https://github.com/SergeCore/DNS-AI.git "$RUNNER_TEMP/distribution"
           cd "$RUNNER_TEMP/distribution"
           test "$(git rev-parse HEAD)" = "1721a240abc3af2cb3ab49e63d2ce67eaea3c775"
@@ -103,6 +115,7 @@ jobs:
               archive.extractall(Path(os.environ["RUNNER_TEMP"]) / "compiled", filter="data")
           PY
           test -x "$RUNNER_TEMP/compiled/engine/dns-ai-engine"
+          bash "$RUNNER_TEMP/control/scripts/prepare_runtime_trust.sh" "$RUNNER_TEMP/compiled/engine"
           "$RUNNER_TEMP/compiled/engine/dns-ai-engine" --help >/dev/null
           rm -f "$RUNNER_TEMP/engine.tar.gz"
       - name: Decrypt and validate private seed

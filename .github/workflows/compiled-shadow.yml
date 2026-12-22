@@ -85,6 +85,7 @@ jobs:
               archive.extractall(Path(os.environ["RUNNER_TEMP"]) / "compiled", filter="data")
           PY
           test -x "$RUNNER_TEMP/compiled/engine/dns-ai-engine"
+          bash "$RUNNER_TEMP/control/scripts/prepare_runtime_trust.sh" "$RUNNER_TEMP/compiled/engine"
           "$RUNNER_TEMP/compiled/engine/dns-ai-engine" --help >/dev/null
           rm -f "$RUNNER_TEMP/engine.tar.gz"
       - name: Decrypt and validate private seed

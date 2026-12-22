@@ -30,4 +30,7 @@ jobs:
           ldd --version | head -n 1
           python3 -c 'import cryptography'
           python3 -m unittest discover -s tests -v
+          temp="$(mktemp -d)"
+          trap 'rm -rf -- "$temp"' EXIT
+          bash scripts/prepare_runtime_trust.sh "$temp"
           echo 'Public runtime preflight completed; production generation requires independent acceptance.'
