@@ -1,0 +1,119 @@
+name: Public compiled shadow
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dns-ai-shadow
+  cancel-in-progress: false
+jobs:
+  shadow:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Fetch and verify staged runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          git clone --quiet --depth=1 --branch engine-distribution https://github.com/SergeCore/DNS-AI.git "$RUNNER_TEMP/distribution"
+          cd "$RUNNER_TEMP/distribution"
+          sha256sum -c dns-ai-engine-linux-x86_64.tar.gz.sha256
+          sha256sum -c state.tar.gz.gpg.sha256
+          test -d LICENSES
+          mkdir -p "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/compiled"
+          python3 - <<'PY'
+          import os, re, tarfile
+          from pathlib import Path
+          with tarfile.open("dns-ai-engine-linux-x86_64.tar.gz", "r:gz") as archive:
+              members = archive.getmembers()
+              if len(members) > 100 or sum(m.size for m in members) > 150_000_000:
+                  raise SystemExit("Unexpected runtime archive size")
+              for m in members:
+                  if m.name == "engine" and m.isdir():
+                      continue
+                  if not m.isfile() or not re.fullmatch(r"engine/(dns-ai-engine|[A-Za-z0-9_.+-]+\.so(?:\.[0-9]+)*)", m.name):
+                      raise SystemExit("Unexpected archive entry")
+              archive.extractall(Path(os.environ["RUNNER_TEMP"]) / "compiled", filter="data")
+          PY
+          test -x "$RUNNER_TEMP/compiled/engine/dns-ai-engine"
+          "$RUNNER_TEMP/compiled/engine/dns-ai-engine" --help >/dev/null
+      - name: Decrypt and validate private seed
+        env:
+          DNS_AI_STATE_KEY: ${{ secrets.DNS_AI_STATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$DNS_AI_STATE_KEY"
+          printf '%s\n' "$DNS_AI_STATE_KEY" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --decrypt --output "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/distribution/state.tar.gz.gpg" 2>"$RUNNER_TEMP/decrypt.log"
+          unset DNS_AI_STATE_KEY
+          python3 - <<'PY'
+          import os, tarfile
+          from pathlib import Path
+          t = Path(os.environ["RUNNER_TEMP"])
+          config = {"domains.txt","ip-denylist.json","ip-reputation.json","personal.hosts","required-domains.txt","services.json"}
+          previous = {"hosts","adguard.txt","health.json","resilience.json","ip-waitlist.json","ip-registry.json","last-decision.json","candidate-rotation.json","history.json"}
+          backup = {"hosts","adguard.txt","health.json","last-decision.json"}
+          allowed = {f"{d}/{f}" for d, files in (("config",config),("previous",previous),("backup",backup)) for f in files}
+          required = allowed - {"backup/health.json","backup/last-decision.json"}
+          with tarfile.open(t/"seed.tar.gz","r:gz") as archive:
+              files = []
+              for m in archive.getmembers():
+                  if m.isdir() and m.name in ("config","previous","backup"):
+                      continue
+                  if not m.isfile() or m.name not in allowed or m.size > 20_000_000:
+                      raise SystemExit("Unexpected seed member")
+                  files.append(m.name)
+              if not required <= set(files) or len(files) != len(set(files)) or sum(m.size for m in archive.getmembers()) > 60_000_000:
+                  raise SystemExit("Seed incomplete or oversized")
+              archive.extractall(t/"runtime", filter="data")
+          (t/"seed.tar.gz").unlink()
+          PY
+      - name: Run existing compiled pipeline in shadow mode
+        env:
+          DNS_AI_ENGINE: ${{ runner.temp }}/compiled/engine/dns-ai-engine
+          DNS_AI_ROOT: ${{ runner.temp }}/runtime
+          GH_TOKEN: ${{ github.token }}
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          ABUSEIPDB_API_KEY: ${{ secrets.ABUSEIPDB_API_KEY }}
+          THREATFOX_API_KEY: ${{ secrets.THREATFOX_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          # Never publish private state, raw diagnostic logs or intermediate output.
+          if ! bash "$RUNNER_TEMP/distribution/run_compiled_shadow.sh" >"$RUNNER_TEMP/shadow.log" 2>&1; then
+            echo "::error::Compiled shadow failed; private diagnostics intentionally not uploaded."
+            exit 1
+          fi
+          cd "$DNS_AI_ROOT"
+          "$DNS_AI_ENGINE" check_artifacts backup/hosts backup/adguard.txt --denylist config/ip-denylist.json >/dev/null
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          report=json.loads(Path("public-preview/monitoring/latest.json").read_text())
+          decision=json.loads(Path("generated/decision.json").read_text())
+          def hosts(path):
+              return {tuple(s.split()) for s in Path(path).read_text().splitlines() if s.strip() and not s.startswith("#")}
+          if decision["status"] not in ("publish","hold"):
+              raise SystemExit("Invalid decision")
+          if decision["status"] == "hold" and hosts("previous/hosts") != hosts("generated/hosts"):
+              raise SystemExit("HOLD altered prior payload")
+          integrity=json.loads(Path("generated/feed-integrity.json").read_text())
+          for field in ("unexplained_removals","unverified_additions","duplicate_pairs"):
+              if integrity.get(field,0):
+                  raise SystemExit("Feed integrity gate failed")
+          counts = report["counts"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+              summary.write("## Compiled shadow completed\n")
+              summary.write(f"Decision: {decision['status'].upper()} (not published)\n\n")
+              summary.write(f"Domains: {counts['published_domains']}; pairs: {counts['published_pairs']}\n\n")
+              summary.write("Previous backup format and policy validated. No production writes or private artifacts.\n")
+          PY
+      - name: Remove private runtime
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/decrypt.log" "$RUNNER_TEMP/compiled"
