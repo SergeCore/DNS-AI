@@ -19,14 +19,24 @@ jobs:
           umask 077
           git clone --quiet --depth=1 --branch engine-distribution https://github.com/SergeCore/DNS-AI.git "$RUNNER_TEMP/distribution"
           cd "$RUNNER_TEMP/distribution"
-          sha256sum -c dns-ai-engine-linux-x86_64.tar.gz.sha256
+          sha256sum -c engine.tar.gz.gpg.sha256
           sha256sum -c state.tar.gz.gpg.sha256
           test -d LICENSES
           mkdir -p "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/compiled"
+      - name: Decrypt and verify compiled engine
+        env:
+          DNS_AI_STATE_KEY: ${{ secrets.DNS_AI_STATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$DNS_AI_STATE_KEY"
+          printf '%s\n' "$DNS_AI_STATE_KEY" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --decrypt --output "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/distribution/engine.tar.gz.gpg" 2>"$RUNNER_TEMP/decrypt-engine.log"
+          unset DNS_AI_STATE_KEY
           python3 - <<'PY'
           import os, re, tarfile
           from pathlib import Path
-          with tarfile.open("dns-ai-engine-linux-x86_64.tar.gz", "r:gz") as archive:
+          with tarfile.open(Path(os.environ["RUNNER_TEMP"]) / "engine.tar.gz", "r:gz") as archive:
               members = archive.getmembers()
               if len(members) > 100 or sum(m.size for m in members) > 150_000_000:
                   raise SystemExit("Unexpected runtime archive size")
@@ -39,6 +49,7 @@ jobs:
           PY
           test -x "$RUNNER_TEMP/compiled/engine/dns-ai-engine"
           "$RUNNER_TEMP/compiled/engine/dns-ai-engine" --help >/dev/null
+          rm -f "$RUNNER_TEMP/engine.tar.gz"
       - name: Decrypt and validate private seed
         env:
           DNS_AI_STATE_KEY: ${{ secrets.DNS_AI_STATE_KEY }}
@@ -116,4 +127,4 @@ jobs:
         if: always()
         shell: bash
         run: |
-          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/decrypt.log" "$RUNNER_TEMP/compiled"
+          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/decrypt.log" "$RUNNER_TEMP/decrypt-engine.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled"
