@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from cycle_metrics import reconcile_history, add_current_audit, extend_history, render_audit, render_history
+from cycle_metrics import reconcile_history, add_current_audit, extend_history, render_audit, render_history, registry_freshness
 
 TIME='2026-12-22T20:00:00+00:00'
 
@@ -38,6 +38,20 @@ class CycleMetricsTests(unittest.TestCase):
         self.assertNotIn('1.1.1.',image)
         self.assertIn('VirusTotal',image)
         self.assertIn('Частично: 2',render_audit(metrics,'registry'))
+
+    def test_freshness_measured_after_registry_enriched_not_dns_decision(self):
+        providers=['abuseipdb','virustotal','threatfox']
+        rows=[{'checked_at':'2026-12-22T20:01:00+00:00','providers_checked':providers,
+               'security':'no_correlated_signals'},
+              {'checked_at':'2026-12-20T20:00:00+00:00','providers_checked':providers,
+               'security':'no_correlated_signals'},
+              {'checked_at':'2026-12-22T20:01:00+00:00','providers_checked':['abuseipdb'],
+               'security':'incomplete'},
+              {'checked_at':'2026-12-22T20:10:00+00:00','providers_checked':providers,
+               'security':'no_correlated_signals'}]
+        result=registry_freshness(rows,'2026-12-22T20:02:00+00:00')
+        self.assertEqual(result,{'fresh':1,'stale':1,'partial':1,'unknown':1,'flagged':0,'fresh_percent':25})
+        self.assertEqual(registry_freshness(rows[:1],TIME)['fresh'],0)
 
     def test_history_carries_aggregate_without_overwriting_private_fields(self):
         before='2026-12-22T17:00:00+00:00'

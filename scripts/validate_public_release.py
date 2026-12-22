@@ -154,6 +154,8 @@ def validate_dashboard(obj, history):
     current = ('current_full','current_partial','current_unchecked')
     if any(k in audit for k in current):
         need(all(type(audit.get(k)) is int for k in current) and sum(audit[k] for k in current) == audit.get('total'), 'inconsistent current audit')
+        categories=('fresh','stale','partial','unknown')
+        need(all(type(audit.get(k)) is int for k in categories) and sum(audit[k] for k in categories) == audit.get('total'), 'inconsistent retained audit')
     require_rows = obj['pair_history']
     need(type(require_rows) is list and len(require_rows) <= len(SERVICES), 'service count')
     seen = set()

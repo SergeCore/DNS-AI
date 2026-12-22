@@ -82,7 +82,7 @@ def stage(root, output, engine, key):
     if aggregate.get('pair_history'):
         aggregate['pair_history'] = reconcile_history(aggregate, {tuple(row) for row in pairs}, read_json(gen/'resilience.json'))
     if aggregate.get('ip_audit_summary'):
-        add_current_audit(aggregate, read_json(gen/'ip-registry.json'), read_json(gen/'merged-reputation.json'))
+        add_current_audit(aggregate, read_json(gen/'ip-registry.json'), read_json(gen/'merged-reputation.json'), now)
     raw_history = snapshot/'previous/history.json'
     if 'history' in aggregate:
         updated = extend_history(aggregate, read_json(prior/'history.json'), read_json(raw_history))

@@ -97,7 +97,40 @@ def reconcile_history(metrics, pairs, history):
     return coverage_rows(rows)
 
 
-def add_current_audit(metrics, registry, reputation):
+def registry_freshness(entries, as_of):
+    # The DNS decision is timestamped before the registry is enriched. Evaluate
+    # audit evidence at the end of the run, not at the earlier DNS decision.
+    now = timestamp(as_of)
+    totals = dict.fromkeys(('fresh','stale','partial','unknown','flagged'),0)
+    for row in entries:
+        status = row.get('security','not_assessed')
+        providers = row.get('providers_checked',[])
+        if not isinstance(providers,list) or not all(p in PROVIDERS for p in providers):
+            raise ValueError('Malformed persisted provider coverage')
+        if status in ('confirmed_risk','review_required','flagged'):
+            totals['flagged'] += 1
+        try:
+            observed = timestamp(row.get('checked_at',''))
+            age = now-observed
+            if age < timedelta(0):
+                raise ValueError('Future audit observation')
+        except (ValueError,TypeError):
+            totals['unknown'] += 1
+            continue
+        if age > timedelta(hours=36):
+            totals['stale'] += 1
+        elif set(providers) == set(PROVIDERS) and status in (
+                'no_correlated_signals','confirmed_risk','review_required'):
+            totals['fresh'] += 1
+        elif providers:
+            totals['partial'] += 1
+        else:
+            totals['unknown'] += 1
+    totals['fresh_percent'] = round(100*totals['fresh']/len(entries)) if entries else 0
+    return totals
+
+
+def add_current_audit(metrics, registry, reputation, as_of=None):
     summary = metrics.get('ip_audit_summary')
     if not isinstance(summary,dict):
         return
@@ -132,6 +165,8 @@ def add_current_audit(metrics, registry, reputation):
     any_checked = set.union(*sets)
     summary.update(current_full=len(full),current_partial=len(any_checked-full),
                    current_unchecked=len(inventory-any_checked))
+    if as_of is not None:
+        summary.update(registry_freshness(addresses,as_of))
 
 
 def render_audit(metrics, which):
