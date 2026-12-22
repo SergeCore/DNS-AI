@@ -1,0 +1,27 @@
+name: Public runtime preflight
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check public distribution runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s README.md
+          test "$(uname -m)" = x86_64
+          command -v curl
+          command -v openssl
+          command -v git
+          command -v sha256sum
+          ldd --version | head -n 1
+          echo 'Public runtime preflight completed; production generation not enabled.'
