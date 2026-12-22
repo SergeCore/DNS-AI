@@ -1,6 +1,9 @@
 name: Public compiled shadow
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/compiled-shadow.yml']
 permissions:
   contents: read
 concurrency:
@@ -19,6 +22,7 @@ jobs:
           umask 077
           git clone --quiet --depth=1 --branch engine-distribution https://github.com/SergeCore/DNS-AI.git "$RUNNER_TEMP/distribution"
           cd "$RUNNER_TEMP/distribution"
+          test "$(git rev-parse HEAD)" = "1721a240abc3af2cb3ab49e63d2ce67eaea3c775"
           sha256sum -c engine.tar.gz.enc.sha256
           sha256sum -c state.tar.gz.enc.sha256
           test -s Nuitka-LICENSE-RUNTIME.txt
@@ -106,7 +110,11 @@ jobs:
                   if not m.isfile() or m.name not in allowed or m.size > 20_000_000:
                       raise SystemExit("Unexpected seed member")
                   files.append(m.name)
-              if not required <= set(files) or len(files) != len(set(files)) or sum(m.size for m in archive.getmembers()) > 60_000_000:
+              missing = required.difference(files)
+              if missing:
+                  # Only constant, public identifiers from the allowlist can appear.
+                  raise SystemExit("Required seed entries missing: " + ", ".join(sorted(missing)))
+              if len(files) != len(set(files)) or sum(m.size for m in archive.getmembers()) > 60_000_000:
                   raise SystemExit("Seed incomplete or oversized")
               archive.extractall(t/"runtime", filter="data")
           (t/"seed.tar.gz").unlink()
@@ -134,7 +142,30 @@ jobs:
             python3 - <<'PY'
           import os
           from pathlib import Path
-          log = (Path(os.environ["RUNNER_TEMP"])/"shadow.log").read_text(errors="replace")
+          import re
+          with (Path(os.environ["RUNNER_TEMP"])/"shadow.log").open("rb") as stream:
+              stream.seek(0, 2)
+              stream.seek(max(0, stream.tell() - 262144))
+              log = stream.read().decode("utf-8", "replace")
+          # Never echo exception strings or unknown paths, URLs, domains or raw logs.
+          known = {"hosts","adguard.txt","health.json","resilience.json","ip-waitlist.json","ip-registry.json","last-decision.json","candidate-rotation.json","history.json","domains.txt","ip-denylist.json","ip-reputation.json","personal.hosts","required-domains.txt","services.json","ip-intelligence.json","staging.json","decision.json","feed-integrity.json","network-report.json","raw-donor.hosts","donor-prior.hosts","source.meta.json","network-budget.sqlite","rolling-audit.json","rolling-pairs.json","service-ip-matrix.json","ip-infrastructure.json","auto-reputation.json","donor-ip-discovery.json","failover-report.json","merged-reputation.json","cross-service.json","ip-waitlist-report.json","probe-budget.json","resilience-report.json","shared-network-budget.json","threatfox-reputation.json","waitlist-reconciliation.json"}
+          if "FileNotFoundError" in log:
+              labels = set()
+              locations = set()
+              tmp = Path(os.environ["RUNNER_TEMP"])
+              def location(value):
+                  path = Path(os.path.normpath(value))  # No filesystem access.
+                  if not path.is_absolute(): return "relative"
+                  if path.is_relative_to(tmp/"runtime"): return "runtime"
+                  if path.is_relative_to(tmp/"compiled"): return "compiled"
+                  return "other"
+              for value in re.findall(r"""(?m)^FileNotFoundError: \[Errno 2\] No such file or directory: ['"]([^'"\r\n]+)['"]\s*$""", log):
+                  locations.add(location(value))
+                  basename = Path(value).name
+                  if basename in known:
+                      labels.add(basename)
+              print("Missing input class:", ", ".join(sorted(labels)) or "unclassified")
+              print("Missing input location:", ", ".join(sorted(locations)) or "unclassified")
           tokens = ["ModuleNotFoundError", "ImportError", "FileNotFoundError", "PermissionError", "KeyError", "ValueError", "TypeError", "AttributeError", "TimeoutError", "HTTPError", "URLError", "JSONDecodeError", "AssertionError", "Feed integrity gate failed", "Invalid public IP", "Blocked mappings", "Invalid upstream", "No prior donor", "Segmentation fault", "Killed"]
           found = [t for t in tokens if t in log]
           print("Safe error categories:", ", ".join(found) if found else "uncategorized")
@@ -142,23 +173,32 @@ jobs:
             exit 1
           fi
           cd "$DNS_AI_ROOT"
-          "$DNS_AI_ENGINE" check_artifacts backup/hosts backup/adguard.txt --denylist config/ip-denylist.json >/dev/null
+          if ! "$DNS_AI_ENGINE" check_artifacts backup/hosts backup/adguard.txt --denylist config/ip-denylist.json >/dev/null 2>&1; then
+            echo "::error::Backup did not pass the feed verifier."
+            exit 1
+          fi
           python3 - <<'PY'
           import json, os
           from pathlib import Path
           report=json.loads(Path("public-preview/monitoring/latest.json").read_text())
           decision=json.loads(Path("generated/decision.json").read_text())
-          def hosts(path):
-              return {tuple(s.split()) for s in Path(path).read_text().splitlines() if s.strip() and not s.startswith("#")}
+          def payload(path, comment):
+              lines = (s.strip() for s in Path(path).read_text(encoding="ascii").splitlines())
+              return sorted(tuple(s.split()) for s in lines if s and not s.startswith(comment))
           if decision["status"] not in ("publish","hold"):
               raise SystemExit("Invalid decision")
-          if decision["status"] == "hold" and hosts("previous/hosts") != hosts("generated/hosts"):
-              raise SystemExit("HOLD altered prior payload")
+          if decision["status"] == "hold":
+              for name, prefix in (("hosts","#"),("adguard.txt","!")):
+                  if payload("previous/"+name,prefix) != payload("generated/"+name,prefix):
+                      raise SystemExit("HOLD altered prior payload")
           integrity=json.loads(Path("generated/feed-integrity.json").read_text())
           for field in ("unexplained_removals","unverified_additions","duplicate_pairs"):
-              if integrity.get(field,0):
+              if type(integrity.get(field)) is not int or integrity[field] != 0:
                   raise SystemExit("Feed integrity gate failed")
           counts = report["counts"]
+          for field in ("published_domains", "published_pairs"):
+              if type(counts.get(field)) is not int or counts[field] < 0:
+                  raise SystemExit("Invalid public aggregate counter")
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
               summary.write("## Compiled shadow completed\n")
               summary.write(f"Decision: {decision['status'].upper()} (not published)\n\n")
