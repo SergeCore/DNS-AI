@@ -25,7 +25,7 @@ jobs:
           test -s Python-LICENSE.txt
           python3 -c "import cryptography" || python3 -m pip install --target "$RUNNER_TEMP/crypto" cryptography==50.0.0
           echo "PYTHONPATH=$RUNNER_TEMP/crypto" >> "$GITHUB_ENV"
-          mkdir -p "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/compiled"
+          mkdir -p "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/diagnostics-env" "$RUNNER_TEMP/failed-stage"
       - name: Decrypt and verify compiled engine
         env:
           DNS_AI_STATE_KEY: ${{ secrets.DNS_AI_STATE_KEY }}
@@ -123,9 +123,52 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          cat >"$RUNNER_TEMP/diagnostics-env" <<'SH'
+          set -E
+          trap 'rc=$?; printf "line=%s status=%s\n" "$LINENO" "$rc" >> "$RUNNER_TEMP/failed-stage"' ERR
+          SH
           # Never publish private state, raw diagnostic logs or intermediate output.
-          if ! bash "$RUNNER_TEMP/distribution/run_compiled_shadow.sh" >"$RUNNER_TEMP/shadow.log" 2>&1; then
-            echo "::error::Compiled shadow failed; private diagnostics intentionally not uploaded."
+          if ! BASH_ENV="$RUNNER_TEMP/diagnostics-env" bash "$RUNNER_TEMP/distribution/run_compiled_shadow.sh" >"$RUNNER_TEMP/shadow.log" 2>&1; then
+            echo "::error::Compiled pipeline failed; safe diagnostics below."
+            if test -f "$RUNNER_TEMP/failed-stage"; then grep -E '^line=[0-9]+ status=[0-9]+
+          cd "$DNS_AI_ROOT"
+          "$DNS_AI_ENGINE" check_artifacts backup/hosts backup/adguard.txt --denylist config/ip-denylist.json >/dev/null
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          report=json.loads(Path("public-preview/monitoring/latest.json").read_text())
+          decision=json.loads(Path("generated/decision.json").read_text())
+          def hosts(path):
+              return {tuple(s.split()) for s in Path(path).read_text().splitlines() if s.strip() and not s.startswith("#")}
+          if decision["status"] not in ("publish","hold"):
+              raise SystemExit("Invalid decision")
+          if decision["status"] == "hold" and hosts("previous/hosts") != hosts("generated/hosts"):
+              raise SystemExit("HOLD altered prior payload")
+          integrity=json.loads(Path("generated/feed-integrity.json").read_text())
+          for field in ("unexplained_removals","unverified_additions","duplicate_pairs"):
+              if integrity.get(field,0):
+                  raise SystemExit("Feed integrity gate failed")
+          counts = report["counts"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+              summary.write("## Compiled shadow completed\n")
+              summary.write(f"Decision: {decision['status'].upper()} (not published)\n\n")
+              summary.write(f"Domains: {counts['published_domains']}; pairs: {counts['published_pairs']}\n\n")
+              summary.write("Previous backup format and policy validated. No production writes or private artifacts.\n")
+          PY
+      - name: Remove private runtime
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled"
+ "$RUNNER_TEMP/failed-stage" | tail -5 || true; fi
+            python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          log = (Path(os.environ["RUNNER_TEMP"])/"shadow.log").read_text(errors="replace")
+          tokens = ["ModuleNotFoundError", "ImportError", "FileNotFoundError", "PermissionError", "KeyError", "ValueError", "TypeError", "AttributeError", "TimeoutError", "HTTPError", "URLError", "JSONDecodeError", "AssertionError", "Feed integrity gate failed", "Invalid public IP", "Blocked mappings", "Invalid upstream", "No prior donor", "Segmentation fault", "Killed"]
+          found = [t for t in tokens if t in log]
+          print("Safe error categories:", ", ".join(found) if found else "uncategorized")
+          PY
             exit 1
           fi
           cd "$DNS_AI_ROOT"
