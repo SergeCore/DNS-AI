@@ -123,6 +123,55 @@ jobs:
               archive.extractall(t/"runtime", filter="data")
           (t/"seed.tar.gz").unlink()
           PY
+      - name: Isolate compiled decision entry point
+        env:
+          DNS_AI_ENGINE: ${{ runner.temp }}/compiled/engine/dns-ai-engine
+          DNS_AI_ROOT: ${{ runner.temp }}/runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$DNS_AI_ROOT"
+          export DNS_PROBE_BUDGET_PATH="$DNS_AI_ROOT/decision-smoke.sqlite"
+          export DNS_PROBE_BUDGET_LIMIT=6
+          smoke_log="$RUNNER_TEMP/decision-smoke.log"
+          if ! "$DNS_AI_ENGINE" decision_engine --help >"$smoke_log" 2>&1; then
+            echo "::error::Compiled decision import or argument setup failed."
+            result=help
+          elif timeout 90 "$DNS_AI_ENGINE" decision_engine --candidate previous/hosts --previous previous/hosts --state previous/health.json --required config/required-domains.txt --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output "$RUNNER_TEMP/decision-smoke" >"$smoke_log" 2>&1; then
+            echo "Compiled decision on the restored seed returned successfully; starting full shadow."
+            exit 0
+          else
+            echo "::warning::Isolated compiled decision did not return success."
+            result=smoke
+          fi
+          export DNS_DIAG_RESULT="$result"
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          tmp=Path(os.environ["RUNNER_TEMP"])
+          log=(tmp/"decision-smoke.log").read_text(errors="replace").splitlines()[-80:]
+          # Enumerate only sanctioned workflow-level labels; no input text ever leaves the runner.
+          categories=("FileNotFoundError","ModuleNotFoundError","ImportError","PermissionError","ValueError","RuntimeError","KeyError","TypeError","TimeoutError","OperationalError","AssertionError","OSError")
+          found={kind for kind in categories if any(kind in line for line in log)}
+          print("Isolated result:", os.environ["DNS_DIAG_RESULT"], ", ".join(sorted(found)) or "nonzero/timeout")
+          paths={"config","previous","generated","engine","compiled","runtime","decision-smoke"}
+          modules={"decision_engine.py","engine_entry.py","trust_policy.py","reconcile_feed.py","check_artifacts.py","probe.py","shared_network_budget.py","probe_diagnostics.py","direct_tls_diagnostics.py","pathlib.py","subprocess.py","tempfile.py","thread.py","sqlite3.py","__init__.py"}
+          frames=[]
+          for line in log:
+              for path, number in re.findall(r'File ["\']([^"\']+)["\'], line ([0-9]{1,5})',line):
+                  name=Path(path).name
+                  if name in modules:
+                      frames.append(name+":"+number)
+                  else:
+                      frames.append("other")
+          print("Safe traceback frames:", " > ".join(frames[-10:]) or "none")
+          fixed={"no such file or directory","not found","no such file","permission denied","cannot open","no module named"}
+          lower="\n".join(log).lower()
+          print("Exception shape:", ", ".join(sorted(x for x in fixed if x in lower)) or "other")
+          PY
+          # Let the real pipeline reproduce an error unless the CLI cannot even initialize.
+          if [[ "$result" == help ]]; then exit 1; fi
       - name: Run existing compiled pipeline in shadow mode
         env:
           DNS_AI_ENGINE: ${{ runner.temp }}/compiled/engine/dns-ai-engine
@@ -192,6 +241,13 @@ jobs:
               print("File syscall missing classes:", ", ".join(sorted(missing)) or "none")
           else:
               print("File syscall trace: unavailable")
+          modules={"decision_engine.py","engine_entry.py","trust_policy.py","reconcile_feed.py","check_artifacts.py","probe.py","shared_network_budget.py","probe_diagnostics.py","direct_tls_diagnostics.py","pathlib.py","subprocess.py","tempfile.py","thread.py","sqlite3.py","__init__.py"}
+          frames=[]
+          for line in log.splitlines()[-100:]:
+              for path, number in re.findall(r'File ["\']([^"\']+)["\'], line ([0-9]{1,5})',line):
+                  name=Path(path).name
+                  frames.append(name+":"+number if name in modules else "other")
+          print("Safe traceback frames:", " > ".join(frames[-12:]) or "none")
           tokens = ["ModuleNotFoundError", "ImportError", "FileNotFoundError", "PermissionError", "KeyError", "ValueError", "TypeError", "AttributeError", "TimeoutError", "HTTPError", "URLError", "JSONDecodeError", "AssertionError", "Feed integrity gate failed", "Invalid public IP", "Blocked mappings", "Invalid upstream", "No prior donor", "Segmentation fault", "Killed"]
           found = [t for t in tokens if t in log]
           print("Safe error categories:", ", ".join(found) if found else "uncategorized")
@@ -235,4 +291,4 @@ jobs:
         if: always()
         shell: bash
         run: |
-          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/diagnostics-env" "$RUNNER_TEMP/failed-stage" "$RUNNER_TEMP/stage.log" "$RUNNER_TEMP/decision-filetrace.log"
+          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/diagnostics-env" "$RUNNER_TEMP/failed-stage" "$RUNNER_TEMP/stage.log" "$RUNNER_TEMP/decision-filetrace.log" "$RUNNER_TEMP/decision-smoke" "$RUNNER_TEMP/decision-smoke.log" "$RUNNER_TEMP/decision-smoke.sqlite" "$RUNNER_TEMP/decision-smoke.sqlite-wal" "$RUNNER_TEMP/decision-smoke.sqlite-shm"
