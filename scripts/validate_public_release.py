@@ -16,7 +16,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from dashboard_readme import render_readme
 from service_scope_chart import render_service_scope_svg
-from coverage_layout import SERVICES, render_coverage
+from coverage_layout import SERVICES, DETAIL_FILES, render_coverage, render_service_cards
 
 METRICS = {
     "counts": "published_domains published_pairs verified_new quarantined_new retired_old",
@@ -102,7 +102,7 @@ DNS-записи
 CHARTS = set(SVG_LABELS)
 FILES = {'README.md', 'publication.json', 'state.tar.gz.enc', 'state.tar.gz.enc.sha256',
          'lists/hosts', 'lists/adguard.txt', 'monitoring/latest.json', 'monitoring/history.json',
-         'monitoring/candidate-rotation.json'} | {'monitoring/'+n+'.svg' for n in CHARTS}
+         'monitoring/candidate-rotation.json'} | {'monitoring/'+n+'.svg' for n in CHARTS} | DETAIL_FILES
 
 def need(condition, category):
     if not condition:
@@ -247,12 +247,14 @@ def validate(root, run_id):
     rotation = jread(root/'monitoring/candidate-rotation.json')
     keys(rotation, ROTATION, ('observed_events','candidate_transitions'))
     need(all(type(v) is int and num(v) for v in rotation.values()), 'unexpected rotation metric')
-    for name in CHARTS - {'hero'}: validate_svg(root/('monitoring/'+name+'.svg'))
-    coverage = (root/'monitoring/coverage.svg').read_text(encoding='utf-8')
-    need(coverage == render_coverage(dashboard['pair_history']), 'coverage chart mismatch')
+    for name in CHARTS - {'hero', 'coverage'}: validate_svg(root/('monitoring/'+name+'.svg'))
     validate_readme((root/'README.md').read_text(encoding='utf-8'), dashboard, rotation)
     pairs = validate_feeds(root, m)
-    need((root/'monitoring/hero.svg').read_text(encoding='utf-8') == render_service_scope_svg(pairs), 'service scope chart mismatch')
+    chart = render_coverage(dashboard['pair_history'], pairs)
+    for name in ('coverage.svg','hero.svg'):
+        need((root/'monitoring'/name).read_text(encoding='utf-8') == chart, 'coverage chart mismatch')
+    for path, expected in render_service_cards(dashboard['pair_history'], pairs).items():
+        need((root/path).read_text(encoding='utf-8') == expected, 'service detail chart mismatch')
 
 def validate_feeds(root, m):
     fields = []

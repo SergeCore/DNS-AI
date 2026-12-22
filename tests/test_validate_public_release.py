@@ -29,8 +29,11 @@ class PublicReleaseTests(unittest.TestCase):
         self.put('monitoring/candidate-rotation.json', {'observed_events':0,'candidate_transitions':0})
         for name,label in gate.SVG_LABELS.items():
             (self.root/f'monitoring/{name}.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" aria-label="'+label+'"><text>DNS-AI</text></svg>')
-        (self.root/'monitoring/coverage.svg').write_text(gate.render_coverage(self.dashboard['pair_history']),encoding='utf-8')
-        (self.root/'monitoring/hero.svg').write_text(gate.render_service_scope_svg({('1.1.1.1','fixture.example')}),encoding='utf-8')
+        pairs = {('1.1.1.1','fixture.example')}
+        for name in ('coverage.svg','hero.svg'):
+            (self.root/'monitoring'/name).write_text(gate.render_coverage(self.dashboard['pair_history'], pairs),encoding='utf-8')
+        for path, content in gate.render_service_cards(self.dashboard['pair_history'], pairs).items():
+            (self.root/path).write_text(content,encoding='utf-8')
         (self.root/'README.md').write_text(gate.render_readme(self.dashboard),encoding='utf-8')
         (self.root/'lists/hosts').write_text('1.1.1.1 fixture.example\n')
         (self.root/'lists/adguard.txt').write_text('||fixture.example^$dnsrewrite=NOERROR;A;1.1.1.1\n')
@@ -130,7 +133,8 @@ class PublicReleaseTests(unittest.TestCase):
         sample = {('1.1.1.1','api.individual.githubcopilot.com'),('1.1.1.2','api.individual.githubcopilot.com'),
                   ('1.1.1.3','copilot.microsoft.com'),('1.1.1.4','api.meta.ai')}
         self.assertEqual([(x[1],x[2]) for x in service_counts(sample)],[(1,2),(1,1),(1,1)])
-        (self.root/'monitoring/hero.svg').write_text(gate.render_service_scope_svg(sample),encoding='utf-8')
+        path = 'monitoring/service-github-copilot.svg'
+        (self.root/path).write_text(gate.render_service_cards([],sample)[path],encoding='utf-8')
         self.seal()
         self.rejected()
 

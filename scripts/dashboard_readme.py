@@ -1,5 +1,6 @@
 """Render only validated, public aggregate values and fixed local links."""
 from datetime import datetime, timedelta, timezone
+from coverage_layout import service_details_markdown
 
 
 def render_readme(metrics):
@@ -35,11 +36,11 @@ def render_readme(metrics):
 
 ## История проверок и DNS-покрытие
 
-![Copilot и Meta Muse](monitoring/hero.svg)
-
 ![Доступность и давность проверок](monitoring/coverage.svg)
 
-Накопленные проверки, не гарантия текущей доступности. {region}.
+Накопленные проверки, не гарантия текущей доступности. Новые группы без отдельной истории показывают опубликованное количество; исторический остаток не перераспределён. {region}.
+
+{service_details_markdown()}
 
 ## Безопасность и надёжность IP
 
