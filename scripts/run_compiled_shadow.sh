@@ -8,6 +8,7 @@ umask 077
 : "${GH_TOKEN:?Set read-only public GitHub token for donor lookup}"
 : "${GITHUB_RUN_ID:?Set run ID}"
 : "${GITHUB_RUN_ATTEMPT:?Set run attempt}"
+CONTROL_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$DNS_AI_ROOT"
 ENGINE="$(realpath "$DNS_AI_ENGINE")"
 test -x "$ENGINE"
@@ -16,6 +17,8 @@ for f in hosts health.json resilience.json ip-waitlist.json ip-registry.json can
   test -s "previous/$f"
 done
 test -s config/domains.txt
+# Extend only the isolated restored config; stage_public persists it encrypted.
+python3 "$CONTROL_DIR/apply_service_scope.py" --config config
 export DNS_PROBE_BUDGET_PATH="$DNS_AI_ROOT/network-budget.sqlite"
 export DNS_PROBE_BUDGET_LIMIT=240
 export AUDIT_RETAINED="${AUDIT_RETAINED:-true}"
