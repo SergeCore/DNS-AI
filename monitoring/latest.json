@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-22T20:06:21.742411+00:00",
+  "time": "2026-12-22T20:14:07.802680+00:00",
   "publication": "publish",
   "counts": {
     "published_domains": 213,
@@ -36,10 +36,10 @@
   },
   "resilience": {
     "published_pairs": 597,
-    "sampled_pairs": 53,
-    "tls_verified_pairs": 31,
-    "unverified_pairs": 22,
-    "suspected_pairs": 51
+    "sampled_pairs": 51,
+    "tls_verified_pairs": 30,
+    "unverified_pairs": 21,
+    "suspected_pairs": 57
   },
   "feed_integrity": {
     "published_pairs": 597,
@@ -52,9 +52,9 @@
   },
   "probe_budget": {
     "logical_checks": 66,
-    "actual_requests": 53,
+    "actual_requests": 51,
     "deferred_requests": 0,
-    "cache_hits": 13,
+    "cache_hits": 15,
     "max_requests": 80
   },
   "failover": {
@@ -504,62 +504,67 @@
       "records": 597,
       "quarantined": 0,
       "time": "2026-12-22T20:06:21.742411+00:00"
+    },
+    {
+      "records": 597,
+      "quarantined": 0,
+      "time": "2026-12-22T20:14:07.802680+00:00"
     }
   ],
   "pair_history": [
     {
       "total": 151,
-      "ok": 122,
-      "single": 16,
-      "repeated": 5,
-      "unknown": 8,
-      "stale": 106,
-      "success_percent": 85,
-      "coverage_percent": 95,
+      "ok": 112,
+      "single": 17,
+      "repeated": 6,
+      "unknown": 16,
+      "stale": 92,
+      "success_percent": 83,
+      "coverage_percent": 89,
       "name": "Gemini / Google AI"
     },
     {
       "total": 111,
-      "ok": 85,
-      "single": 7,
+      "ok": 87,
+      "single": 12,
       "repeated": 7,
-      "unknown": 12,
-      "stale": 76,
-      "success_percent": 86,
-      "coverage_percent": 89,
+      "unknown": 5,
+      "stale": 73,
+      "success_percent": 82,
+      "coverage_percent": 95,
       "name": "DeepL"
     },
     {
       "total": 109,
-      "ok": 92,
-      "single": 9,
+      "ok": 93,
+      "single": 6,
       "repeated": 3,
-      "unknown": 5,
-      "stale": 80,
-      "success_percent": 88,
-      "coverage_percent": 95,
+      "unknown": 7,
+      "stale": 78,
+      "success_percent": 91,
+      "coverage_percent": 94,
       "name": "ChatGPT / OpenAI"
     },
     {
       "total": 66,
-      "ok": 46,
-      "single": 2,
+      "ok": 45,
+      "single": 4,
       "repeated": 12,
-      "unknown": 6,
-      "stale": 44,
-      "success_percent": 77,
-      "coverage_percent": 91,
+      "unknown": 5,
+      "stale": 40,
+      "success_percent": 74,
+      "coverage_percent": 92,
       "name": "Claude / Anthropic"
     },
     {
       "total": 46,
       "ok": 26,
-      "single": 1,
+      "single": 2,
       "repeated": 13,
-      "unknown": 6,
-      "stale": 20,
-      "success_percent": 65,
-      "coverage_percent": 87,
+      "unknown": 5,
+      "stale": 17,
+      "success_percent": 63,
+      "coverage_percent": 89,
       "name": "Cursor"
     },
     {
@@ -575,13 +580,13 @@
     },
     {
       "total": 32,
-      "ok": 27,
-      "single": 1,
+      "ok": 28,
+      "single": 3,
       "repeated": 0,
-      "unknown": 4,
+      "unknown": 1,
       "stale": 26,
-      "success_percent": 96,
-      "coverage_percent": 88,
+      "success_percent": 90,
+      "coverage_percent": 97,
       "name": "Grok / xAI"
     },
     {
@@ -684,11 +689,11 @@
     },
     "ripestat": {
       "requests": 4,
-      "observed": 2,
-      "unknown": 2,
-      "rpki_valid": 2,
+      "observed": 4,
+      "unknown": 0,
+      "rpki_valid": 4,
       "rpki_invalid": 0,
-      "status": "partial"
+      "status": "queried"
     }
   },
   "regions": {

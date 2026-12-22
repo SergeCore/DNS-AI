@@ -7,16 +7,16 @@
 ! Adaptive availability monitoring and IP reputation checks.
 ! Availability may vary by network and region.
 !
-! Generated: 22.12.2026 23:07:25 (UTC+3)
-! Last check: 22.12.2026 23:06:21 (UTC+3)
-! Last successful check: 22.12.2026 23:06:21 (UTC+3)
+! Generated: 22.12.2026 23:15:21 (UTC+3)
+! Last check: 22.12.2026 23:14:07 (UTC+3)
+! Last successful check: 22.12.2026 23:14:07 (UTC+3)
 ! Last DNS change: 03.12.2026 08:10:27 (UTC+3)
 !
 ! Status: PUBLISH
 ! Domains: 213
 ! DNS records: 597
 ! Unique IPs: 10
-! Run ID: 51156293509-1
+! Run ID: 51157971841-1
 ! ========================================================================
 
 ||ab.chatgpt.com^$dnsrewrite=NOERROR;A;37.221.93.128
