@@ -13,6 +13,11 @@ jobs:
   shadow:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    env:
+      # Trust the standard runner's CA store, not paths embedded by the build workstation.
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      SSL_CERT_DIR: /etc/ssl/certs
+      SSLKEYLOGFILE: ''
     timeout-minutes: 25
     steps:
       - name: Fetch and verify staged runtime
@@ -20,6 +25,14 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          test -s "$SSL_CERT_FILE"
+          test -d "$SSL_CERT_DIR"
+          python3 - <<'PY'
+          import ssl
+          context = ssl.create_default_context()
+          if context.verify_mode != ssl.CERT_REQUIRED or not context.check_hostname or context.cert_store_stats()["x509_ca"] < 1:
+              raise SystemExit("Runner TLS trust store unavailable")
+          PY
           git clone --quiet --depth=1 --branch engine-distribution https://github.com/SergeCore/DNS-AI.git "$RUNNER_TEMP/distribution"
           cd "$RUNNER_TEMP/distribution"
           test "$(git rev-parse HEAD)" = "1721a240abc3af2cb3ab49e63d2ce67eaea3c775"
@@ -156,7 +169,7 @@ jobs:
           found={kind for kind in categories if any(kind in line for line in log)}
           print("Isolated result:", os.environ["DNS_DIAG_RESULT"], ", ".join(sorted(found)) or "nonzero/timeout")
           paths={"config","previous","generated","engine","compiled","runtime","decision-smoke"}
-          modules={"decision_engine.py","engine_entry.py","trust_policy.py","reconcile_feed.py","check_artifacts.py","probe.py","shared_network_budget.py","probe_diagnostics.py","direct_tls_diagnostics.py","pathlib.py","subprocess.py","tempfile.py","thread.py","sqlite3.py","__init__.py"}
+          modules={"decision_engine.py","engine_entry.py","trust_policy.py","reconcile_feed.py","check_artifacts.py","probe.py","shared_network_budget.py","probe_diagnostics.py","direct_tls_diagnostics.py","pathlib.py","subprocess.py","tempfile.py","thread.py","sqlite3.py","ssl.py","__init__.py"}
           frames=[]
           for line in log:
               for path, number in re.findall(r'File ["\']([^"\']+)["\'], line ([0-9]{1,5})',line):
@@ -202,7 +215,7 @@ jobs:
               stream.seek(max(0, stream.tell() - 262144))
               log = stream.read().decode("utf-8", "replace")
           # Never echo exception strings or unknown paths, URLs, domains or raw logs.
-          known = {"hosts","adguard.txt","health.json","resilience.json","ip-waitlist.json","ip-registry.json","last-decision.json","candidate-rotation.json","history.json","domains.txt","ip-denylist.json","ip-reputation.json","personal.hosts","required-domains.txt","services.json","ip-intelligence.json","staging.json","decision.json","feed-integrity.json","network-report.json","raw-donor.hosts","donor-prior.hosts","source.meta.json","network-budget.sqlite","rolling-audit.json","rolling-pairs.json","service-ip-matrix.json","ip-infrastructure.json","auto-reputation.json","donor-ip-discovery.json","failover-report.json","merged-reputation.json","cross-service.json","ip-waitlist-report.json","probe-budget.json","resilience-report.json","shared-network-budget.json","threatfox-reputation.json","waitlist-reconciliation.json"}
+          known = {"hosts","adguard.txt","health.json","resilience.json","ip-waitlist.json","ip-registry.json","last-decision.json","candidate-rotation.json","history.json","domains.txt","ip-denylist.json","ip-reputation.json","personal.hosts","required-domains.txt","services.json","ip-intelligence.json","staging.json","decision.json","feed-integrity.json","network-report.json","raw-donor.hosts","donor-prior.hosts","source.meta.json","network-budget.sqlite","rolling-audit.json","rolling-pairs.json","service-ip-matrix.json","ip-infrastructure.json","auto-reputation.json","donor-ip-discovery.json","failover-report.json","merged-reputation.json","cross-service.json","ip-waitlist-report.json","probe-budget.json","resilience-report.json","shared-network-budget.json","threatfox-reputation.json","waitlist-reconciliation.json","cacert.pem","ca-certificates.crt","cert.pem","certs","sslkeylog.log"}
           tmp = Path(os.environ["RUNNER_TEMP"])
           def location(value):
               path = Path(os.path.normpath(value))  # No filesystem access.
@@ -238,10 +251,12 @@ jobs:
                       base=Path(value).name
                       if base in known:
                           missing.add(base + " (" + location(value) + ")")
+                      elif base.endswith((".crt",".pem")):
+                          missing.add("other-CA-file (" + location(value) + ")")
               print("File syscall missing classes:", ", ".join(sorted(missing)) or "none")
           else:
               print("File syscall trace: unavailable")
-          modules={"decision_engine.py","engine_entry.py","trust_policy.py","reconcile_feed.py","check_artifacts.py","probe.py","shared_network_budget.py","probe_diagnostics.py","direct_tls_diagnostics.py","pathlib.py","subprocess.py","tempfile.py","thread.py","sqlite3.py","__init__.py"}
+          modules={"decision_engine.py","engine_entry.py","trust_policy.py","reconcile_feed.py","check_artifacts.py","probe.py","shared_network_budget.py","probe_diagnostics.py","direct_tls_diagnostics.py","pathlib.py","subprocess.py","tempfile.py","thread.py","sqlite3.py","ssl.py","__init__.py"}
           frames=[]
           for line in log.splitlines()[-100:]:
               for path, number in re.findall(r'File ["\']([^"\']+)["\'], line ([0-9]{1,5})',line):
