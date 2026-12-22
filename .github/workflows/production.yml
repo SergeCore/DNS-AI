@@ -179,7 +179,7 @@ jobs:
           trap 'rc=$?; printf "line=%s status=%s\n" "$LINENO" "$rc" >> "$RUNNER_TEMP/failed-stage"' ERR
           SH
           # Never publish private state, raw diagnostic logs or intermediate output.
-          if ! BASH_ENV="$RUNNER_TEMP/diagnostics-env" bash "$RUNNER_TEMP/distribution/run_compiled_shadow.sh" >"$RUNNER_TEMP/shadow.log" 2>&1; then
+          if ! BASH_ENV="$RUNNER_TEMP/diagnostics-env" bash "$RUNNER_TEMP/control/scripts/run_compiled_shadow.sh" >"$RUNNER_TEMP/shadow.log" 2>&1; then
             echo "::error::Compiled pipeline failed; safe diagnostics below."
             if test -f "$RUNNER_TEMP/failed-stage"; then grep -E '^line=[0-9]+ status=[0-9]+$' "$RUNNER_TEMP/failed-stage" | tail -5 || true; fi
             python3 - <<'PY'
@@ -192,16 +192,16 @@ jobs:
               log = stream.read().decode("utf-8", "replace")
           # Never echo exception strings or unknown paths, URLs, domains or raw logs.
           known = {"hosts","adguard.txt","health.json","resilience.json","ip-waitlist.json","ip-registry.json","last-decision.json","candidate-rotation.json","history.json","domains.txt","ip-denylist.json","ip-reputation.json","personal.hosts","required-domains.txt","services.json","ip-intelligence.json","staging.json","decision.json","feed-integrity.json","network-report.json","raw-donor.hosts","donor-prior.hosts","source.meta.json","network-budget.sqlite","rolling-audit.json","rolling-pairs.json","service-ip-matrix.json","ip-infrastructure.json","auto-reputation.json","donor-ip-discovery.json","failover-report.json","merged-reputation.json","cross-service.json","ip-waitlist-report.json","probe-budget.json","resilience-report.json","shared-network-budget.json","threatfox-reputation.json","waitlist-reconciliation.json"}
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          def location(value):
+              path = Path(os.path.normpath(value))  # No filesystem access.
+              if not path.is_absolute(): return "relative"
+              if path.is_relative_to(tmp/"runtime"): return "runtime"
+              if path.is_relative_to(tmp/"compiled"): return "compiled"
+              return "other"
           if "FileNotFoundError" in log:
               labels = set()
               locations = set()
-              tmp = Path(os.environ["RUNNER_TEMP"])
-              def location(value):
-                  path = Path(os.path.normpath(value))  # No filesystem access.
-                  if not path.is_absolute(): return "relative"
-                  if path.is_relative_to(tmp/"runtime"): return "runtime"
-                  if path.is_relative_to(tmp/"compiled"): return "compiled"
-                  return "other"
               for value in re.findall(r"""(?m)^FileNotFoundError: \[Errno 2\] No such file or directory: ['"]([^'"\r\n]+)['"]\s*$""", log):
                   locations.add(location(value))
                   basename = Path(value).name
@@ -209,6 +209,27 @@ jobs:
                       labels.add(basename)
               print("Missing input class:", ", ".join(sorted(labels)) or "unclassified")
               print("Missing input location:", ", ".join(sorted(locations)) or "unclassified")
+          # Match only known, public input names; never print the text of the traceback.
+          recent = log.splitlines()[-24:]
+          candidates = {name for name in known if any(name in line for line in recent)}
+          print("Recent error input classes:", ", ".join(sorted(candidates)) or "none")
+          trace = Path(os.environ["RUNNER_TEMP"])/"decision-filetrace.log"
+          if trace.is_file():
+              with trace.open("rb") as stream:
+                  stream.seek(0, 2)
+                  stream.seek(max(0, stream.tell() - 2_000_000))
+                  entries = stream.read().decode("utf-8", "replace").splitlines()
+              missing = set()
+              for line in entries:
+                  if " = -1 ENOENT" not in line:
+                      continue
+                  for value in re.findall(r'"([^"\r\n]+)"', line):
+                      base=Path(value).name
+                      if base in known:
+                          missing.add(base + " (" + location(value) + ")")
+              print("File syscall missing classes:", ", ".join(sorted(missing)) or "none")
+          else:
+              print("File syscall trace: unavailable")
           tokens = ["ModuleNotFoundError", "ImportError", "FileNotFoundError", "PermissionError", "KeyError", "ValueError", "TypeError", "AttributeError", "TimeoutError", "HTTPError", "URLError", "JSONDecodeError", "AssertionError", "Feed integrity gate failed", "Invalid public IP", "Blocked mappings", "Invalid upstream", "No prior donor", "Segmentation fault", "Killed"]
           found = [t for t in tokens if t in log]
           print("Safe error categories:", ", ".join(found) if found else "uncategorized")
@@ -276,7 +297,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/diagnostics-env" "$RUNNER_TEMP/failed-stage" "$RUNNER_TEMP/stage.log"
+          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/diagnostics-env" "$RUNNER_TEMP/failed-stage" "$RUNNER_TEMP/stage.log" "$RUNNER_TEMP/decision-filetrace.log"
   publish:
     needs: stage
     if: github.ref == 'refs/heads/main' && inputs.publish == true
