@@ -12,7 +12,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from dashboard_readme import render_readme
-from coverage_layout import render_coverage, render_service_cards
+from coverage_layout import render_coverage
+from cycle_metrics import reconcile_history, add_current_audit, render_audit, extend_history, render_history
 
 CONFIG = ('domains.txt', 'ip-denylist.json', 'ip-reputation.json', 'personal.hosts', 'required-domains.txt', 'services.json')
 STATE = ('hosts', 'adguard.txt', 'health.json', 'resilience.json', 'ip-waitlist.json', 'ip-registry.json', 'last-decision.json', 'candidate-rotation.json', 'history.json')
@@ -78,17 +79,28 @@ def stage(root, output, engine, key):
     preview=root/'public-preview'; aggregate=read_json(preview/'monitoring/latest.json')
     if (aggregate['counts']['published_pairs'],aggregate['counts']['published_domains'])!=(len(pairs),domains): raise ValueError('Dashboard mismatch')
     if aggregate['publication']!=decision['status']: raise ValueError('Dashboard decision mismatch')
+    if aggregate.get('pair_history'):
+        aggregate['pair_history'] = reconcile_history(aggregate, {tuple(row) for row in pairs}, read_json(gen/'resilience.json'))
+    if aggregate.get('ip_audit_summary'):
+        add_current_audit(aggregate, read_json(gen/'ip-registry.json'), read_json(gen/'merged-reputation.json'))
+    raw_history = snapshot/'previous/history.json'
+    if 'history' in aggregate:
+        updated = extend_history(aggregate, read_json(prior/'history.json'), read_json(raw_history))
+        raw_history.write_text(json.dumps(updated, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     for name in DASHBOARD:
-        if name not in ('hero.svg', 'coverage.svg'):
+        if name not in ('hero.svg', 'coverage.svg', 'latest.json', 'reputation.svg', 'registry.svg', 'history.svg', 'history.json'):
             shutil.copyfile(preview/'monitoring'/name,output/'monitoring'/name)
+    (output/'monitoring/latest.json').write_text(json.dumps(aggregate, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    (output/'monitoring/history.json').write_text(json.dumps(aggregate.get('history',[]),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    (output/'monitoring/history.svg').write_text(render_history(aggregate),encoding='utf-8')
+    for name in ('reputation','registry'):
+        (output/('monitoring/'+name+'.svg')).write_text(render_audit(aggregate,name),encoding='utf-8')
     coverage = output/'monitoring/coverage.svg'
     observations = aggregate.get('pair_history', [])
     chart = render_coverage(observations, pairs)
     coverage.write_text(chart, encoding='utf-8')
     # Keep the old URL functional as a unified chart, not a special service panel.
     (output/'monitoring/hero.svg').write_text(chart, encoding='utf-8')
-    for path, content in render_service_cards(observations, pairs).items():
-        (output/path).write_text(content, encoding='utf-8')
     rotation=read_json(gen/'candidate-rotation.json')
     rotation_public={k:rotation[k] for k in ('added_pairs','removed_pairs','unchanged_pairs','removed_still_active','removed_with_repeated_failures','events_dropped') if type(rotation.get(k)) is int and rotation[k]>=0}
     rotation_public['observed_events']=len(rotation.get('events', []))

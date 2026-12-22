@@ -11,7 +11,8 @@ from pathlib import Path
 import re
 import sys
 
-from validate_public_release import FILES, DETAIL_FILES
+from validate_public_release import FILES
+from coverage_layout import DETAIL_FILES
 
 
 class ContinuityError(ValueError):
@@ -55,7 +56,7 @@ def verify(root, public):
     manifest = read_object(regular(public, 'publication.json', 100_000))
     files = manifest.get('files')
     # Accept only the complete old or new fixed public inventory for continuity.
-    require(isinstance(files, dict) and set(files) in (expected, expected - DETAIL_FILES), 'invalid manifest inventory')
+    require(isinstance(files, dict) and set(files) in (expected, expected | DETAIL_FILES), 'invalid manifest inventory')
     expected = set(files)
     for name in sorted(expected):
         path = regular(public, name, 160_000_000 if name == 'state.tar.gz.enc' else 20_000_000)

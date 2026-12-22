@@ -16,7 +16,8 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from dashboard_readme import render_readme
 from service_scope_chart import render_service_scope_svg
-from coverage_layout import SERVICES, DETAIL_FILES, render_coverage, render_service_cards
+from coverage_layout import SERVICES, render_coverage
+from cycle_metrics import render_audit, render_history
 
 METRICS = {
     "counts": "published_domains published_pairs verified_new quarantined_new retired_old",
@@ -31,7 +32,7 @@ METRICS = {
     "donor_inventory": "donor_unique_ips published_unique_ips new_unique_ips donor_pairs",
     "security_signals": "blocked_by_policy rpki_quarantined reputation_quarantined tls_quarantined http_warnings",
     "lifecycle_counts": "active standby candidate pending_validation quarantined retired",
-    "ip_audit_summary": "total fresh stale partial unknown flagged fresh_percent"
+    "ip_audit_summary": "total fresh stale partial unknown flagged fresh_percent current_full current_partial current_unchecked"
 }
 PROVIDERS = {'abuseipdb', 'virustotal', 'threatfox', 'ripestat'}
 ROTATION = set('added_pairs removed_pairs unchanged_pairs removed_still_active removed_with_repeated_failures events_dropped observed_events candidate_transitions'.split())
@@ -102,7 +103,7 @@ DNS-записи
 CHARTS = set(SVG_LABELS)
 FILES = {'README.md', 'publication.json', 'state.tar.gz.enc', 'state.tar.gz.enc.sha256',
          'lists/hosts', 'lists/adguard.txt', 'monitoring/latest.json', 'monitoring/history.json',
-         'monitoring/candidate-rotation.json'} | {'monitoring/'+n+'.svg' for n in CHARTS} | DETAIL_FILES
+         'monitoring/candidate-rotation.json'} | {'monitoring/'+n+'.svg' for n in CHARTS}
 
 def need(condition, category):
     if not condition:
@@ -140,9 +141,19 @@ def validate_dashboard(obj, history):
             metrics(obj[section], fields)
     need(type(history) is list and len(history) <= 90 and history == obj['history'], 'history mismatch')
     for row in history:
-        keys(row, ('time','records','quarantined'), ('time',))
+        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs'), ('time',))
         timestamp(row['time'])
-        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined')
+        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs')
+    for row in history:
+        if any(k in row for k in ('checked_pairs','successful_pairs','stale_pairs')):
+            vals = [row.get(k) for k in ('records','checked_pairs','successful_pairs','stale_pairs')]
+            need(all(type(v) is int and v >= 0 for v in vals), 'incomplete history coverage')
+            total, checked, successful, stale = vals
+            need(successful <= checked <= total and stale <= checked, 'inconsistent history coverage')
+    audit = obj.get('ip_audit_summary',{})
+    current = ('current_full','current_partial','current_unchecked')
+    if any(k in audit for k in current):
+        need(all(type(audit.get(k)) is int for k in current) and sum(audit[k] for k in current) == audit.get('total'), 'inconsistent current audit')
     require_rows = obj['pair_history']
     need(type(require_rows) is list and len(require_rows) <= len(SERVICES), 'service count')
     seen = set()
@@ -153,7 +164,12 @@ def validate_dashboard(obj, history):
     keys(obj['providers'], PROVIDERS)
     for data in obj['providers'].values():
         need(type(data) is dict and data.get('status') in ('queried','partial','not_configured','error','rate_limited','not_queried','unknown'), 'invalid provider')
-        metrics({k:v for k,v in data.items() if k!='status'}, 'requests retained_requests retained_alerts errors rate_limited observed unknown rpki_valid rpki_invalid')
+        metrics({k:v for k,v in data.items() if k!='status'}, 'requests retained_requests retained_alerts errors rate_limited observed unknown rpki_valid rpki_invalid checked_current alerts_current')
+    for provider,data in obj['providers'].items():
+        if 'checked_current' in data:
+            need(type(data['checked_current']) is int and data['checked_current'] <= data.get('requests',0), 'provider coverage exceeds requests')
+        if 'alerts_current' in data:
+            need(type(data['alerts_current']) is int and data['alerts_current'] <= (audit.get('total') or 0), 'provider alert count exceeds registry')
     keys(obj['regions'], ('russia','belarus'), ('russia','belarus'))
     for data in obj['regions'].values():
         keys(data, ('configured',), ('configured',))
@@ -247,14 +263,15 @@ def validate(root, run_id):
     rotation = jread(root/'monitoring/candidate-rotation.json')
     keys(rotation, ROTATION, ('observed_events','candidate_transitions'))
     need(all(type(v) is int and num(v) for v in rotation.values()), 'unexpected rotation metric')
-    for name in CHARTS - {'hero', 'coverage'}: validate_svg(root/('monitoring/'+name+'.svg'))
+    for name in CHARTS - {'hero', 'coverage', 'reputation', 'registry', 'history'}: validate_svg(root/('monitoring/'+name+'.svg'))
     validate_readme((root/'README.md').read_text(encoding='utf-8'), dashboard, rotation)
     pairs = validate_feeds(root, m)
+    need((root/'monitoring/history.svg').read_text(encoding='utf-8') == render_history(dashboard), 'history chart mismatch')
+    for name in ('reputation','registry'):
+        need((root/('monitoring/'+name+'.svg')).read_text(encoding='utf-8') == render_audit(dashboard,name), 'audit chart mismatch')
     chart = render_coverage(dashboard['pair_history'], pairs)
     for name in ('coverage.svg','hero.svg'):
         need((root/'monitoring'/name).read_text(encoding='utf-8') == chart, 'coverage chart mismatch')
-    for path, expected in render_service_cards(dashboard['pair_history'], pairs).items():
-        need((root/path).read_text(encoding='utf-8') == expected, 'service detail chart mismatch')
 
 def validate_feeds(root, m):
     fields = []

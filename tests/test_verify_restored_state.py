@@ -62,6 +62,16 @@ class RestoreTests(unittest.TestCase):
     def test_exact_snapshot(self):
         self.verify()
 
+    def test_transitional_service_images_must_be_complete(self):
+        for name in V.DETAIL_FILES:
+            (self.pub/name).write_text('<svg/>')
+        self.seal()
+        self.verify()
+        (self.pub/next(iter(V.DETAIL_FILES))).unlink()
+        self.seal()
+        with self.assertRaises(V.ContinuityError):
+            self.verify()
+
     def test_round_trip_from_publication_adapter_through_archive(self):
         # Exercise the actual stage_public writer and the workflow's restore
         # format. Only its DNS-engine dependency is a synthetic fixture.
