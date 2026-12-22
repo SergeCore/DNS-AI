@@ -1,12 +1,14 @@
 # DNS-AI Observatory
 
-**Список проверен и опубликован** · 22.12.2026 22:57 (UTC+3)
+**Список проверен и опубликован** · 22.12.2026 23:06 (UTC+3)
 
 **[AdGuard](lists/adguard.txt) · [Hosts](lists/hosts) · [Проверки CI](https://github.com/SergeCore/DNS-AI/actions/workflows/production.yml)**
 
 Домены: **213** · DNS-пары: **597** · IP: **10**.
 
 ![Сводка](monitoring/status.svg)
+
+![Copilot и Meta Muse](monitoring/hero.svg)
 
 ## Доступность сервисов
 
