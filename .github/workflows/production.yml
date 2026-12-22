@@ -52,7 +52,7 @@ jobs:
           test -s Python-LICENSE.txt
           python3 -c "import cryptography" || python3 -m pip install --target "$RUNNER_TEMP/crypto" cryptography==50.0.0
           echo "PYTHONPATH=$RUNNER_TEMP/crypto" >> "$GITHUB_ENV"
-          mkdir -p "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/compiled"
+          mkdir -p "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/diagnostics-env" "$RUNNER_TEMP/failed-stage"
       - name: Decrypt and verify compiled engine
         env:
           DNS_AI_STATE_KEY: ${{ secrets.DNS_AI_STATE_KEY }}
@@ -151,9 +151,158 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          cat >"$RUNNER_TEMP/diagnostics-env" <<'SH'
+          set -E
+          trap 'rc=$?; printf "line=%s status=%s\n" "$LINENO" "$rc" >> "$RUNNER_TEMP/failed-stage"' ERR
+          SH
           # Never publish private state, raw diagnostic logs or intermediate output.
-          if ! bash "$RUNNER_TEMP/distribution/run_compiled_shadow.sh" >"$RUNNER_TEMP/shadow.log" 2>&1; then
-            echo "::error::Compiled shadow failed; private diagnostics intentionally not uploaded."
+          if ! BASH_ENV="$RUNNER_TEMP/diagnostics-env" bash "$RUNNER_TEMP/distribution/run_compiled_shadow.sh" >"$RUNNER_TEMP/shadow.log" 2>&1; then
+            echo "::error::Compiled pipeline failed; safe diagnostics below."
+            if test -f "$RUNNER_TEMP/failed-stage"; then grep -E '^line=[0-9]+ status=[0-9]+
+          cd "$DNS_AI_ROOT"
+          "$DNS_AI_ENGINE" check_artifacts backup/hosts backup/adguard.txt --denylist config/ip-denylist.json >/dev/null
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          report=json.loads(Path("public-preview/monitoring/latest.json").read_text())
+          decision=json.loads(Path("generated/decision.json").read_text())
+          def hosts(path):
+              return {tuple(s.split()) for s in Path(path).read_text().splitlines() if s.strip() and not s.startswith("#")}
+          if decision["status"] not in ("publish","hold"):
+              raise SystemExit("Invalid decision")
+          if decision["status"] == "hold" and hosts("previous/hosts") != hosts("generated/hosts"):
+              raise SystemExit("HOLD altered prior payload")
+          integrity=json.loads(Path("generated/feed-integrity.json").read_text())
+          for field in ("unexplained_removals","unverified_additions","duplicate_pairs"):
+              if integrity.get(field,0):
+                  raise SystemExit("Feed integrity gate failed")
+          counts = report["counts"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+              summary.write("## Compiled shadow completed\n")
+              summary.write(f"Decision: {decision['status'].upper()} (not published)\n\n")
+              summary.write(f"Domains: {counts['published_domains']}; pairs: {counts['published_pairs']}\n\n")
+              summary.write("Previous backup format and policy validated. No production writes or private artifacts.\n")
+          PY
+      - name: Stage validated release and encrypted next state
+        env:
+          DNS_AI_STATE_KEY: ${{ secrets.DNS_AI_STATE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          if ! python3 "$RUNNER_TEMP/control/scripts/stage_public.py" --root "$RUNNER_TEMP/runtime" --output "$RUNNER_TEMP/release" --engine "$RUNNER_TEMP/compiled/engine/dns-ai-engine" >"$RUNNER_TEMP/stage.log" 2>&1; then
+            echo "::error::Release staging failed; private diagnostics not uploaded."
+            exit 1
+          fi
+          echo "Validated release prepared; private state encrypted."
+      - name: Transfer validated public release
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: validated-release
+          path: ${{ runner.temp }}/release/
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove private runtime
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/runtime" "$RUNNER_TEMP/seed.tar.gz" "$RUNNER_TEMP/shadow.log" "$RUNNER_TEMP/engine.tar.gz" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/stage.log"
+  publish:
+    needs: stage
+    if: github.ref == 'refs/heads/main' && inputs.publish == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Retrieve validated release only
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: validated-release
+          path: ${{ runner.temp }}/release
+      - name: Verify and publish atomically
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS_HEAD: ${{ needs.stage.outputs.previous_head }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import hashlib, json, os, re
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"release"
+          allowed={"README.md","publication.json","state.tar.gz.enc","state.tar.gz.enc.sha256","lists/hosts","lists/adguard.txt"} | {"monitoring/"+n for n in ("hero.svg","status.svg","coverage.svg","history.svg","reputation.svg","registry.svg","latest.json","history.json")}
+          actual={str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
+          if actual!=allowed or any(p.is_symlink() for p in root.rglob("*")):
+              raise SystemExit("Unexpected release content")
+          manifest=json.loads((root/"publication.json").read_text())
+          if set(manifest["files"])!=allowed-{"publication.json"} or manifest["run_id"]!=os.environ["GITHUB_RUN_ID"]+"-"+os.environ["GITHUB_RUN_ATTEMPT"]:
+              raise SystemExit("Release identity mismatch")
+          for p,h in manifest["files"].items():
+              if hashlib.sha256((root/p).read_bytes()).hexdigest()!=h:
+                  raise SystemExit("Release integrity mismatch")
+          if not (root/"state.tar.gz.enc").read_bytes().startswith(b"DNSAI1:state:"):
+              raise SystemExit("Invalid encrypted state")
+          PY
+          cd "$RUNNER_TEMP/release"
+          sha256sum -c state.tar.gz.enc.sha256
+          url=https://github.com/SergeCore/DNS-AI.git
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          git init -q "$RUNNER_TEMP/publish"
+          cd "$RUNNER_TEMP/publish"
+          git remote add origin "$url"
+          if [[ "$PREVIOUS_HEAD" != initial ]]; then
+            git fetch --quiet --depth=2 origin refs/heads/generated
+            test "$(git rev-parse FETCH_HEAD)" = "$PREVIOUS_HEAD"
+            git checkout --quiet -B generated FETCH_HEAD
+            # A generated branch is exclusively the validated public release.
+            git rm -qr --ignore-unmatch .
+          else
+            set +e
+            git ls-remote --exit-code --heads origin refs/heads/generated > /dev/null
+            result=$?
+            set -e
+            test "$result" = 2
+            git checkout --quiet --orphan generated
+          fi
+          cp -a "$RUNNER_TEMP/release/." .
+          git add -- README.md lists monitoring state.tar.gz.enc state.tar.gz.enc.sha256 publication.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Publish validated DNS lifecycle"
+          published=$(git rev-parse HEAD)
+          git push --quiet origin HEAD:refs/heads/generated
+          verified=false
+          for retry in 1 2 3; do
+            if git fetch --quiet --depth=2 origin refs/heads/generated && [[ "$(git rev-parse FETCH_HEAD)" == "$published" ]] && [[ "$(git rev-parse FETCH_HEAD^{tree})" == "$(git rev-parse HEAD^{tree})" ]]; then
+              verified=true
+              break
+            fi
+            sleep 3
+          done
+          if [[ "$verified" != true ]]; then
+            echo "::error::Publication read-back failed; attempting conditional rollback."
+            if git fetch --quiet --depth=2 origin refs/heads/generated && [[ "$(git rev-parse FETCH_HEAD)" == "$published" ]]; then
+              if [[ "$PREVIOUS_HEAD" == initial ]]; then
+                git push --quiet --force-with-lease="refs/heads/generated:$published" origin :refs/heads/generated
+              else
+                git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' revert --no-edit "$published"
+                git push --quiet origin HEAD:refs/heads/generated
+              fi
+            fi
+            exit 1
+          fi
+          echo "Verified publication: $published" >> "$GITHUB_STEP_SUMMARY"
+ "$RUNNER_TEMP/failed-stage" | tail -5 || true; fi
+            python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          log = (Path(os.environ["RUNNER_TEMP"])/"shadow.log").read_text(errors="replace")
+          tokens = ["ModuleNotFoundError", "ImportError", "FileNotFoundError", "PermissionError", "KeyError", "ValueError", "TypeError", "AttributeError", "TimeoutError", "HTTPError", "URLError", "JSONDecodeError", "AssertionError", "Feed integrity gate failed", "Invalid public IP", "Blocked mappings", "Invalid upstream", "No prior donor", "Segmentation fault", "Killed"]
+          found = [t for t in tokens if t in log]
+          print("Safe error categories:", ", ".join(found) if found else "uncategorized")
+          PY
             exit 1
           fi
           cd "$DNS_AI_ROOT"
