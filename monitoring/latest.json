@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-22T19:10:30.344399+00:00",
+  "time": "2026-12-22T19:18:06.271575+00:00",
   "publication": "publish",
   "counts": {
     "published_domains": 213,
@@ -14,7 +14,7 @@
     "mapping_count": 597,
     "tested_ips": 10,
     "untested_ips": 0,
-    "tls_ok_ips": 3
+    "tls_ok_ips": 2
   },
   "service_ip_matrix": {
     "total_groups": 77,
@@ -25,8 +25,8 @@
   },
   "existing_audit": {
     "sampled": 32,
-    "tls_ok": 11,
-    "tls_failed": 21
+    "tls_ok": 10,
+    "tls_failed": 22
   },
   "waitlist": {
     "total_waiting": 777,
@@ -36,10 +36,10 @@
   },
   "resilience": {
     "published_pairs": 597,
-    "sampled_pairs": 51,
-    "tls_verified_pairs": 22,
-    "unverified_pairs": 29,
-    "suspected_pairs": 44
+    "sampled_pairs": 48,
+    "tls_verified_pairs": 20,
+    "unverified_pairs": 28,
+    "suspected_pairs": 49
   },
   "feed_integrity": {
     "published_pairs": 597,
@@ -52,9 +52,9 @@
   },
   "probe_budget": {
     "logical_checks": 66,
-    "actual_requests": 51,
+    "actual_requests": 48,
     "deferred_requests": 0,
-    "cache_hits": 15,
+    "cache_hits": 18,
     "max_requests": 80
   },
   "failover": {
@@ -484,73 +484,78 @@
       "records": 597,
       "quarantined": 0,
       "time": "2026-12-22T19:10:30.344399+00:00"
+    },
+    {
+      "records": 597,
+      "quarantined": 0,
+      "time": "2026-12-22T19:18:06.271575+00:00"
     }
   ],
   "pair_history": [
     {
       "total": 151,
-      "ok": 141,
-      "single": 0,
-      "repeated": 4,
-      "unknown": 6,
-      "stale": 145,
-      "success_percent": 97,
-      "coverage_percent": 96,
+      "ok": 133,
+      "single": 3,
+      "repeated": 2,
+      "unknown": 13,
+      "stale": 132,
+      "success_percent": 96,
+      "coverage_percent": 91,
       "name": "Gemini / Google AI"
     },
     {
       "total": 111,
-      "ok": 101,
-      "single": 0,
-      "repeated": 5,
-      "unknown": 5,
-      "stale": 106,
-      "success_percent": 95,
-      "coverage_percent": 95,
+      "ok": 100,
+      "single": 1,
+      "repeated": 6,
+      "unknown": 4,
+      "stale": 102,
+      "success_percent": 93,
+      "coverage_percent": 96,
       "name": "DeepL"
     },
     {
       "total": 109,
-      "ok": 98,
-      "single": 0,
-      "repeated": 1,
-      "unknown": 10,
-      "stale": 99,
-      "success_percent": 99,
-      "coverage_percent": 91,
+      "ok": 100,
+      "single": 3,
+      "repeated": 2,
+      "unknown": 4,
+      "stale": 96,
+      "success_percent": 95,
+      "coverage_percent": 96,
       "name": "ChatGPT / OpenAI"
     },
     {
       "total": 66,
       "ok": 52,
-      "single": 0,
-      "repeated": 9,
-      "unknown": 5,
-      "stale": 61,
-      "success_percent": 85,
-      "coverage_percent": 92,
+      "single": 1,
+      "repeated": 5,
+      "unknown": 8,
+      "stale": 53,
+      "success_percent": 90,
+      "coverage_percent": 88,
       "name": "Claude / Anthropic"
     },
     {
       "total": 46,
       "ok": 30,
       "single": 0,
-      "repeated": 7,
-      "unknown": 9,
-      "stale": 37,
-      "success_percent": 81,
-      "coverage_percent": 80,
+      "repeated": 11,
+      "unknown": 5,
+      "stale": 33,
+      "success_percent": 73,
+      "coverage_percent": 89,
       "name": "Cursor"
     },
     {
       "total": 37,
-      "ok": 31,
+      "ok": 33,
       "single": 0,
       "repeated": 2,
-      "unknown": 4,
-      "stale": 33,
+      "unknown": 2,
+      "stale": 32,
       "success_percent": 94,
-      "coverage_percent": 89,
+      "coverage_percent": 95,
       "name": "JetBrains AI"
     },
     {
@@ -559,19 +564,19 @@
       "single": 0,
       "repeated": 0,
       "unknown": 1,
-      "stale": 31,
+      "stale": 30,
       "success_percent": 100,
       "coverage_percent": 97,
       "name": "Grok / xAI"
     },
     {
       "total": 24,
-      "ok": 16,
-      "single": 1,
+      "ok": 17,
+      "single": 0,
       "repeated": 0,
       "unknown": 7,
-      "stale": 17,
-      "success_percent": 94,
+      "stale": 16,
+      "success_percent": 100,
       "coverage_percent": 71,
       "name": "ElevenLabs"
     },
@@ -640,7 +645,7 @@
   "providers": {
     "abuseipdb": {
       "requests": 14,
-      "retained_requests": 11,
+      "retained_requests": 14,
       "retained_alerts": 0,
       "errors": 0,
       "rate_limited": 0,
@@ -648,7 +653,7 @@
     },
     "virustotal": {
       "requests": 14,
-      "retained_requests": 11,
+      "retained_requests": 14,
       "retained_alerts": 0,
       "errors": 0,
       "rate_limited": 0,
@@ -656,7 +661,7 @@
     },
     "threatfox": {
       "requests": 14,
-      "retained_requests": 11,
+      "retained_requests": 14,
       "retained_alerts": 0,
       "errors": 0,
       "rate_limited": 0,
@@ -664,11 +669,11 @@
     },
     "ripestat": {
       "requests": 4,
-      "observed": 2,
-      "unknown": 2,
-      "rpki_valid": 2,
+      "observed": 4,
+      "unknown": 0,
+      "rpki_valid": 4,
       "rpki_invalid": 0,
-      "status": "partial"
+      "status": "queried"
     }
   },
   "regions": {

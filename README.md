@@ -2,7 +2,7 @@
 
 **Последний завершённый цикл DNS-AI.**
 
-Дата измерения: 2026-12-22T19:10:30.344399+00:00
+Дата измерения: 2026-12-22T19:18:06.271575+00:00
 
 Домены: 213 · DNS-пары: 597.
 
@@ -57,10 +57,10 @@
 | Метрика | Значение |
 |---|---:|
 | published_pairs | 597 |
-| sampled_pairs | 51 |
-| tls_verified_pairs | 22 |
-| unverified_pairs | 29 |
-| suspected_pairs | 44 |
+| sampled_pairs | 48 |
+| tls_verified_pairs | 20 |
+| unverified_pairs | 28 |
+| suspected_pairs | 49 |
 
 ## Донор
 
@@ -76,9 +76,9 @@
 | Метрика | Значение |
 |---|---:|
 | logical_checks | 66 |
-| actual_requests | 51 |
+| actual_requests | 48 |
 | deferred_requests | 0 |
-| cache_hits | 15 |
+| cache_hits | 18 |
 | max_requests | 80 |
 
 ## Целостность
@@ -110,8 +110,8 @@
 | removed_still_active | 25 |
 | removed_with_repeated_failures | 1 |
 | events_dropped | 0 |
-| observed_events | 2918 |
-| candidate_transitions | 236 |
+| observed_events | 2922 |
+| candidate_transitions | 4 |
 
 [Агрегированная ротация](monitoring/candidate-rotation.json)
 
