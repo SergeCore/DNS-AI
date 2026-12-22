@@ -169,39 +169,103 @@ def add_current_audit(metrics, registry, reputation, as_of=None):
         summary.update(registry_freshness(addresses,as_of))
 
 
+def _chart_canvas(height,title,description):
+    return [f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{height}" viewBox="0 0 960 {height}" role="img" aria-label="{description}">',
+            '<defs><linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#142941"/><stop offset="1" stop-color="#101827"/></linearGradient></defs>',
+            f'<rect width="960" height="{height}" rx="16" fill="url(#background)"/>',
+            '<path d="M24 24h6v32h-6z" fill="#5ed5bc"/>',
+            '<g font-family="Arial,sans-serif">',
+            f'<text x="42" y="46" font-size="26" font-weight="bold" fill="#eef5ff">{title}</text>']
+
+
+def _value(obj,key):
+    val=obj.get(key)
+    if val is None: return None
+    if type(val) is not int or val < 0: raise ValueError('Invalid public chart metric')
+    return val
+
+
+def _text(parts,x,y,value,size=18,color='#ebf3ff',bold=False,anchor='start'):
+    from html import escape
+    parts.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" font-weight="{"bold" if bold else "400"}" text-anchor="{anchor}">{escape(str(value))}</text>')
+
+
+def _display(value):
+    return '—' if value is None else str(value)
+
+
+def _panel(parts,x,y,width,height):
+    parts.append(f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="14" fill="#192b41" stroke="#30455b" stroke-width="1"/>')
+
+
+def _bar(parts,x,y,width,height,segments,total):
+    parts.append(f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{height//2}" fill="#405166"/>')
+    if not total: return
+    offset=0
+    for value,color in segments:
+        if value is None: return
+        end=offset+value
+        if end>total: raise ValueError('Chart coverage exceeds total')
+        left=x+width*offset/total
+        right=x+width*end/total
+        if right>left:
+            parts.append(f'<rect x="{left:.3f}" y="{y}" width="{right-left:.3f}" height="{height}" rx="3" fill="{color}"/>')
+        offset=end
+
+
 def render_audit(metrics, which):
-    summary = metrics.get('ip_audit_summary') or {}
-    providers = metrics.get('providers') or {}
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="232" viewBox="0 0 960 232" role="img" aria-label="IP audit evidence summary">',
-             '<rect width="960" height="232" rx="16" fill="#101a2b"/>',
-             '<g font-family="Arial,sans-serif">']
-    def label(x,y,value,size=18,color='#ebf3ff'):
-        parts.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}">{value}</text>')
-    def n(obj,key):
-        value=obj.get(key)
-        if value is None: return '—'
-        if type(value) is not int or value < 0: raise ValueError('Invalid public audit metric')
-        return str(value)
+    summary=metrics.get('ip_audit_summary') or {}
+    providers=metrics.get('providers') or {}
+    total=_value(summary,'total')
     if which == 'reputation':
-        label(24,33,'Репутация IP · текущий цикл',24)
-        label(24,60,'Источник',15,'#bfd1e4')
-        for x,title in ((300,'Запросы'),(475,'Подтверждённые'),(700,'Сигналы'),(840,'Ошибки')):
-            label(x,60,title,15,'#bfd1e4')
+        parts=_chart_canvas(304,'Репутация IP · текущий цикл','IP provider reputation observations')
         for i,(source,name) in enumerate(zip(PROVIDERS,('AbuseIPDB','VirusTotal','ThreatFox'))):
             row=providers.get(source,{})
-            y=72+43*i
-            parts.append(f'<rect x="24" y="{y}" width="912" height="36" rx="6" fill="#1e293b"/>')
-            label(40,y+25,name,21)
-            for x,key in ((320,'requests'),(520,'checked_current'),(730,'alerts_current'),(860,'errors')):
-                label(x,y+25,n(row,key),21)
-        label(24,218,'Подтверждённый результат запроса не является гарантией безопасности.',15,'#bfd1e4')
+            x=24+310*i
+            confirmed=_value(row,'checked_current')
+            requests=_value(row,'requests')
+            signals=_value(row,'alerts_current')
+            errors=_value(row,'errors')
+            limited=_value(row,'rate_limited')
+            color=('#f59e9e' if signals else '#f7c66b' if (errors or limited or
+                   confirmed is not None and total is not None and confirmed<total)
+                   else '#5ed5bc' if confirmed and total else '#a7bdd3')
+            _panel(parts,x,66,292,194)
+            _text(parts,x+16,96,name,22,bold=True)
+            _text(parts,x+16,140,_display(confirmed)+' / '+_display(total),34,color,True)
+            _text(parts,x+16,164,'Подтверждённые IP',16,'#a7bdd3')
+            _bar(parts,x+16,175,260,10,[(confirmed,color)],total)
+            _text(parts,x+16,210,'Запросы',15,'#a7bdd3')
+            _text(parts,x+108,210,'Сигналы',15,'#a7bdd3')
+            _text(parts,x+200,210,'Ошибки',15,'#a7bdd3')
+            _text(parts,x+16,237,_display(requests),24,bold=True)
+            _text(parts,x+108,237,_display(signals),24,'#f59e9e' if signals else '#ebf3ff',True)
+            _text(parts,x+200,237,_display(errors),24,'#f7c66b' if errors else '#ebf3ff',True)
+        _text(parts,24,286,'Подтверждённый результат запроса не является гарантией безопасности.',16,'#a7bdd3')
     elif which == 'registry':
-        label(24,33,'Аудит IP · текущие и накопленные проверки',24)
-        label(24,67,'IP в реестре: '+n(summary,'total'),20)
-        label(24,105,'Все 3 источника: '+n(summary,'current_full')+'  ·  Частично: '+n(summary,'current_partial')+'  ·  Нет результата: '+n(summary,'current_unchecked'),19)
-        label(24,144,'Актуальный полный аудит (≤36 ч): '+n(summary,'fresh'),20)
-        label(24,178,'Устарело: '+n(summary,'stale')+'  ·  Частично: '+n(summary,'partial')+'  ·  Не проверено: '+n(summary,'unknown')+'  ·  Риск: '+n(summary,'flagged'),19)
-        label(24,217,'TLS и RIPEstat / RPKI — независимые показатели в общей сводке.',15,'#bfd1e4')
+        parts=_chart_canvas(322,'Аудит IP · текущий цикл и накопление','IP registry and audit evidence')
+        risk=_value(summary,'flagged')
+        _text(parts,936,45,'IP в реестре: '+_display(total),19,'#c7d9ec',True,'end')
+        panels=(
+            (24,'Текущий цикл','current_full','Все три источника',
+             [('current_full','Все 3','#5ed5bc'),('current_partial','Частично','#f7c66b'),('current_unchecked','Нет результата','#65788e')]),
+            (490,'Накопленный аудит','fresh','Актуально ≤36 часов',
+             [('fresh','Актуально','#5ed5bc'),('stale','Устарело','#f7c66b'),('partial','Частично','#83a9e3'),('unknown','Не проверено','#65788e')]))
+        for x,title,primary,caption,segments in panels:
+            full=_value(summary,primary)
+            _panel(parts,x,66,446,210)
+            _text(parts,x+16,96,title,21,bold=True)
+            primary_color='#5ed5bc' if full else '#a7bdd3'
+            _text(parts,x+16,140,_display(full)+' / '+_display(total),34,primary_color,True)
+            _text(parts,x+16,163,caption,16,'#a7bdd3')
+            _bar(parts,x+16,176,414,13,[(_value(summary,k),c) for k,_,c in segments],total)
+            for i,(key,label,color) in enumerate(segments):
+                col=i%2; row=i//2
+                cx=x+17+207*col; cy=218+30*row
+                parts.append(f'<circle cx="{cx+5}" cy="{cy-5}" r="5" fill="{color}"/>')
+                _text(parts,cx+17,cy,label+': '+_display(_value(summary,key)),16,'#e1edf9')
+        _text(parts,24,305,'Риск: '+_display(risk),18,'#f59e9e' if risk else '#a7bdd3',True)
+        _text(parts,936,305,'TLS и RIPEstat / RPKI — в общей сводке.',16,'#a7bdd3',anchor='end')
     else:
         raise ValueError('Unknown audit chart')
     return ''.join(parts)+'</g></svg>\n'
@@ -244,32 +308,53 @@ def extend_history(metrics, previous, private_history):
 
 
 def render_history(metrics):
-    rows = metrics.get('history',[])[-40:]
-    h=250
-    parts=['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="250" viewBox="0 0 960 250" role="img" aria-label="Published and checked DNS pair history">',
-           '<rect width="960" height="250" rx="16" fill="#101a2b"/>',
-           '<g font-family="Arial,sans-serif">',
-           '<text x="24" y="34" font-size="24" fill="#ebf3ff">DNS · история публикаций и проверок</text>']
-    ceiling=max([1]+[row.get('records',0) for row in rows])
-    for key,color,label,x in (('records','#94a3b8','Опубликовано',24),
-                              ('checked_pairs','#60a5fa','Проверено',268),
-                              ('successful_pairs','#52c7a3','Успешные',512)):
-        last = rows[-1].get(key) if rows else None
-        value = '—' if last is None else str(last)
-        parts.append(f'<rect x="{x}" y="48" height="8" width="18" fill="{color}"/><text x="{x+26}" y="58" font-size="16" fill="#dce8f8">{label}: {value}</text>')
-        pts=[]
+    from datetime import timezone
+    import math
+    rows=metrics.get('history',[])[-40:]
+    parts=_chart_canvas(436,'DNS · история публикаций и проверок','Published and checked DNS pair history')
+    _text(parts,936,44,f'Последние {len(rows)} циклов',18,'#a7bdd3',anchor='end')
+    series=(('records','#99b3ce','Опубликовано'),('checked_pairs','#69adff','Проверено'),
+            ('successful_pairs','#5ed5bc','Успешные'),('quarantined','#f7c66b','Карантин'))
+    latest=rows[-1] if rows else {}
+    for i,(key,color,label) in enumerate(series):
+        x=24+232*i
+        _panel(parts,x,66,216,78)
+        parts.append(f'<rect x="{x+14}" y="82" width="8" height="8" rx="3" fill="{color}"/>')
+        _text(parts,x+30,91,label,16,'#bfd1e4')
+        _text(parts,x+14,127,_display(_value(latest,key)),30,color,True)
+    _panel(parts,24,158,912,236)
+    maximum=max([1]+[_value(r,key) or 0 for r in rows for key,_,_ in series])
+    unit=10**max(0,int(math.log10(maximum))-1)
+    step=max(1,math.ceil(maximum/4/unit)*unit)
+    limit=step*4
+    left,right,top,bottom=82,914,179,357
+    for i in range(5):
+        val=i*step; y=bottom-(bottom-top)*i/4
+        parts.append(f'<path d="M{left} {y:.2f}H{right}" stroke="#3c5269" stroke-width="1" stroke-dasharray="4 5"/>')
+        _text(parts,left-12,y+5,val,14,'#a7bdd3',anchor='end')
+    def coords(i,val):
+        return (left+(right-left)*i/max(1,len(rows)-1),bottom-(bottom-top)*val/limit)
+    for key,color,label in series:
+        segment=[]
         for i,row in enumerate(rows):
-            value=row.get(key)
+            value=_value(row,key)
             if value is None:
-                if pts: parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{color}" stroke-width="3"/>')
-                pts=[]
+                if len(segment)>1:
+                    parts.append(f'<polyline points="{" ".join(segment)}" stroke="{color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+                segment=[]
                 continue
-            if type(value) is not int or not 0 <= value <= ceiling:
-                raise ValueError('Invalid history chart count')
-            xval=40+int(880*i/max(1,len(rows)-1))
-            yval=200-int(120*value/ceiling)
-            pts.append(f'{xval},{yval}')
-            parts.append(f'<circle cx="{xval}" cy="{yval}" r="2" fill="{color}"/>')
-        if pts: parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{color}" stroke-width="3"/>')
-    parts.append('<text x="24" y="236" font-size="15" fill="#bfd1e4">Последние 40 циклов. Пропуски — нет исторических данных по проверкам.</text></g></svg>')
-    return ''.join(parts)+'\n'
+            x,y=coords(i,value)
+            segment.append(f'{x:.2f},{y:.2f}')
+            if i==len(rows)-1 or i==0 or len(rows)<8 or not _value(rows[i-1],key) and key!='quarantined':
+                parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fill="{color}"/>')
+        if len(segment)>1:
+            parts.append(f'<polyline points="{" ".join(segment)}" stroke="{color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+    if rows:
+        for index in sorted({0,len(rows)//2,len(rows)-1}):
+            x,_=coords(index,0)
+            date=timestamp(rows[index]['time']).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m %H:%M')
+            _text(parts,x,380,date,14,'#a7bdd3',anchor='start' if index==0 else 'end' if index==len(rows)-1 else 'middle')
+    else:
+        _text(parts,498,278,'Истории пока нет',22,'#a7bdd3',anchor='middle')
+    _text(parts,24,420,'Пропуски: исторические сведения о проверках отсутствуют. Время: UTC+3.',15,'#a7bdd3')
+    return ''.join(parts)+'</g></svg>\n'
