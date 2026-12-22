@@ -29,6 +29,7 @@ class PublicReleaseTests(unittest.TestCase):
         self.put('monitoring/candidate-rotation.json', {'observed_events':0,'candidate_transitions':0})
         for name,label in gate.SVG_LABELS.items():
             (self.root/f'monitoring/{name}.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" aria-label="'+label+'"><text>DNS-AI</text></svg>')
+        (self.root/'monitoring/coverage.svg').write_text(gate.render_coverage(self.dashboard['pair_history']),encoding='utf-8')
         (self.root/'monitoring/hero.svg').write_text(gate.render_service_scope_svg({('1.1.1.1','fixture.example')}),encoding='utf-8')
         (self.root/'README.md').write_text(gate.render_readme(self.dashboard),encoding='utf-8')
         (self.root/'lists/hosts').write_text('1.1.1.1 fixture.example\n')

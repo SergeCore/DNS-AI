@@ -16,6 +16,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from dashboard_readme import render_readme
 from service_scope_chart import render_service_scope_svg
+from coverage_layout import SERVICES, render_coverage
 
 METRICS = {
     "counts": "published_domains published_pairs verified_new quarantined_new retired_old",
@@ -32,7 +33,6 @@ METRICS = {
     "lifecycle_counts": "active standby candidate pending_validation quarantined retired",
     "ip_audit_summary": "total fresh stale partial unknown flagged fresh_percent"
 }
-SERVICES = set(["CapCut","ChatGPT / OpenAI","Claude / Anthropic","Cursor","DeepL","ElevenLabs","Gemini / Google AI","Grok / xAI","JetBrains AI","Microsoft Copilot","Mistral AI","Другие сервисы"])
 PROVIDERS = {'abuseipdb', 'virustotal', 'threatfox', 'ripestat'}
 ROTATION = set('added_pairs removed_pairs unchanged_pairs removed_still_active removed_with_repeated_failures events_dropped observed_events candidate_transitions'.split())
 SVG_LABELS = {
@@ -43,7 +43,7 @@ SVG_LABELS = {
     "reputation": "Актуальная репутация по AbuseIPDB, VirusTotal и ThreatFox",
     "registry": "Unique IP reputation security audit"
 }
-SVG_TEXT = set("""AbuseIPDB
+SVG_TEXT = SERVICES | set("""AbuseIPDB
 AbuseIPDB · VirusTotal · ThreatFox · сохранённые результаты (не TLS)
 CapCut
 ChatGPT / OpenAI
@@ -248,6 +248,8 @@ def validate(root, run_id):
     keys(rotation, ROTATION, ('observed_events','candidate_transitions'))
     need(all(type(v) is int and num(v) for v in rotation.values()), 'unexpected rotation metric')
     for name in CHARTS - {'hero'}: validate_svg(root/('monitoring/'+name+'.svg'))
+    coverage = (root/'monitoring/coverage.svg').read_text(encoding='utf-8')
+    need(coverage == render_coverage(dashboard['pair_history']), 'coverage chart mismatch')
     validate_readme((root/'README.md').read_text(encoding='utf-8'), dashboard, rotation)
     pairs = validate_feeds(root, m)
     need((root/'monitoring/hero.svg').read_text(encoding='utf-8') == render_service_scope_svg(pairs), 'service scope chart mismatch')

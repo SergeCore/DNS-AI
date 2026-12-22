@@ -19,16 +19,19 @@ def service_counts(pairs):
 
 def render_service_scope_svg(pairs):
     rows = service_counts(pairs)
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="174" viewBox="0 0 960 174" role="img" aria-label="Copilot и Meta Muse: число опубликованных DNS-пар">',
-             '<rect width="960" height="174" rx="14" fill="#101a2b"/>',
-             '<text x="24" y="33" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#e2e8f0">Copilot и Meta Muse · покрытие DNS</text>']
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="232" viewBox="0 0 960 232" role="img" aria-label="Copilot и Meta Muse: число опубликованных DNS-пар">',
+             '<rect width="960" height="232" rx="16" fill="#101a2b"/>',
+             '<g font-family="Arial,sans-serif">',
+             '<text x="24" y="33" font-size="24" font-weight="bold" fill="#ebf3ff">DNS-покрытие · Copilot и Meta Muse</text>',
+             '<text x="640" y="61" font-size="17" text-anchor="middle" fill="#bfd1e4">DNS-пары</text>',
+             '<text x="820" y="61" font-size="17" text-anchor="middle" fill="#bfd1e4">Домены</text>']
     for i, (label, domains, count) in enumerate(rows):
-        x = 24 + i * 310
-        color = '#5eead4' if count else '#94a3b8'
-        parts.extend([f'<rect x="{x}" y="48" width="292" height="87" rx="10" fill="#1e293b"/>',
-                      f'<text x="{x+12}" y="70" font-family="Arial,sans-serif" font-size="15" fill="#e2e8f0">{label}</text>',
-                      f'<text x="{x+12}" y="112" font-family="Arial,sans-serif" font-size="32" font-weight="bold" fill="{color}">{count}</text>',
-                      f'<text x="{x+85}" y="111" font-family="Arial,sans-serif" font-size="15" fill="#cbd5e1">пар · {domains} доменов</text>'])
-    parts.append('<text x="24" y="158" font-family="Arial,sans-serif" font-size="13" fill="#cbd5e1">Только опубликованные записи. 0 — нет опубликованных пар. Не показатель текущей доступности.</text>')
-    parts.append('</svg>')
+        y = 70 + 42 * i
+        color = '#dce8f8' if count else '#94a3b8'
+        parts.extend([f'<rect x="24" y="{y}" width="912" height="38" rx="8" fill="#1e293b"/>',
+                      f'<text x="40" y="{y+26}" font-size="22" fill="#e2e8f0">{label}</text>',
+                      f'<text x="640" y="{y+27}" font-size="27" text-anchor="middle" font-weight="bold" fill="{color}">{count}</text>',
+                      f'<text x="820" y="{y+26}" font-size="22" text-anchor="middle" fill="{color}">{domains}</text>'])
+    parts.append('<text x="24" y="217" font-size="16" fill="#bfd1e4">0 — нет опубликованных пар. DNS-покрытие не равно доступности.</text>')
+    parts.append('</g></svg>')
     return ''.join(parts) + '\n'
