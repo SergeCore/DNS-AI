@@ -20,3 +20,15 @@ GitHub-runner availability is not interchangeable with local/regional evidence.
 The local qualification snapshot is dated; delayed requalification is shown
 as stale, never as a recent observation. Automatic promotion on a reliable
 regional route remains a separate acceptance requirement.
+
+Dashboard contract: published and excluded mappings are counts, not a success
+percentage. Service coverage has separate candidate and admitted counts; unknown
+historical breakdowns are shown as missing. Native engine observations remain
+separate. The history chart records the actual engine TLS sample and its success
+and failure totals per cycle; legacy projection rows retain their publication
+count and are migrated from misleading quarantine/checked values. The security
+panels distinguish current provider access, historical registry evidence and
+unknown results. The cycle block displays the actual stage-start and prepared
+UTC timestamps in Minsk time and links to the Actions run; latest generated
+is only updated after successful atomic publication. Provider full-retained
+sweeps run daily, while ordinary cycles may have no new IPs to query.

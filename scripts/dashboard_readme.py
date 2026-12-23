@@ -23,13 +23,21 @@ def render_readme(metrics):
                        else 'нет доверенного замера')
         for name, key in [('Беларусь', 'belarus'), ('Россия', 'russia')]
     )
+    cycle=metrics.get('cycle')
+    cycle_text=''
+    if cycle:
+        fmt=lambda value: datetime.fromisoformat(value.replace('Z','+00:00')).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m.%Y %H:%M:%S')
+        trigger={'schedule':'Автоматический','workflow_dispatch':'Ручной'}[cycle['trigger']]
+        run=cycle['run_id'].split('-')[0]
+        cycle_text=f'\n{trigger} запуск: **{fmt(cycle["started_at"])}** · подготовка завершена **{fmt(cycle["prepared_at"])}** (Минск). [Прогон #{run}](https://github.com/SergeCore/DNS-AI/actions/runs/{run}).\n'
     q=metrics.get('qualification')
-    qualification = (f"\nРабочие пары: **{metric('qualification','working_pairs')}**; кандидаты на повторную проверку: **{metric('qualification','excluded_pairs')}**. "
+    qualification = (f"\nДопущенные пары: **{metric('qualification','working_pairs')}**; исключено из списков (на перепроверку): **{metric('qualification','excluded_pairs')}**. "
                      f"Домены без подтверждённой пары: **{metric('qualification','uncovered_domains')}**. "
-                     "Публикация ограничена набором положительной TLS-квалификации; региональная доступность не гарантируется.\n" if q else '')
+                     "Допуск основан на исторической TLS-квалификации, а не свежей проверке всего списка. Региональная доступность не подтверждена.\n" if q else '')
     return f"""# DNS-AI Observatory
 
 **{status}** · {stamp}
+{cycle_text}
 
 **[AdGuard](lists/adguard.txt) · [Hosts](lists/hosts) · [Проверки CI](https://github.com/SergeCore/DNS-AI/actions/workflows/production.yml)**
 
@@ -37,11 +45,11 @@ def render_readme(metrics):
 {qualification}
 ![Сводка](monitoring/status.svg)
 
-## История проверок и DNS-покрытие
+## Покрытие по сервисам
 
-![Доступность и давность проверок](monitoring/coverage.svg)
+![Опубликованные DNS-пары и кандидаты](monitoring/coverage.svg)
 
-Накопленные проверки, не гарантия текущей доступности. {region}.
+Исключённые пары не используются клиентами; сохраняются для перепроверки. {region}.
 
 ## Безопасность и надёжность IP
 
@@ -49,9 +57,9 @@ def render_readme(metrics):
 
 ![Актуальность аудита IP](monitoring/registry.svg)
 
-RIPEstat / RPKI и HTTPS / TLS — в сводке выше.
+RIPEstat / RPKI и HTTPS / TLS — в сводке выше. Полный аудит репутации запланирован раз в сутки; между ним проверяются новые IP. «—» означает отсутствие свежего результата, не отсутствие риска.
 
-## История публикаций
+## История публикаций и фактических проверок
 
 ![История](monitoring/history.svg)
 

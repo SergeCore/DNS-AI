@@ -39,6 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          echo "DNS_AI_CYCLE_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
           test -s "$SSL_CERT_FILE"
           test -d "$SSL_CERT_DIR"
           python3 - <<'PY'

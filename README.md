@@ -6,11 +6,11 @@ DNS для AdGuard и Hosts · автоматическое обновление
 
 ![Последние измерения DNS-AI](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/monitoring/status.svg)
 
-## История проверок и DNS-покрытие
+## Покрытие по сервисам
 
-![Доступность и давность проверок](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/monitoring/coverage.svg)
+![Опубликованные DNS-пары и кандидаты](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/monitoring/coverage.svg)
 
-История проверок, не гарантия доступности сейчас. [Региональный аудит](docs/regional-audit-2026-12-22.md).
+Допущенные пары и кандидаты показаны раздельно. Исторический допуск TLS не гарантирует доступность сейчас. [Региональный аудит](docs/regional-audit-2026-12-22.md).
 
 ## Безопасность и надёжность IP
 
@@ -20,7 +20,7 @@ DNS для AdGuard и Hosts · автоматическое обновление
 
 RIPEstat / RPKI и HTTPS / TLS — в сводке выше.
 
-## История обновлений
+## История публикаций и фактических проверок
 
 ![История публикаций DNS](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/monitoring/history.svg)
 

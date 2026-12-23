@@ -18,7 +18,8 @@ from dashboard_readme import render_readme
 from service_scope_chart import render_service_scope_svg
 from coverage_layout import SERVICES, render_coverage
 from cycle_metrics import render_audit, render_history
-from qualification import CONTINUITY, render_status, read_policy
+from qualification import CONTINUITY, render_status, render_client_coverage, read_policy
+from coverage_layout import SERVICE_CARDS, OTHER
 
 METRICS = {
     "qualification": "candidate_pairs working_pairs excluded_pairs candidate_domains uncovered_domains",
@@ -137,7 +138,26 @@ def timestamp(value):
 
 def validate_dashboard(obj, history):
     base = {'time','publication','counts','history','pair_history','lifecycle_counts','providers','regions'}
-    keys(obj, base | METRICS.keys(), base)
+    keys(obj, base | METRICS.keys() | {'client_coverage','qualification_observed_at','cycle'}, base)
+    if 'qualification_observed_at' in obj: timestamp(obj['qualification_observed_at'])
+    if 'cycle' in obj:
+        cycle=obj['cycle'];keys(cycle, ('started_at','prepared_at','trigger','run_id'), ('started_at','prepared_at','trigger','run_id'))
+        timestamp(cycle['started_at']);timestamp(cycle['prepared_at'])
+        need(cycle['trigger'] in ('schedule','workflow_dispatch') and type(cycle['run_id']) is str and re.fullmatch(r'[1-9][0-9]{0,19}-[1-9][0-9]{0,8}',cycle['run_id']), 'invalid cycle identity')
+        need(datetime.fromisoformat(cycle['started_at'].replace('Z','+00:00'))<=datetime.fromisoformat(cycle['prepared_at'].replace('Z','+00:00')), 'cycle time order')
+    if 'client_coverage' in obj:
+        rows=obj['client_coverage'];need(type(rows) is list and len(rows)==len(SERVICE_CARDS), 'client coverage rows')
+        names=set();q=obj.get('qualification',{})
+        for row in rows:
+            keys(row, ('name','published_pairs','candidate_pairs','published_domains','candidate_domains'), ('name','published_pairs','candidate_pairs','published_domains','candidate_domains'))
+            name=row['name'];need(type(name) is str and name in SERVICE_CARDS and name not in names, 'client coverage name');names.add(name)
+            nums=(row['published_pairs'],row['published_domains'],row['candidate_pairs'],row['candidate_domains'])
+            need(type(nums[0]) is int and nums[0]>=0 and all(v is None or type(v) is int and 0<=v<=10**12 for v in nums), 'client coverage counters')
+            if nums[1] is not None: need(nums[1]<=nums[0], 'client coverage domain count')
+            if nums[2] is not None: need(nums[0]<=nums[2] and type(nums[3]) is int and nums[3]<=nums[2], 'client candidate mismatches')
+        need(rows[-1]['name']==OTHER and sum(r['published_pairs'] for r in rows)==q.get('working_pairs'), 'client coverage total')
+        need(all(r['candidate_pairs'] is None for r in rows) or all(r['candidate_pairs'] is not None for r in rows) and sum(r['candidate_pairs'] for r in rows)==q.get('candidate_pairs'), 'client candidate total')
+        need('qualification_observed_at' in obj, 'missing qualification evidence date')
     timestamp(obj['time'])
     need(obj['publication'] in ('publish','hold','unknown'), 'bad publication status')
     for section, fields in METRICS.items():
@@ -145,9 +165,11 @@ def validate_dashboard(obj, history):
             metrics(obj[section], fields)
     need(type(history) is list and len(history) <= 90 and history == obj['history'], 'history mismatch')
     for row in history:
-        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs'), ('time',))
+        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs','candidate_pairs','excluded_pairs','tls_sampled','tls_ok','tls_failed','new_quarantined'), ('time',))
         timestamp(row['time'])
-        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs')
+        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs candidate_pairs excluded_pairs tls_sampled tls_ok tls_failed new_quarantined')
+        if 'candidate_pairs' in row: need(type(row.get('records')) is int and type(row.get('excluded_pairs')) is int and row['records']+row['excluded_pairs']==row['candidate_pairs'], 'history candidate totals')
+        if any(k in row for k in ('tls_sampled','tls_ok','tls_failed')): need(all(type(row.get(k)) is int for k in ('tls_sampled','tls_ok','tls_failed')) and row['tls_ok']+row['tls_failed']==row['tls_sampled'], 'history TLS totals')
     for row in history:
         if any(k in row for k in ('checked_pairs','successful_pairs','stale_pairs')):
             vals = [row.get(k) for k in ('records','checked_pairs','successful_pairs','stale_pairs')]
@@ -267,6 +289,7 @@ def validate(root, run_id, policy=None, require_qualified=False):
     need((root/'state.tar.gz.enc.sha256').read_bytes() == (m['files']['state.tar.gz.enc']+'  state.tar.gz.enc\n').encode('ascii'), 'checksum manifest mismatch')
     dashboard = jread(root/'monitoring/latest.json')
     validate_dashboard(dashboard, jread(root/'monitoring/history.json'))
+    if 'cycle' in dashboard: need(dashboard['cycle']['run_id']==m['run_id'], 'cycle and manifest identity mismatch')
     need((dashboard['publication'],dashboard['counts']['published_domains'],dashboard['counts']['published_pairs'])==(m['status'],m['domains'],m['pairs']), 'published totals disagree')
     rotation = jread(root/'monitoring/candidate-rotation.json')
     keys(rotation, ROTATION, ('observed_events','candidate_transitions'))
@@ -290,7 +313,7 @@ def validate(root, run_id, policy=None, require_qualified=False):
     need((root/'monitoring/history.svg').read_text(encoding='utf-8') == render_history(dashboard), 'history chart mismatch')
     for name in ('reputation','registry'):
         need((root/('monitoring/'+name+'.svg')).read_text(encoding='utf-8') == render_audit(dashboard,name), 'audit chart mismatch')
-    chart = render_coverage(dashboard['pair_history'], pairs)
+    chart = render_client_coverage(dashboard) if 'client_coverage' in dashboard else render_coverage(dashboard['pair_history'], pairs)
     for name in ('coverage.svg','hero.svg'):
         need((root/'monitoring'/name).read_text(encoding='utf-8') == chart, 'coverage chart mismatch')
 

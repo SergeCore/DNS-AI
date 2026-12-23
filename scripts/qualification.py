@@ -4,8 +4,9 @@ The engine's retained inventory and encrypted history remain independent.
 import hashlib
 import ipaddress
 from datetime import datetime, timezone
-from coverage_layout import OTHER, SERVICES
+from coverage_layout import OTHER, SERVICES, SERVICE_CARDS
 from service_scope_chart import GROUPS
+from cycle_metrics import _chart_canvas, _panel, _text, _display, _value, _bar, timestamp
 
 CONTINUITY = 'monitoring/engine-continuity.json'
 OBSERVED_AT = datetime(2026,12,22,21,24,tzinfo=timezone.utc)
@@ -42,18 +43,52 @@ def qualified_projection(engine_payload, policy):
         raise ValueError('No positively qualified mappings; refuse empty publication')
     return render_payload(working),working,candidates
 
-def project_dashboard(metrics, working, candidates, services, prior_history, now):
-    folded={}
+# The first legacy projection wrote the exclusion count into the quarantine
+# field and represented its earlier allowlist test as a new test each cycle.
+# Only rows from that known schema/version are migrated; older history remains.
+LEGACY_PROJECTION_START = datetime(2026,12,22,20,30,18,tzinfo=timezone.utc)
+
+
+def migrate_history(rows):
+    result=[]
+    for raw in rows:
+        row=dict(raw)
+        if ('candidate_pairs' not in row and timestamp(row['time']) >= LEGACY_PROJECTION_START
+                and row.get('checked_pairs') == row.get('successful_pairs') == row.get('records')
+                and isinstance(row.get('quarantined'),int)):
+            excluded=row.pop('quarantined')
+            row['candidate_pairs']=row['records']+excluded
+            row['excluded_pairs']=excluded
+            for key in ('checked_pairs','successful_pairs','stale_pairs'):
+                row.pop(key,None)
+        result.append(row)
+    return result
+
+
+def service_coverage(working, candidates, services):
+    # Use one classification pass for both sets so every record is counted once.
     groups=list(GROUPS)
     groups.extend((ALIASES.get(item['name'],item['name']),item['roots']) for item in services['services'])
-    for ip,domain in working:
+    folded={name:dict(name=name,published_pairs=0,candidate_pairs=0,published_domains=0,candidate_domains=0)
+            for name in SERVICE_CARDS}
+    domains={name:(set(),set()) for name in folded}
+    for ip,domain in candidates:
         name=next((label for label,roots in groups if any(domain==r or domain.endswith('.'+r) for r in roots)),OTHER)
-        if name not in SERVICES: name=OTHER
-        folded[name]=folded.get(name,0)+1
-    age=(datetime.fromisoformat(now.replace('Z','+00:00'))-OBSERVED_AT).total_seconds()
-    metrics['pair_history']=[dict(name=n,total=c,ok=c,single=0,repeated=0,unknown=0,
-                                  stale=c if age>86400 else 0,success_percent=100,coverage_percent=100)
-                             for n,c in sorted(folded.items(),key=lambda x:(x[0]==OTHER,x[0]))]
+        if name not in folded: name=OTHER
+        row=folded[name]
+        row['candidate_pairs']+=1; domains[name][1].add(domain)
+        if (ip,domain) in working:
+            row['published_pairs']+=1; domains[name][0].add(domain)
+    for name,row in folded.items():
+        row['published_domains'],row['candidate_domains']=map(len,domains[name])
+    return sorted(folded.values(),key=lambda r:(r['name']==OTHER,-r['published_pairs'],-r['candidate_pairs'],r['name']))
+
+
+def project_dashboard(metrics, working, candidates, services, prior_history, now):
+    # Preserve the engine's genuine historical observations and measurements.
+    # The client's admission rule is not a new successful network probe.
+    metrics['client_coverage']=service_coverage(working,candidates,services)
+    metrics['qualification_observed_at']=OBSERVED_AT.isoformat()
     metrics['counts']['published_pairs']=len(working); metrics['counts']['published_domains']=len({d for _,d in working})
     infra=metrics.setdefault('infrastructure',{})
     infra['unique_ips']=len({ip for ip,_ in working}); infra['unique_domains']=len({d for _,d in working})
@@ -61,21 +96,80 @@ def project_dashboard(metrics, working, candidates, services, prior_history, now
     q={'candidate_pairs':len(candidates),'working_pairs':len(working),'excluded_pairs':len(candidates-working),
        'candidate_domains':len({d for _,d in candidates}), 'uncovered_domains':len({d for _,d in candidates}-{d for _,d in working})}
     metrics['qualification']=q
-    rows=[dict(r) for r in prior_history if r.get('time')!=metrics['time']][-89:]
-    rows.append({'time':metrics['time'],'records':len(working),'quarantined':q['excluded_pairs'],
-                 'checked_pairs':len(working),'successful_pairs':len(working),'stale_pairs':len(working) if age>86400 else 0})
+    rows=migrate_history([r for r in prior_history if r.get('time')!=metrics['time']][-89:])
+    row={'time':metrics['time'],'records':len(working),'candidate_pairs':len(candidates),
+         'excluded_pairs':q['excluded_pairs']}
+    audit=metrics.get('existing_audit',{})
+    if all(type(audit.get(k)) is int for k in ('sampled','tls_ok','tls_failed')):
+        if audit['tls_ok']+audit['tls_failed'] != audit['sampled']:
+            raise ValueError('Inconsistent TLS cycle counters')
+        row.update(tls_sampled=audit['sampled'],tls_ok=audit['tls_ok'],tls_failed=audit['tls_failed'])
+    if type(metrics['counts'].get('quarantined_new')) is int:
+        row['new_quarantined']=metrics['counts']['quarantined_new']
+    rows.append(row)
     metrics['history']=rows
     return metrics
 
+
+def _local_time(value,seconds=False):
+    from datetime import timedelta
+    return timestamp(value).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m.%Y %H:%M:%S' if seconds else '%d.%m.%Y %H:%M')
+
+
 def render_status(metrics):
     q=metrics['qualification']; d=metrics['counts']['published_domains']; n=q['working_pairs']; c=q['candidate_pairs']; x=q['excluded_pairs']; u=q['uncovered_domains']
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="160" viewBox="0 0 960 160" role="img" aria-label="Verified DNS publication">'
-            '<rect width="960" height="160" rx="16" fill="#101a2b"/>'
-            '<g font-family="Arial,sans-serif"><text x="24" y="34" font-size="24" fill="#e2e8f0" font-weight="bold">DNS-AI | Verified publication</text>'
-            f'<text x="24" y="77" font-size="32" fill="#5ed5bc" font-weight="bold">{n} / {c}</text>'
-            '<text x="24" y="105" font-size="15" fill="#a7bdd3">Qualified / engine candidates</text>'
-            f'<text x="330" y="77" font-size="32" fill="#f7c66b">{x}</text><text x="330" y="105" font-size="15" fill="#a7bdd3">Excluded from client feeds</text>'
-            f'<text x="660" y="77" font-size="32" fill="#e2e8f0">{d} / {d+u}</text><text x="660" y="105" font-size="15" fill="#a7bdd3">Domains with qualified pairs</text>'
-            '<text x="24" y="140" font-size="15" fill="#a7bdd3">TLS qualification is route-dependent. Excluded pairs remain in the engine for rechecks.</text></g></svg>\n')
+    parts=_chart_canvas(498,'DNS-AI · состояние публикации','DNS-AI client publication and measured checks')
+    _text(parts,936,45,'Цикл: '+_local_time(metrics['time'])+' Минск',18,'#bfd1e4',anchor='end')
+    for i,(label,value,color) in enumerate((('В клиентских списках',n,'#5ed5bc'),('Кандидатов движка',c,'#ebf3ff'),('В резерве / вне списков',x,'#f7c66b'))):
+        x0=24+310*i;_panel(parts,x0,66,292,105)
+        _text(parts,x0+16,96,label,18,'#bfd1e4');_text(parts,x0+16,143,value,40,color,True)
+    _bar(parts,24,185,912,16,[(n,'#5ed5bc'),(x,'#718096')],c)
+    _text(parts,24,225,f'Домены с опубликованными парами: {d} / {d+u}',22,bold=True)
+    _text(parts,24,251,f'Без пары: {u}  ·  IP в списках: {metrics.get("infrastructure",{}).get("unique_ips",0)}  ·  Новый карантин: {_display(_value(metrics["counts"],"quarantined_new"))}',18,'#bfd1e4')
+    audit=metrics.get('existing_audit',{});p=metrics.get('providers',{}).get('ripestat',{});r=metrics.get('ip_audit_summary',{})
+    cards=(('TLS · текущая выборка',_display(_value(audit,'tls_ok'))+' / '+_display(_value(audit,'sampled')),'Отказы: '+_display(_value(audit,'tls_failed'))),
+           ('RIPEstat / RPKI · цикл',_display(_value(p,'rpki_valid'))+' / '+_display(_value(p,'observed')),'Невалидных: '+_display(_value(p,'rpki_invalid'))),
+           ('Репутация · все 3 базы',_display(_value(r,'current_full'))+' / '+_display(_value(r,'total')),'Не проверено: '+_display(_value(r,'current_unchecked'))))
+    for i,(label,val,note) in enumerate(cards):
+        x0=24+310*i;_panel(parts,x0,265,292,103);_text(parts,x0+16,290,label,18,'#bfd1e4');_text(parts,x0+16,327,val,30,'#ebf3ff',True);_text(parts,x0+16,351,note,16,'#bfd1e4')
+    _text(parts,24,397,'Допуск к публикации: '+_local_time(metrics['qualification_observed_at'])+' Минск · исторический замер TLS.',17,'#bfd1e4')
+    age=(timestamp(metrics['time'])-timestamp(metrics['qualification_observed_at'])).total_seconds()
+    if age>86400:_text(parts,936,397,'Старше 24ч',17,'#f7c66b',True,'end')
+    cycle=metrics.get('cycle',{})
+    if cycle:
+        trigger={'schedule':'Автоматический','workflow_dispatch':'Ручной'}[cycle['trigger']]
+        _text(parts,24,428,trigger+' запуск · №'+cycle['run_id'],19,'#ebf3ff',True)
+        _text(parts,24,454,'Старт: '+_local_time(cycle['started_at'],True)+' · Подготовлено: '+_local_time(cycle['prepared_at'],True)+' · UTC+3',18,'#bfd1e4')
+    else:_text(parts,24,442,'Время фактического старта не записано; см. GitHub Actions.',18,'#bfd1e4')
+    _text(parts,24,481,'Статус: '+('публикация подтверждена' if metrics['publication']=='publish' else 'сохранён предыдущий список'),20,'#5ed5bc' if metrics['publication']=='publish' else '#f7c66b',True)
+    return ''.join(parts)+'</g></svg>\n'
+
+
+def render_client_coverage(metrics):
+    rows=metrics['client_coverage'];height=150+44*len(rows)
+    parts=_chart_canvas(height,'DNS-пары · покрытие по сервисам','Published and candidate DNS pairs by service')
+    complete=all(row['candidate_pairs'] is not None for row in rows)
+    caption='Исторический допуск TLS; не свежий тест доступности.' if complete else 'Опубликованные пары · разбивка кандидатов появится после нового цикла.'
+    _text(parts,24,68,caption,18,'#bfd1e4')
+    columns=((24,'Сервис'),(550,'В списках'),(690,'Кандидаты'),(822,'Вне списков')) if complete else ((24,'Сервис'),(850,'В списках'))
+    for x,label in columns:
+        _text(parts,x,103,label,17,'#bfd1e4',True,anchor='start' if x==24 else 'middle')
+    max_count=max([1]+[(r['candidate_pairs'] if complete else r['published_pairs']) for r in rows])
+    for i,row in enumerate(rows):
+        y=114+i*44;count=row['published_pairs'];candidate=row['candidate_pairs'];excluded=candidate-count if complete else 0
+        _panel(parts,24,y,912,40);_text(parts,36,y+26,row['name'],19,bold=True)
+        width=154 if complete else 430
+        # No grey background implying exclusions when a service has fewer pairs.
+        left=320
+        for val,color in ((count,'#5ed5bc'),(excluded,'#718096')):
+            segment=width*val/max_count
+            if segment:parts.append(f'<rect x="{left:.3f}" y="{y+13}" width="{segment:.3f}" height="14" rx="3" fill="{color}"/>')
+            left+=segment
+        _text(parts,550 if complete else 850,y+27,count,22,'#5ed5bc' if count else '#a7bdd3',True,'middle')
+        if complete:
+            _text(parts,690,y+27,candidate,22,'#ebf3ff',True,'middle')
+            _text(parts,822,y+27,excluded,22,'#f7c66b' if excluded else '#a7bdd3',True,'middle')
+    _text(parts,24,height-12,'Зелёный: допущены · серый: вне клиентских списков.' if complete else 'Ноль — нет опубликованных пар; не означает недоступность сервиса.',17,'#bfd1e4')
+    return ''.join(parts)+'</g></svg>\n'
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()

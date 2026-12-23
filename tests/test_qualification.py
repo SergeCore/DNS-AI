@@ -9,7 +9,8 @@ import unittest
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from qualification import qualified_projection, read_policy, CONTINUITY
+from qualification import qualified_projection, read_policy, CONTINUITY, project_dashboard, render_status, render_client_coverage
+from cycle_metrics import render_history
 from apply_qualification import apply
 from validate_public_release import validate
 from verify_restored_state import verify
@@ -25,6 +26,26 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(result['adguard.txt'],'||example.org^$dnsrewrite=NOERROR;A;1.1.1.1\n')
         with self.assertRaises(ValueError): qualified_projection(payload,set())
 
+    def test_admission_not_fresh_measurement_and_legacy_history_repair(self):
+        now='2026-12-23T01:52:36+00:00'
+        rows=[{'time':'2026-12-22T20:30:18+00:00','records':1,'quarantined':2,
+               'checked_pairs':1,'successful_pairs':1,'stale_pairs':0}]
+        engine_history=[{'name':'Другие сервисы','total':2,'ok':0,'single':0,'repeated':1,'unknown':1,'stale':0,'success_percent':0,'coverage_percent':50}]
+        metrics={'time':now,'publication':'publish','counts':{'quarantined_new':0},'pair_history':engine_history,
+                 'existing_audit':{'sampled':2,'tls_ok':1,'tls_failed':1}}
+        working={('1.1.1.1','foo.githubcopilot.com')}; candidates=working|{('8.8.8.8','meta.ai')}
+        project_dashboard(metrics,working,candidates,{'services':[]},rows,now)
+        self.assertEqual(metrics['pair_history'],engine_history)
+        self.assertEqual(metrics['history'][0]['excluded_pairs'],2)
+        self.assertNotIn('quarantined',metrics['history'][0]);self.assertNotIn('checked_pairs',metrics['history'][-1])
+        self.assertEqual(metrics['history'][-1]['tls_sampled'],2);self.assertEqual(metrics['history'][-1]['tls_ok'],1)
+        self.assertEqual(metrics['client_coverage'][-1]['name'],'Другие сервисы')
+        self.assertEqual(sum(r['candidate_pairs'] for r in metrics['client_coverage']),2)
+        self.assertEqual(sum(r['published_pairs'] for r in metrics['client_coverage']),1)
+        self.assertIn('исторический замер TLS',render_status(metrics))
+        self.assertNotIn('100%',render_client_coverage(metrics))
+        self.assertIn('фактические выборки',render_history(metrics))
+
     def test_encrypted_state_unchanged_and_restore_continuity(self):
         with tempfile.TemporaryDirectory() as d:
             base=Path(d); h=StageTests(); runtime,engine=h.stage_fixture(base,changed=True,status='publish')
@@ -32,7 +53,7 @@ class QualificationTests(unittest.TestCase):
             (runtime/'generated/hosts').write_text('1.1.1.1 example.com\n8.8.8.8 example.com\n')
             (runtime/'generated/adguard.txt').write_text('||example.com^$dnsrewrite=NOERROR;A;1.1.1.1\n||example.com^$dnsrewrite=NOERROR;A;8.8.8.8\n')
             dec=runtime/'generated/decision.json'; obj=json.loads(dec.read_text());obj['published_pairs']=2;dec.write_text(json.dumps(obj))
-            prev=runtime/'public-preview/monitoring/latest.json'; obj=json.loads(prev.read_text());obj['counts']['published_pairs']=2;prev.write_text(json.dumps(obj))
+            prev=runtime/'public-preview/monitoring/latest.json'; obj=json.loads(prev.read_text());obj['counts']['published_pairs']=2;obj.update(pair_history=[],providers={},lifecycle_counts={});prev.write_text(json.dumps(obj))
             key=os.urandom(32);res=h.execute(base,runtime,engine,key);self.assertEqual(res.returncode,0,res.stderr)
             release=base/'release'
             policy=base/'policy.txt';policy.write_text('1.1.1.1 example.com\n')
@@ -50,5 +71,6 @@ class QualificationTests(unittest.TestCase):
             with tarfile.open(fileobj=io.BytesIO(plain),mode='r:gz') as archive: archive.extractall(restored,filter='data')
             self.assertIn('8.8.8.8 example.com',(restored/'previous/hosts').read_text())
             verify(restored,release)
+            validate(release, json.loads((release/"publication.json").read_text())["run_id"], policy, True)
 
 if __name__=='__main__': unittest.main()

@@ -233,15 +233,15 @@ def render_audit(metrics, which):
             _panel(parts,x,66,292,194)
             _text(parts,x+16,96,name,22,bold=True)
             _text(parts,x+16,140,_display(confirmed)+' / '+_display(total),34,color,True)
-            _text(parts,x+16,164,'Подтверждённые IP',16,'#a7bdd3')
+            _text(parts,x+16,164,'Не запрашивался' if requests==0 else 'IP проверены в этом цикле',16,'#f7c66b' if requests==0 else '#a7bdd3')
             _bar(parts,x+16,175,260,10,[(confirmed,color)],total)
             _text(parts,x+16,210,'Запросы',15,'#a7bdd3')
             _text(parts,x+108,210,'Сигналы',15,'#a7bdd3')
             _text(parts,x+200,210,'Ошибки',15,'#a7bdd3')
             _text(parts,x+16,237,_display(requests),24,bold=True)
-            _text(parts,x+108,237,_display(signals),24,'#f59e9e' if signals else '#ebf3ff',True)
+            _text(parts,x+108,237,_display(signals if confirmed else None),24,'#f59e9e' if signals else '#ebf3ff',True)
             _text(parts,x+200,237,_display(errors),24,'#f7c66b' if errors else '#ebf3ff',True)
-        _text(parts,24,286,'Подтверждённый результат запроса не является гарантией безопасности.',16,'#a7bdd3')
+        _text(parts,24,286,'—: нет свежего замера. Даже отсутствие сигналов не гарантирует безопасность.',16,'#a7bdd3')
     elif which == 'registry':
         parts=_chart_canvas(322,'Аудит IP · текущий цикл и накопление','IP registry and audit evidence')
         risk=_value(summary,'flagged')
@@ -249,7 +249,7 @@ def render_audit(metrics, which):
         panels=(
             (24,'Текущий цикл','current_full','Все три источника',
              [('current_full','Все 3','#5ed5bc'),('current_partial','Частично','#f7c66b'),('current_unchecked','Нет результата','#65788e')]),
-            (490,'Накопленный аудит','fresh','Актуально ≤36 часов',
+            (490,'Накопленный аудит','fresh','Исторические данные ≤36ч',
              [('fresh','Актуально','#5ed5bc'),('stale','Устарело','#f7c66b'),('partial','Частично','#83a9e3'),('unknown','Не проверено','#65788e')]))
         for x,title,primary,caption,segments in panels:
             full=_value(summary,primary)
@@ -264,8 +264,8 @@ def render_audit(metrics, which):
                 cx=x+17+207*col; cy=218+30*row
                 parts.append(f'<circle cx="{cx+5}" cy="{cy-5}" r="5" fill="{color}"/>')
                 _text(parts,cx+17,cy,label+': '+_display(_value(summary,key)),16,'#e1edf9')
-        _text(parts,24,305,'Риск: '+_display(risk),18,'#f59e9e' if risk else '#a7bdd3',True)
-        _text(parts,936,305,'TLS и RIPEstat / RPKI — в общей сводке.',16,'#a7bdd3',anchor='end')
+        _text(parts,24,305,'Накопленные сигналы риска: '+_display(risk),18,'#f59e9e' if risk else '#a7bdd3',True)
+        _text(parts,936,305,'Число IP, не DNS-пар. TLS / RPKI — в сводке.',16,'#a7bdd3',anchor='end')
     else:
         raise ValueError('Unknown audit chart')
     return ''.join(parts)+'</g></svg>\n'
@@ -308,6 +308,8 @@ def extend_history(metrics, previous, private_history):
 
 
 def render_history(metrics):
+    if 'qualification_observed_at' in metrics:
+        return render_client_history(metrics)
     from datetime import timezone
     import math
     rows=metrics.get('history',[])[-40:]
@@ -357,4 +359,56 @@ def render_history(metrics):
     else:
         _text(parts,498,278,'Истории пока нет',22,'#a7bdd3',anchor='middle')
     _text(parts,24,420,'Пропуски: исторические сведения о проверках отсутствуют. Время: UTC+3.',15,'#a7bdd3')
+    return ''.join(parts)+'</g></svg>\n'
+
+
+def render_client_history(metrics):
+    from datetime import timezone
+    import math
+    rows=metrics.get('history',[])[-30:]
+    parts=_chart_canvas(570,'DNS-AI · история публикаций и проверок','DNS client publication and measured TLS sample over time')
+    _text(parts,936,45,f'Последние {len(rows)} циклов',18,'#bfd1e4',anchor='end')
+    _text(parts,24,76,'Списки и кандидаты · число DNS-пар',22,bold=True)
+    _panel(parts,24,90,912,200)
+    _text(parts,42,115,'Опубликовано',17,'#5ed5bc',True)
+    _text(parts,247,115,'Кандидаты движка',17,'#99b3ce',True)
+    _text(parts,490,115,'Вне списков',17,'#f7c66b',True)
+    latest=rows[-1] if rows else {}
+    for x,key,color in ((42,'records','#5ed5bc'),(247,'candidate_pairs','#99b3ce'),(490,'excluded_pairs','#f7c66b')):
+        _text(parts,x,146,_display(_value(latest,key)),27,color,True)
+    def plot(series,left,right,top,bottom):
+        maximum=max([1]+[_value(r,key) or 0 for r in rows for key,_ in series]);unit=10**max(0,int(math.log10(maximum))-1)
+        step=max(1,math.ceil(maximum/3/unit)*unit);limit=step*3
+        def coords(i,val):return (left+(right-left)*i/max(1,len(rows)-1),bottom-(bottom-top)*val/limit)
+        for i in range(4):
+            value=i*step;y=bottom-(bottom-top)*i/3
+            parts.append(f'<path d="M{left} {y:.2f}H{right}" stroke="#3c5269" stroke-width="1" stroke-dasharray="4 5"/>')
+            _text(parts,left-9,y+5,value,14,'#a7bdd3',anchor='end')
+        for key,color in series:
+            segment=[]
+            def flush():
+                if len(segment)>1:parts.append(f'<polyline points="{" ".join(segment)}" stroke="{color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+            for i,row in enumerate(rows):
+                val=_value(row,key)
+                if val is None:flush();segment=[];continue
+                x,y=coords(i,val);segment.append(f'{x:.2f},{y:.2f}')
+                parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.5" fill="{color}"/>')
+            flush()
+        if rows:
+            for i in sorted({0,len(rows)//2,len(rows)-1}):
+                x,_=coords(i,0);date=timestamp(rows[i]['time']).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m %H:%M')
+                _text(parts,x,bottom+23,date,15,'#bfd1e4',anchor='start' if i==0 else 'end' if i==len(rows)-1 else 'middle')
+    plot((('records','#5ed5bc'),('candidate_pairs','#99b3ce'),('excluded_pairs','#f7c66b')),82,912,164,258)
+    _text(parts,24,324,'HTTPS / TLS · фактические выборки текущих циклов',21,bold=True)
+    _panel(parts,24,336,912,196)
+    for x,label,key,color in ((42,'Проверено','tls_sampled','#99b3ce'),(247,'Успешно','tls_ok','#5ed5bc'),(490,'Отказы','tls_failed','#f59e9e')):
+        _text(parts,x,361,label,17,color,True);_text(parts,x,390,_display(_value(latest,key)),27,color,True)
+    measured=[r for r in rows if r.get('tls_sampled') is not None]
+    if len(measured)==1:
+        r=measured[0];total=r['tls_sampled'];_bar(parts,42,427,872,28,[(r['tls_ok'],'#5ed5bc'),(r['tls_failed'],'#f59e9e')],total)
+        _text(parts,42,488,'Первый сопоставимый замер: '+timestamp(r['time']).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m %H:%M'),18,'#bfd1e4')
+    elif measured:
+        rows=measured;plot((('tls_sampled','#99b3ce'),('tls_ok','#5ed5bc'),('tls_failed','#f59e9e')),82,912,408,499)
+    else:_text(parts,42,470,'Нет сопоставимых выборок TLS',21,'#bfd1e4')
+    _text(parts,24,555,'Пропуски = нет сопоставимого замера. Старые точки сохранены; время UTC+3.',17,'#bfd1e4')
     return ''.join(parts)+'</g></svg>\n'

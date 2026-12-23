@@ -5,13 +5,14 @@ Preserve private encrypted engine state and its original hashes independently.
 import argparse
 import hashlib
 import json
+import os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from dashboard_readme import render_readme
 from coverage_layout import render_coverage
 from cycle_metrics import render_audit, render_history
 from qualification import (CONTINUITY, parse_pairs, read_policy, qualified_projection,
-                           project_dashboard, render_status, sha)
+                           project_dashboard, render_status, render_client_coverage, sha)
 
 def read(path): return json.loads(path.read_text(encoding='utf-8'))
 def put(path,data): path.write_text(json.dumps(data,ensure_ascii=False,sort_keys=True,indent=2)+'\n',encoding='utf-8')
@@ -34,6 +35,10 @@ def apply(root, policy, services, prior):
     metric=read(root/'monitoring/latest.json')
     prev_history=read(prior/'monitoring/history.json') if prior and (prior/'monitoring/history.json').is_file() else metric['history']
     project_dashboard(metric,working,candidates,read(services),prev_history,now.isoformat())
+    started=os.environ.get('DNS_AI_CYCLE_STARTED_AT')
+    trigger=os.environ.get('GITHUB_EVENT_NAME')
+    if started and trigger in ('schedule','workflow_dispatch'):
+        metric['cycle']={'started_at':started,'prepared_at':now.isoformat(),'trigger':trigger,'run_id':m['run_id']}
     # A HOLD from the engine still prevents changing its source state.
     # An explicit admission-policy removal is a client publication decision.
     status='publish' if changed else m['status']
@@ -55,7 +60,7 @@ def apply(root, policy, services, prior):
     (root/'monitoring/status.svg').write_text(render_status(metric),encoding='utf-8')
     (root/'monitoring/history.svg').write_text(render_history(metric),encoding='utf-8')
     for name in ('coverage','hero'):
-        (root/'monitoring'/f'{name}.svg').write_text(render_coverage(metric['pair_history'],working),encoding='utf-8')
+        (root/'monitoring'/f'{name}.svg').write_text(render_client_coverage(metric),encoding='utf-8')
     for name in ('reputation','registry'):
         (root/'monitoring'/f'{name}.svg').write_text(render_audit(metric,name),encoding='utf-8')
     (root/'README.md').write_text(render_readme(metric),encoding='utf-8')
