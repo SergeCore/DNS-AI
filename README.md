@@ -2,7 +2,7 @@
 
 **Список проверен и опубликован** · 23.12.2026 04:52 (UTC+3)
 
-Автоматический запуск: **23.12.2026 04:52:00** · подготовка завершена **23.12.2026 04:54:24** (Минск). [Прогон #51222469897](https://github.com/SergeCore/DNS-AI/actions/runs/51222469897).
+Автоматический запуск: **23.12.2026 04:52:00** · подготовка завершена **23.12.2026 04:54:24** (UTC+3). [Прогон #51222469897](https://github.com/SergeCore/DNS-AI/actions/runs/51222469897).
 
 
 **[AdGuard](lists/adguard.txt) · [Hosts](lists/hosts) · [Проверки CI](https://github.com/SergeCore/DNS-AI/actions/workflows/production.yml)**
