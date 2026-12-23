@@ -2,11 +2,6 @@
   {
     "quarantined": 4,
     "records": 407,
-    "time": "2026-11-25T18:03:40.311664+00:00"
-  },
-  {
-    "quarantined": 4,
-    "records": 407,
     "time": "2026-11-25T18:07:05.078538+00:00"
   },
   {
@@ -506,6 +501,26 @@
     "time": "2026-12-23T12:27:54.542365+00:00",
     "tls_failed": 20,
     "tls_ok": 12,
+    "tls_sampled": 32
+  },
+  {
+    "candidate_pairs": 599,
+    "client_checked": 308,
+    "client_excluded_checked": 24,
+    "client_excluded_failed": 24,
+    "client_excluded_ok": 0,
+    "client_failed": 0,
+    "client_ok": 308,
+    "excluded_pairs": 291,
+    "new_quarantined": 0,
+    "records": 308,
+    "security_full": 0,
+    "security_partial": 0,
+    "security_total": 14,
+    "security_unchecked": 14,
+    "time": "2026-12-23T19:24:10.812586+00:00",
+    "tls_failed": 23,
+    "tls_ok": 9,
     "tls_sampled": 32
   }
 ]
