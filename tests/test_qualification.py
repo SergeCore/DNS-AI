@@ -10,7 +10,8 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from qualification import qualified_projection, read_policy, CONTINUITY, project_dashboard, render_status, render_client_coverage
-from cycle_metrics import render_history
+from cycle_metrics import render_history, render_audit
+from observatory import add_observatory
 from apply_qualification import apply
 from validate_public_release import validate
 from verify_restored_state import verify
@@ -45,6 +46,25 @@ class QualificationTests(unittest.TestCase):
         self.assertIn('исторический замер TLS',render_status(metrics))
         self.assertNotIn('100%',render_client_coverage(metrics))
         self.assertIn('фактические выборки',render_history(metrics))
+
+    def test_no_query_cycle_preserves_real_provider_evidence_and_regression(self):
+        previous={'time':'2026-12-22T20:30:18+00:00','qualification':{'candidate_pairs':2},
+                  'existing_audit':{'sampled':2,'tls_ok':2,'tls_failed':0},
+                  'ip_audit_summary':{'total':1},
+                  'providers':{'virustotal':{'checked_current':1,'requests':1,'alerts_current':0,'errors':0}}}
+        m={'time':'2026-12-23T01:52:36+00:00','publication':'publish','counts':{'published_domains':1,'quarantined_new':0},
+           'qualification':{'candidate_pairs':3,'working_pairs':1,'excluded_pairs':2,'candidate_domains':2,'uncovered_domains':1},
+           'existing_audit':{'sampled':2,'tls_ok':1,'tls_failed':1},'providers':{'virustotal':{'checked_current':0,'requests':0}},
+           'ip_audit_summary':{'total':1,'current_full':0,'current_partial':0,'current_unchecked':1},'history':[{'time':'2026-12-23T01:52:36+00:00','records':1}],
+           'qualification_observed_at':'2026-12-22T21:24:00+00:00'}
+        add_observatory(m,previous,{('1.1.1.1','a.example')},{('8.8.8.8','b.example')})
+        self.assertEqual((m['comparison']['added_pairs'],m['comparison']['removed_pairs']),(1,1))
+        self.assertEqual(m['comparison']['previous_tls_ok'],2)
+        self.assertEqual(m['last_provider_audit']['virustotal']['time'],previous['time'])
+        self.assertEqual(m['last_provider_audit']['virustotal']['checked'],1)
+        self.assertEqual(m['history'][-1]['security_unchecked'],1)
+        image=render_audit(m,'reputation');self.assertIn('Не запрашивался',image);self.assertIn('1 / 1 IP',image)
+        self.assertIn('Репутация IP · фактические циклы',render_history(m))
 
     def test_encrypted_state_unchanged_and_restore_continuity(self):
         with tempfile.TemporaryDirectory() as d:

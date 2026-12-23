@@ -9,6 +9,7 @@ import os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from dashboard_readme import render_readme
+from observatory import add_observatory
 from coverage_layout import render_coverage
 from cycle_metrics import render_audit, render_history
 from qualification import (CONTINUITY, parse_pairs, read_policy, qualified_projection,
@@ -35,6 +36,8 @@ def apply(root, policy, services, prior):
     metric=read(root/'monitoring/latest.json')
     prev_history=read(prior/'monitoring/history.json') if prior and (prior/'monitoring/history.json').is_file() else metric['history']
     project_dashboard(metric,working,candidates,read(services),prev_history,now.isoformat())
+    prev_metric=read(prior/'monitoring/latest.json') if prior and (prior/'monitoring/latest.json').is_file() else {}
+    add_observatory(metric,prev_metric,working,previous)
     started=os.environ.get('DNS_AI_CYCLE_STARTED_AT')
     trigger=os.environ.get('GITHUB_EVENT_NAME')
     if started and trigger in ('schedule','workflow_dispatch'):

@@ -118,7 +118,7 @@ def _local_time(value,seconds=False):
 
 def render_status(metrics):
     q=metrics['qualification']; d=metrics['counts']['published_domains']; n=q['working_pairs']; c=q['candidate_pairs']; x=q['excluded_pairs']; u=q['uncovered_domains']
-    parts=_chart_canvas(498,'DNS-AI · состояние публикации','DNS-AI client publication and measured checks')
+    parts=_chart_canvas(598 if metrics.get('comparison') else 498,'DNS-AI · состояние публикации','DNS-AI client publication and measured checks')
     _text(parts,936,45,'Цикл: '+_local_time(metrics['time'])+' Минск',18,'#bfd1e4',anchor='end')
     for i,(label,value,color) in enumerate((('В клиентских списках',n,'#5ed5bc'),('Кандидатов движка',c,'#ebf3ff'),('В резерве / вне списков',x,'#f7c66b'))):
         x0=24+310*i;_panel(parts,x0,66,292,105)
@@ -142,14 +142,23 @@ def render_status(metrics):
         _text(parts,24,454,'Старт: '+_local_time(cycle['started_at'],True)+' · Подготовлено: '+_local_time(cycle['prepared_at'],True)+' · UTC+3',18,'#bfd1e4')
     else:_text(parts,24,442,'Время фактического старта не записано; см. GitHub Actions.',18,'#bfd1e4')
     _text(parts,24,481,'Статус: '+('публикация подтверждена' if metrics['publication']=='publish' else 'сохранён предыдущий список'),20,'#5ed5bc' if metrics['publication']=='publish' else '#f7c66b',True)
+    comp=metrics.get('comparison')
+    if comp:
+        _text(parts,24,512,f"К предыдущему циклу: +{comp['added_pairs']} / −{comp['removed_pairs']} пар · +{comp['added_domains']} / −{comp['removed_domains']} доменов",19,'#f7c66b' if comp['removed_pairs'] else '#5ed5bc',True)
+        if 'previous_candidates' in comp:_text(parts,24,540,f"Кандидаты: {comp['previous_candidates']} → {q['candidate_pairs']} · вне клиентских списков: {q['excluded_pairs']}",18,'#bfd1e4')
+        old=comp.get('previous_tls_sampled');current=audit.get('sampled')
+        if old and current:
+            _text(parts,24,567,f"TLS: {comp['previous_tls_ok']}/{old} → {audit['tls_ok']}/{current} · выборки могут отличаться",19,'#f7c66b' if audit['tls_ok']/current < comp['previous_tls_ok']/old else '#bfd1e4')
+        else:_text(parts,24,567,'Предыдущий сопоставимый TLS-замер отсутствует.',18,'#bfd1e4')
+
     return ''.join(parts)+'</g></svg>\n'
 
 
 def render_client_coverage(metrics):
-    rows=metrics['client_coverage'];height=150+44*len(rows)
+    rows=metrics['client_coverage'];base_height=150+44*len(rows);history=metrics.get('pair_history',[]);height=base_height+(138+42*len(rows) if history else 0)
     parts=_chart_canvas(height,'DNS-пары · покрытие по сервисам','Published and candidate DNS pairs by service')
     complete=all(row['candidate_pairs'] is not None for row in rows)
-    caption='Исторический допуск TLS; не свежий тест доступности.' if complete else 'Опубликованные пары · разбивка кандидатов появится после нового цикла.'
+    stamp=metrics.get('coverage_candidate_observed_at');candidate_total=metrics.get('coverage_candidate_total');caption=('Кандидаты: '+_local_time(stamp)+' · '+str(candidate_total)+' пар (срез)' if complete and stamp else 'Исторический допуск TLS; не свежий тест доступности.') if complete else 'Опубликованные пары · разбивка кандидатов появится после нового цикла.'
     _text(parts,24,68,caption,18,'#bfd1e4')
     columns=((24,'Сервис'),(550,'В списках'),(690,'Кандидаты'),(822,'Вне списков')) if complete else ((24,'Сервис'),(850,'В списках'))
     for x,label in columns:
@@ -169,7 +178,22 @@ def render_client_coverage(metrics):
         if complete:
             _text(parts,690,y+27,candidate,22,'#ebf3ff',True,'middle')
             _text(parts,822,y+27,excluded,22,'#f7c66b' if excluded else '#a7bdd3',True,'middle')
-    _text(parts,24,height-12,'Зелёный: допущены · серый: вне клиентских списков.' if complete else 'Ноль — нет опубликованных пар; не означает недоступность сервиса.',17,'#bfd1e4')
+    _text(parts,24,base_height-12,'Зелёный: допущены · серый: вне списков в указанном срезе.' if complete else 'Ноль — нет опубликованных пар; не означает недоступность сервиса.',17,'#bfd1e4')
+    if history:
+        from coverage_layout import coverage_rows, ALIASES as DISPLAY_ALIASES
+        existing={DISPLAY_ALIASES.get(r['name'],r['name']):r for r in coverage_rows(history)}
+        y0=base_height+15
+        stamp=metrics.get('engine_history_observed_at') or metrics['time']
+        _text(parts,24,y0+25,'Накопленная история проверок кандидатов',24,bold=True)
+        _text(parts,24,y0+52,'Срез '+_local_time(stamp)+' Минск · результаты предыдущих наблюдений, не текущие запросы.',17,'#bfd1e4')
+        columns=((370,'Успех'),(480,'1 отказ'),(600,'Повтор'),(722,'Нет данных'),(855,'>24ч'))
+        for x,label in columns:_text(parts,x,y0+82,label,16,'#bfd1e4',True,'middle')
+        for i,row in enumerate(rows):
+            y=y0+91+42*i;obs=existing.get(row['name'],{})
+            _panel(parts,24,y,912,38);_text(parts,36,y+25,row['name'],19,bold=True)
+            for x,key,color in ((370,'ok','#5ed5bc'),(480,'single','#f7c66b'),(600,'repeated','#f59e9e'),(722,'unknown','#a7bdd3'),(855,'stale','#bfd1e4')):
+                _text(parts,x,y+25,_display(obs.get(key)),20,color,True,'middle')
+        _text(parts,24,height-8,'>24ч входит в остальные категории; повторные отказы выделены красным.',16,'#bfd1e4')
     return ''.join(parts)+'</g></svg>\n'
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()

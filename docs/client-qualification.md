@@ -32,3 +32,11 @@ unknown results. The cycle block displays the actual stage-start and prepared
 UTC timestamps in Minsk time and links to the Actions run; latest generated
 is only updated after successful atomic publication. Provider full-retained
 sweeps run daily, while ordinary cycles may have no new IPs to query.
+
+The observatory preserves the last completed provider result when a later cycle
+performs no queries; timestamps refer to the measurement cycle, not individual
+request times. It reports exact set additions/removals versus the previous client
+publication, previous versus current TLS samples (different sampled cohorts may
+not be directly comparable), and separate current audit coverage history.
+A dated historical candidate breakdown may be shown until a new full breakdown
+is produced; it must not be presented as the current candidate count.

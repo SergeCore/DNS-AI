@@ -138,8 +138,25 @@ def timestamp(value):
 
 def validate_dashboard(obj, history):
     base = {'time','publication','counts','history','pair_history','lifecycle_counts','providers','regions'}
-    keys(obj, base | METRICS.keys() | {'client_coverage','qualification_observed_at','cycle'}, base)
+    keys(obj, base | METRICS.keys() | {'client_coverage','qualification_observed_at','cycle','comparison','comparison_observed_at','last_provider_audit','engine_history_observed_at','coverage_candidate_observed_at','coverage_candidate_total'}, base)
     if 'qualification_observed_at' in obj: timestamp(obj['qualification_observed_at'])
+    for key in ('comparison_observed_at','engine_history_observed_at','coverage_candidate_observed_at'):
+        if key in obj:
+            timestamp(obj[key]);need(datetime.fromisoformat(obj[key].replace('Z','+00:00'))<=datetime.fromisoformat(obj['time'].replace('Z','+00:00')), 'future dashboard evidence')
+    if 'coverage_candidate_total' in obj: need(type(obj['coverage_candidate_total']) is int and num(obj['coverage_candidate_total']), 'invalid candidate baseline')
+    if 'comparison' in obj:
+        c=obj['comparison'];fields='added_pairs removed_pairs added_domains removed_domains previous_pairs previous_candidates previous_tls_sampled previous_tls_ok previous_tls_failed'
+        metrics(c,fields);need(all(type(c.get(k)) is int for k in ('added_pairs','removed_pairs','added_domains','removed_domains','previous_pairs')), 'missing comparison counts')
+        need(c['previous_pairs']+c['added_pairs']-c['removed_pairs']==obj['counts']['published_pairs'], 'invalid comparison totals')
+        if any(k in c for k in ('previous_tls_sampled','previous_tls_ok','previous_tls_failed')): need(all(type(c.get(k)) is int for k in ('previous_tls_sampled','previous_tls_ok','previous_tls_failed')) and c['previous_tls_ok']+c['previous_tls_failed']==c['previous_tls_sampled'], 'invalid comparison TLS totals')
+    if 'last_provider_audit' in obj:
+        keys(obj['last_provider_audit'], ('abuseipdb','virustotal','threatfox'))
+        for row in obj['last_provider_audit'].values():
+            keys(row, ('time','checked','total','signals','requests','errors'), ('time','checked','total','signals','requests','errors'))
+            timestamp(row['time']);metrics({k:v for k,v in row.items() if k!='time'}, 'checked total signals requests errors')
+            need(type(row['checked']) is int and row['checked']>0 and type(row['total']) is int and row['checked']<=row['total'] and type(row['requests']) is int and row['checked']<=row['requests'], 'invalid last provider count')
+            need(datetime.fromisoformat(row['time'].replace('Z','+00:00'))<=datetime.fromisoformat(obj['time'].replace('Z','+00:00')), 'future provider audit')
+
     if 'cycle' in obj:
         cycle=obj['cycle'];keys(cycle, ('started_at','prepared_at','trigger','run_id'), ('started_at','prepared_at','trigger','run_id'))
         timestamp(cycle['started_at']);timestamp(cycle['prepared_at'])
@@ -154,9 +171,9 @@ def validate_dashboard(obj, history):
             nums=(row['published_pairs'],row['published_domains'],row['candidate_pairs'],row['candidate_domains'])
             need(type(nums[0]) is int and nums[0]>=0 and all(v is None or type(v) is int and 0<=v<=10**12 for v in nums), 'client coverage counters')
             if nums[1] is not None: need(nums[1]<=nums[0], 'client coverage domain count')
-            if nums[2] is not None: need(nums[0]<=nums[2] and type(nums[3]) is int and nums[3]<=nums[2], 'client candidate mismatches')
+            if nums[2] is not None: need(nums[0]<=nums[2] and (nums[3] is None or type(nums[3]) is int and nums[3]<=nums[2]), 'client candidate mismatches')
         need(rows[-1]['name']==OTHER and sum(r['published_pairs'] for r in rows)==q.get('working_pairs'), 'client coverage total')
-        need(all(r['candidate_pairs'] is None for r in rows) or all(r['candidate_pairs'] is not None for r in rows) and sum(r['candidate_pairs'] for r in rows)==q.get('candidate_pairs'), 'client candidate total')
+        need(all(r['candidate_pairs'] is None for r in rows) or all(r['candidate_pairs'] is not None for r in rows) and sum(r['candidate_pairs'] for r in rows)==obj.get('coverage_candidate_total',q.get('candidate_pairs')), 'client candidate total')
         need('qualification_observed_at' in obj, 'missing qualification evidence date')
     timestamp(obj['time'])
     need(obj['publication'] in ('publish','hold','unknown'), 'bad publication status')
@@ -165,9 +182,10 @@ def validate_dashboard(obj, history):
             metrics(obj[section], fields)
     need(type(history) is list and len(history) <= 90 and history == obj['history'], 'history mismatch')
     for row in history:
-        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs','candidate_pairs','excluded_pairs','tls_sampled','tls_ok','tls_failed','new_quarantined'), ('time',))
+        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs','candidate_pairs','excluded_pairs','tls_sampled','tls_ok','tls_failed','new_quarantined','security_total','security_full','security_partial','security_unchecked'), ('time',))
         timestamp(row['time'])
-        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs candidate_pairs excluded_pairs tls_sampled tls_ok tls_failed new_quarantined')
+        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs candidate_pairs excluded_pairs tls_sampled tls_ok tls_failed new_quarantined security_total security_full security_partial security_unchecked')
+        if any(k in row for k in ('security_total','security_full','security_partial','security_unchecked')): need(all(type(row.get(k)) is int for k in ('security_total','security_full','security_partial','security_unchecked')) and row['security_full']+row['security_partial']+row['security_unchecked']==row['security_total'], 'history security totals')
         if 'candidate_pairs' in row: need(type(row.get('records')) is int and type(row.get('excluded_pairs')) is int and row['records']+row['excluded_pairs']==row['candidate_pairs'], 'history candidate totals')
         if any(k in row for k in ('tls_sampled','tls_ok','tls_failed')): need(all(type(row.get(k)) is int for k in ('tls_sampled','tls_ok','tls_failed')) and row['tls_ok']+row['tls_failed']==row['tls_sampled'], 'history TLS totals')
     for row in history:
