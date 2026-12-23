@@ -30,6 +30,8 @@ def render_readme(metrics):
         trigger={'schedule':'Автоматический','workflow_dispatch':'Ручной'}[cycle['trigger']]
         run=cycle['run_id'].split('-')[0]
         cycle_text=f'\n{trigger} запуск: **{fmt(cycle["started_at"])}** · подготовка завершена **{fmt(cycle["prepared_at"])}** (UTC+3). [Прогон #{run}](https://github.com/SergeCore/DNS-AI/actions/runs/{run}).\n'
+    audit=metrics.get('client_tls_audit')
+    audit_text=(f"\nРасширенный TLS-аудит: **{audit['published_checked']}/{audit['published_total']}** допущенных кандидатов проверено, **{audit['published_ok']}** успешных; резерв: **{audit['excluded_checked']}/{audit['excluded_total']}**. Не допущено новых пар: **{audit['deferred_additions']}**. Проверка GitHub Runner не заменяет региональную проверку.\n" if audit else '')
     q=metrics.get('qualification')
     qualification = (f"\nДопущенные пары: **{metric('qualification','working_pairs')}**; исключено из списков (на перепроверку): **{metric('qualification','excluded_pairs')}**. "
                      f"Домены без подтверждённой пары: **{metric('qualification','uncovered_domains')}**. "
@@ -43,6 +45,7 @@ def render_readme(metrics):
 
 Домены: **{metric('counts', 'published_domains')}** · DNS-пары: **{metric('counts', 'published_pairs')}** · IP: **{metric('infrastructure', 'unique_ips')}**.
 {qualification}
+{audit_text}
 ![Сводка](monitoring/status.svg)
 
 ## Покрытие по сервисам

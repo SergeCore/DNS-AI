@@ -10,15 +10,16 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from dashboard_readme import render_readme
 from observatory import add_observatory
+from client_tls_audit import audit as audit_client_tls
 from coverage_layout import render_coverage
 from cycle_metrics import render_audit, render_history
-from qualification import (CONTINUITY, parse_pairs, read_policy, qualified_projection,
+from qualification import (CONTINUITY, parse_pairs, read_policy, qualified_projection, render_payload,
                            project_dashboard, render_status, render_client_coverage, sha)
 
 def read(path): return json.loads(path.read_text(encoding='utf-8'))
 def put(path,data): path.write_text(json.dumps(data,ensure_ascii=False,sort_keys=True,indent=2)+'\n',encoding='utf-8')
 
-def apply(root, policy, services, prior):
+def apply(root, policy, services, prior, audit_client=False):
     m=read(root/'publication.json')
     if (root/CONTINUITY).exists(): raise ValueError('Already projected release')
     for name in ('hosts','adguard.txt'):
@@ -31,13 +32,30 @@ def apply(root, policy, services, prior):
     if len(candidates)!=m['pairs'] or len({d for _,d in candidates})!=m['domains']:
         raise ValueError('Candidate count mismatch')
     previous=parse_pairs((prior/'lists/hosts').read_text(encoding='ascii')) if prior and (prior/'lists/hosts').is_file() else candidates
-    changed=working!=previous
     now=datetime.now(timezone.utc)
     metric=read(root/'monitoring/latest.json')
     prev_history=read(prior/'monitoring/history.json') if prior and (prior/'monitoring/history.json').is_file() else metric['history']
-    project_dashboard(metric,working,candidates,read(services),prev_history,now.isoformat())
     prev_metric=read(prior/'monitoring/latest.json') if prior and (prior/'monitoring/latest.json').is_file() else {}
+    result=None
+    if audit_client:
+        # Prior regional qualification remains mandatory. A mapping not already
+        # in the client feed additionally needs a fresh verified runner handshake.
+        # Existing regional entries are not retired by an isolated runner failure.
+        result,successful=audit_client_tls(working,candidates,prev_metric.get('client_tls_audit'),return_successes=True)
+        verified_working=working & (previous | successful)
+        result['deferred_additions']=len(working-verified_working)
+        print('Client TLS audit:',result['published_checked'],'of',result['published_total'],'eligible checked;',result['published_ok'],'verified;',result['excluded_checked'],'reserve checked;',result['deferred_additions'],'new mappings deferred')
+        if not verified_working:raise ValueError('No positively qualified mappings after fresh admission gate')
+        working=verified_working;payload=render_payload(working)
+        now=datetime.now(timezone.utc)
+    changed=working!=previous
+    project_dashboard(metric,working,candidates,read(services),prev_history,now.isoformat())
     add_observatory(metric,prev_metric,working,previous)
+    if result is not None:
+        metric['client_tls_audit']=result
+        metric['history'][-1].update(client_checked=result['published_checked'],client_ok=result['published_ok'],
+                                     client_failed=result['published_failed'],client_excluded_checked=result['excluded_checked'],
+                                     client_excluded_ok=result['excluded_ok'],client_excluded_failed=result['excluded_failed'])
     started=os.environ.get('DNS_AI_CYCLE_STARTED_AT')
     trigger=os.environ.get('GITHUB_EVENT_NAME')
     if started and trigger in ('schedule','workflow_dispatch'):
@@ -79,5 +97,6 @@ if __name__=='__main__':
     p.add_argument('--policy',type=Path,required=True)
     p.add_argument('--services',type=Path,required=True)
     p.add_argument('--prior-public',type=Path)
+    p.add_argument('--audit-client',action='store_true',help='Bounded public pair TLS diagnostics (observation only)')
     a=p.parse_args()
-    print(apply(a.root,a.policy,a.services,a.prior_public))
+    print(apply(a.root,a.policy,a.services,a.prior_public,a.audit_client))

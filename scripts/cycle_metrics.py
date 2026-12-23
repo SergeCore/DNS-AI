@@ -219,7 +219,7 @@ def render_audit(metrics, which):
     total=_value(summary,'total')
     if which == 'reputation':
         retained=metrics.get('last_provider_audit',{})
-        parts=_chart_canvas(404 if retained else 304,'Репутация IP · текущий и последний замер','IP provider reputation observations')
+        parts=_chart_canvas(444 if retained else 304,'Репутация IP · текущий и последний замер','IP provider reputation observations')
         for i,(source,name) in enumerate(zip(PROVIDERS,('AbuseIPDB','VirusTotal','ThreatFox'))):
             row=providers.get(source,{})
             x=24+310*i
@@ -231,7 +231,7 @@ def render_audit(metrics, which):
             color=('#f59e9e' if signals else '#f7c66b' if (errors or limited or
                    confirmed is not None and total is not None and confirmed<total)
                    else '#5ed5bc' if confirmed and total else '#a7bdd3')
-            _panel(parts,x,66,292,294 if retained else 194)
+            _panel(parts,x,66,292,334 if retained else 194)
             _text(parts,x+16,96,name,22,bold=True)
             _text(parts,x+16,140,_display(confirmed)+' / '+_display(total),34,color,True)
             _text(parts,x+16,164,'Не запрашивался' if requests==0 else 'IP проверены в этом цикле',16,'#f7c66b' if requests==0 else '#a7bdd3')
@@ -250,10 +250,11 @@ def render_audit(metrics, which):
                     date=timestamp(historical['time']).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m %H:%M')
                     _text(parts,x+16,290,date+' UTC+3',16,'#bfd1e4')
                     _text(parts,x+16,324,f"{historical['checked']} / {historical['total']} IP",27,'#5ed5bc',True)
-                    _text(parts,x+16,346,'Сигналы на тот момент: '+_display(historical.get('signals')),16,'#bfd1e4')
+                    _bar(parts,x+16,336,260,12,[(historical['checked'],'#5ed5bc')],historical['total'])
+                    _text(parts,x+16,370,'Сигналы на тот момент: '+_display(historical.get('signals')),16,'#bfd1e4')
                 else:_text(parts,x+16,300,'Нет подтверждённого замера',16,'#f7c66b')
 
-        _text(parts,24,386 if retained else 286,'—: нет свежего замера. Даже отсутствие сигналов не гарантирует безопасность.',16,'#a7bdd3')
+        _text(parts,24,426 if retained else 286,'—: нет свежего замера. Даже отсутствие сигналов не гарантирует безопасность.',16,'#a7bdd3')
     elif which == 'registry':
         retained=metrics.get('last_provider_audit',{})
         parts=_chart_canvas(360 if retained else 322,'Аудит IP · текущий цикл и накопление','IP registry and audit evidence')
@@ -388,7 +389,9 @@ def render_client_history(metrics):
     import math
     rows=metrics.get('history',[])[-30:]
     has_security=any(row.get('security_total') is not None for row in rows)
-    parts=_chart_canvas(764 if has_security else 570,'DNS-AI · история публикаций и проверок','DNS client publication and measured TLS sample over time')
+    has_client=any(row.get('client_checked') is not None for row in rows)
+    base=764 if has_security else 570
+    parts=_chart_canvas(base+(205 if has_client else 0),'DNS-AI · история публикаций и проверок','DNS client publication and measured TLS sample over time')
     _text(parts,936,45,f'Последние {len(rows)} циклов',18,'#bfd1e4',anchor='end')
     _text(parts,24,76,'Списки и кандидаты · число DNS-пар',22,bold=True)
     _panel(parts,24,90,912,200)
@@ -441,5 +444,15 @@ def render_client_history(metrics):
         for x,label,key,color in ((42,'Все 3 базы','security_full','#5ed5bc'),(247,'Частично','security_partial','#f7c66b'),(490,'Не проверено','security_unchecked','#99b3ce')):
             _text(parts,x,597,label,17,color,True);_text(parts,x,626,_display(_value(last,key)),27,color,True)
         plot((('security_full','#5ed5bc'),('security_partial','#f7c66b'),('security_unchecked','#99b3ce')),82,912,643,690)
-    _text(parts,24,749 if has_security else 555,'Пропуски = нет сопоставимого замера. Старые точки сохранены; время UTC+3.',17,'#bfd1e4')
+    if has_client:
+        rows=[r for r in metrics.get('history',[])[-30:] if r.get('client_checked') is not None];last=rows[-1]
+        _text(parts,24,base-10,'Приоритетный TLS-аудит допущенных пар',21,bold=True)
+        _panel(parts,24,base+2,912,167)
+        for x,label,key,color in ((42,'Проверено','client_checked','#99b3ce'),(247,'Успешно','client_ok','#5ed5bc'),(490,'Отказы','client_failed','#f59e9e')):
+            _text(parts,x,base+28,label,17,color,True);_text(parts,x,base+55,_display(_value(last,key)),27,color,True)
+        if len(rows)>=2:plot((('client_checked','#99b3ce'),('client_ok','#5ed5bc'),('client_failed','#f59e9e')),82,912,base+72,base+138)
+        else:
+            _bar(parts,42,base+85,872,28,[(last['client_ok'],'#5ed5bc'),(last['client_failed'],'#f59e9e')],last['client_checked'])
+            _text(parts,42,base+143,'Первый расширенный TLS-аудит',18,'#bfd1e4')
+    _text(parts,24,base+190 if has_client else base-15,'Пропуски = нет сопоставимого замера. Старые точки сохранены; время UTC+3.',17,'#bfd1e4')
     return ''.join(parts)+'</g></svg>\n'

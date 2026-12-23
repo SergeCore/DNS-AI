@@ -138,8 +138,18 @@ def timestamp(value):
 
 def validate_dashboard(obj, history):
     base = {'time','publication','counts','history','pair_history','lifecycle_counts','providers','regions'}
-    keys(obj, base | METRICS.keys() | {'client_coverage','qualification_observed_at','cycle','comparison','comparison_observed_at','last_provider_audit','engine_history_observed_at','coverage_candidate_observed_at','coverage_candidate_total'}, base)
+    keys(obj, base | METRICS.keys() | {'client_coverage','qualification_observed_at','cycle','comparison','comparison_observed_at','last_provider_audit','engine_history_observed_at','coverage_candidate_observed_at','coverage_candidate_total','client_tls_audit'}, base)
     if 'qualification_observed_at' in obj: timestamp(obj['qualification_observed_at'])
+    if 'client_tls_audit' in obj:
+        a=obj['client_tls_audit'];numbers=tuple(g+'_'+k for g in ('published','excluded') for k in ('total','selected','checked','ok','failed','certificate','timeout','network','cursor'))
+        keys(a,tuple(numbers)+('started_at','finished_at','deferred_additions'),tuple(numbers)+('started_at','finished_at','deferred_additions'))
+        timestamp(a['started_at']);timestamp(a['finished_at']);need(datetime.fromisoformat(a['started_at'])<=datetime.fromisoformat(a['finished_at']), 'audit time order')
+        need(all(type(a[k]) is int and num(a[k]) for k in numbers), 'invalid client audit counter')
+        q=obj['qualification'];d=a['deferred_additions'];need(type(d) is int and d>=0 and a['published_total']==q['working_pairs']+d and a['excluded_total']+d==q['excluded_pairs'], 'invalid client audit totals')
+        for g,cap in (('published',400),('excluded',24)):
+            total,selected,checked,ok,failed,cert,timeout,network,cursor=(a[g+'_'+k] for k in ('total','selected','checked','ok','failed','certificate','timeout','network','cursor'))
+            need(0<=checked<=selected<=min(total,cap) and ok+failed==checked and cert+timeout+network==failed and 0<=cursor<max(1,total),'inconsistent client TLS counters')
+
     for key in ('comparison_observed_at','engine_history_observed_at','coverage_candidate_observed_at'):
         if key in obj:
             timestamp(obj[key]);need(datetime.fromisoformat(obj[key].replace('Z','+00:00'))<=datetime.fromisoformat(obj['time'].replace('Z','+00:00')), 'future dashboard evidence')
@@ -182,9 +192,11 @@ def validate_dashboard(obj, history):
             metrics(obj[section], fields)
     need(type(history) is list and len(history) <= 90 and history == obj['history'], 'history mismatch')
     for row in history:
-        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs','candidate_pairs','excluded_pairs','tls_sampled','tls_ok','tls_failed','new_quarantined','security_total','security_full','security_partial','security_unchecked'), ('time',))
+        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs','candidate_pairs','excluded_pairs','tls_sampled','tls_ok','tls_failed','new_quarantined','security_total','security_full','security_partial','security_unchecked','client_checked','client_ok','client_failed','client_excluded_checked','client_excluded_ok','client_excluded_failed'), ('time',))
         timestamp(row['time'])
-        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs candidate_pairs excluded_pairs tls_sampled tls_ok tls_failed new_quarantined security_total security_full security_partial security_unchecked')
+        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs candidate_pairs excluded_pairs tls_sampled tls_ok tls_failed new_quarantined security_total security_full security_partial security_unchecked client_checked client_ok client_failed client_excluded_checked client_excluded_ok client_excluded_failed')
+        for prefix in ('client','client_excluded'):
+            if any(prefix+'_'+k in row for k in ('checked','ok','failed')): need(all(type(row.get(prefix+'_'+k)) is int for k in ('checked','ok','failed')) and row[prefix+'_ok']+row[prefix+'_failed']==row[prefix+'_checked'], 'history client TLS counters')
         if any(k in row for k in ('security_total','security_full','security_partial','security_unchecked')): need(all(type(row.get(k)) is int for k in ('security_total','security_full','security_partial','security_unchecked')) and row['security_full']+row['security_partial']+row['security_unchecked']==row['security_total'], 'history security totals')
         if 'candidate_pairs' in row: need(type(row.get('records')) is int and type(row.get('excluded_pairs')) is int and row['records']+row['excluded_pairs']==row['candidate_pairs'], 'history candidate totals')
         if any(k in row for k in ('tls_sampled','tls_ok','tls_failed')): need(all(type(row.get(k)) is int for k in ('tls_sampled','tls_ok','tls_failed')) and row['tls_ok']+row['tls_failed']==row['tls_sampled'], 'history TLS totals')

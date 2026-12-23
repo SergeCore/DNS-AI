@@ -1,6 +1,6 @@
 # DNS-AI Observatory
 
-DNS для AdGuard и Hosts · автоматическое обновление каждые три часа.
+DNS для AdGuard и Hosts · автоматические циклы каждые три часа. Приоритетный TLS-аудит допущенных пар и небольшая ротационная выборка резерва.
 
 **[AdGuard](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/lists/adguard.txt) · [Hosts](https://raw.githubusercontent.com/SergeCore/DNS-AI/generated/lists/hosts) · [Последний цикл](https://github.com/SergeCore/DNS-AI/tree/generated)**
 

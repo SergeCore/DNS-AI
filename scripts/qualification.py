@@ -118,7 +118,8 @@ def _local_time(value,seconds=False):
 
 def render_status(metrics):
     q=metrics['qualification']; d=metrics['counts']['published_domains']; n=q['working_pairs']; c=q['candidate_pairs']; x=q['excluded_pairs']; u=q['uncovered_domains']
-    parts=_chart_canvas(598 if metrics.get('comparison') else 498,'DNS-AI · состояние публикации','DNS-AI client publication and measured checks')
+    expanded=metrics.get('client_tls_audit');base=626 if metrics.get('comparison') else 526
+    parts=_chart_canvas(base+(218 if expanded else 0),'DNS-AI · состояние публикации','DNS-AI client publication and measured checks')
     _text(parts,936,45,'Цикл: '+_local_time(metrics['time'])+' UTC+3',18,'#bfd1e4',anchor='end')
     for i,(label,value,color) in enumerate((('В клиентских списках',n,'#5ed5bc'),('Кандидатов движка',c,'#ebf3ff'),('В резерве / вне списков',x,'#f7c66b'))):
         x0=24+310*i;_panel(parts,x0,66,292,105)
@@ -131,69 +132,72 @@ def render_status(metrics):
            ('RIPEstat / RPKI · цикл',_display(_value(p,'rpki_valid'))+' / '+_display(_value(p,'observed')),'Невалидных: '+_display(_value(p,'rpki_invalid'))),
            ('Репутация · все 3 базы',_display(_value(r,'current_full'))+' / '+_display(_value(r,'total')),'Не проверено: '+_display(_value(r,'current_unchecked'))))
     for i,(label,val,note) in enumerate(cards):
-        x0=24+310*i;_panel(parts,x0,265,292,103);_text(parts,x0+16,290,label,18,'#bfd1e4');_text(parts,x0+16,327,val,30,'#ebf3ff',True);_text(parts,x0+16,351,note,16,'#bfd1e4')
-    _text(parts,24,397,'Допуск к публикации: '+_local_time(metrics['qualification_observed_at'])+' UTC+3 · исторический замер TLS.',17,'#bfd1e4')
+        x0=24+310*i;_panel(parts,x0,265,292,131);_text(parts,x0+16,290,label,18,'#bfd1e4');_text(parts,x0+16,327,val,30,'#ebf3ff',True);_text(parts,x0+16,351,note,16,'#bfd1e4')
+        rows=((audit,'sampled','tls_ok','tls_failed'),(p,'observed','rpki_valid','rpki_invalid'),(r,'total','current_full','current_partial'))
+        row,total,ok,bad=rows[i];_bar(parts,x0+16,364,260,14,[(_value(row,ok),'#5ed5bc'),(_value(row,bad),'#f7c66b' if i==2 else '#f59e9e')],_value(row,total))
+    _text(parts,24,425,'Допуск к публикации: '+_local_time(metrics['qualification_observed_at'])+' UTC+3 · исторический замер TLS.',17,'#bfd1e4')
     age=(timestamp(metrics['time'])-timestamp(metrics['qualification_observed_at'])).total_seconds()
-    if age>86400:_text(parts,936,397,'Старше 24ч',17,'#f7c66b',True,'end')
+    if age>86400:_text(parts,936,425,'Старше 24ч',17,'#f7c66b',True,'end')
     cycle=metrics.get('cycle',{})
     if cycle:
         trigger={'schedule':'Автоматический','workflow_dispatch':'Ручной'}[cycle['trigger']]
-        _text(parts,24,428,trigger+' запуск · №'+cycle['run_id'],19,'#ebf3ff',True)
-        _text(parts,24,454,'Старт: '+_local_time(cycle['started_at'],True)+' · Подготовлено: '+_local_time(cycle['prepared_at'],True)+' · UTC+3',18,'#bfd1e4')
-    else:_text(parts,24,442,'Время фактического старта не записано; см. GitHub Actions.',18,'#bfd1e4')
-    _text(parts,24,481,'Статус: '+('публикация подтверждена' if metrics['publication']=='publish' else 'сохранён предыдущий список'),20,'#5ed5bc' if metrics['publication']=='publish' else '#f7c66b',True)
+        _text(parts,24,456,trigger+' запуск · №'+cycle['run_id'],19,'#ebf3ff',True)
+        _text(parts,24,482,'Старт: '+_local_time(cycle['started_at'],True)+' · Подготовлено: '+_local_time(cycle['prepared_at'],True)+' · UTC+3',18,'#bfd1e4')
+    else:_text(parts,24,470,'Время фактического старта не записано; см. GitHub Actions.',18,'#bfd1e4')
+    _text(parts,24,509,'Статус: '+('публикация подтверждена' if metrics['publication']=='publish' else 'сохранён предыдущий список'),20,'#5ed5bc' if metrics['publication']=='publish' else '#f7c66b',True)
     comp=metrics.get('comparison')
     if comp:
-        _text(parts,24,512,f"К предыдущему циклу: +{comp['added_pairs']} / −{comp['removed_pairs']} пар · +{comp['added_domains']} / −{comp['removed_domains']} доменов",19,'#f7c66b' if comp['removed_pairs'] else '#5ed5bc',True)
-        if 'previous_candidates' in comp:_text(parts,24,540,f"Кандидаты: {comp['previous_candidates']} → {q['candidate_pairs']} · вне клиентских списков: {q['excluded_pairs']}",18,'#bfd1e4')
+        _text(parts,24,540,f"К предыдущему циклу: +{comp['added_pairs']} / −{comp['removed_pairs']} пар · +{comp['added_domains']} / −{comp['removed_domains']} доменов",19,'#f7c66b' if comp['removed_pairs'] else '#5ed5bc',True)
+        if 'previous_candidates' in comp:_text(parts,24,568,f"Кандидаты: {comp['previous_candidates']} → {q['candidate_pairs']} · вне клиентских списков: {q['excluded_pairs']}",18,'#bfd1e4')
         old=comp.get('previous_tls_sampled');current=audit.get('sampled')
         if old and current:
-            _text(parts,24,567,f"TLS: {comp['previous_tls_ok']}/{old} → {audit['tls_ok']}/{current} · выборки могут отличаться",19,'#f7c66b' if audit['tls_ok']/current < comp['previous_tls_ok']/old else '#bfd1e4')
-        else:_text(parts,24,567,'Предыдущий сопоставимый TLS-замер отсутствует.',18,'#bfd1e4')
+            _text(parts,24,595,f"TLS: {comp['previous_tls_ok']}/{old} → {audit['tls_ok']}/{current} · выборки могут отличаться",19,'#f7c66b' if audit['tls_ok']/current < comp['previous_tls_ok']/old else '#bfd1e4')
+        else:_text(parts,24,595,'Предыдущий сопоставимый TLS-замер отсутствует.',18,'#bfd1e4')
 
+    if expanded:
+        y=base+7;_panel(parts,24,y,912,195)
+        _text(parts,42,y+29,'Расширенная TLS-проверка · клиентский приоритет',22,bold=True)
+        for i,(group,label) in enumerate((('published','Допущенные пары'),('excluded','Резервная выборка'))):
+            x0=42+455*i;total=expanded[group+'_total'];n=expanded[group+'_checked'];ok=expanded[group+'_ok'];failed=expanded[group+'_failed']
+            _text(parts,x0,y+60,label,18,'#bfd1e4',True);_text(parts,x0,y+88,f'{n} / {total} проверено',23,'#ebf3ff',True)
+            _bar(parts,x0,y+102,410,19,[(ok,'#5ed5bc'),(failed,'#f59e9e')],total)
+            _text(parts,x0,y+146,f'Успех: {ok} · отказы: {failed} · не проверено: {total-n}',16,'#bfd1e4')
+            _text(parts,x0,y+167,f"TLS-сертификат: {expanded[group+'_certificate']} · таймаут: {expanded[group+'_timeout']} · сеть: {expanded[group+'_network']}",15,'#bfd1e4')
+        if expanded['deferred_additions']:_text(parts,42,y+187,'Не допущено новых пар: '+str(expanded['deferred_additions']),16,'#f7c66b')
     return ''.join(parts)+'</g></svg>\n'
 
 
 def render_client_coverage(metrics):
-    rows=metrics['client_coverage'];base_height=150+44*len(rows);history=metrics.get('pair_history',[]);height=base_height+(138+42*len(rows) if history else 0)
-    parts=_chart_canvas(height,'DNS-пары · покрытие по сервисам','Published and candidate DNS pairs by service')
+    rows=metrics['client_coverage'];history=metrics.get('pair_history',[])
     complete=all(row['candidate_pairs'] is not None for row in rows)
-    stamp=metrics.get('coverage_candidate_observed_at');candidate_total=metrics.get('coverage_candidate_total');caption=('Кандидаты: '+_local_time(stamp)+' · '+str(candidate_total)+' пар (срез)' if complete and stamp else 'Исторический допуск TLS; не свежий тест доступности.') if complete else 'Опубликованные пары · разбивка кандидатов появится после нового цикла.'
-    _text(parts,24,68,caption,18,'#bfd1e4')
-    columns=((24,'Сервис'),(550,'В списках'),(690,'Кандидаты'),(822,'Вне списков')) if complete else ((24,'Сервис'),(850,'В списках'))
-    for x,label in columns:
-        _text(parts,x,103,label,17,'#bfd1e4',True,anchor='start' if x==24 else 'middle')
-    max_count=max([1]+[(r['candidate_pairs'] if complete else r['published_pairs']) for r in rows])
+    height=184+72*len(rows)
+    parts=_chart_canvas(height,'DNS-пары · покрытие и надёжность сервисов','Published coverage and historical TLS observations by service')
+    from coverage_layout import coverage_rows, ALIASES as DISPLAY_ALIASES
+    observations={DISPLAY_ALIASES.get(r['name'],r['name']):r for r in coverage_rows(history)}
+    stamp=metrics.get('coverage_candidate_observed_at');total=metrics.get('coverage_candidate_total')
+    _text(parts,24,66,'Кандидаты: '+_local_time(stamp)+' UTC+3 · '+str(total)+' пар' if complete and stamp else 'Количество опубликованных пар',17,'#bfd1e4')
+    hist_stamp=metrics.get('engine_history_observed_at') or metrics['time'];_text(parts,24,88,'История проверок кандидатов: '+_local_time(hist_stamp)+' UTC+3' if history else 'Исторических наблюдений нет',17,'#bfd1e4')
+    _text(parts,24,116,'Сервис',18,'#bfd1e4',True);_text(parts,316,116,'В списках / кандидаты',18,'#bfd1e4',True);_text(parts,618,116,'Накопленные результаты',18,'#bfd1e4',True)
+    for x0,label,color in ((618,'Успех','#5ed5bc'),(690,'1 отказ','#f7c66b'),(762,'Повтор','#f59e9e'),(834,'Нет данных','#a7bdd3')):_text(parts,x0,139,label,14,color)
+    colors=('#5ed5bc','#f7c66b','#f59e9e','#718096')
     for i,row in enumerate(rows):
-        y=114+i*44;count=row['published_pairs'];candidate=row['candidate_pairs'];excluded=candidate-count if complete else 0
-        _panel(parts,24,y,912,40);_text(parts,36,y+26,row['name'],19,bold=True)
-        width=154 if complete else 430
-        # No grey background implying exclusions when a service has fewer pairs.
-        left=320
-        for val,color in ((count,'#5ed5bc'),(excluded,'#718096')):
-            segment=width*val/max_count
-            if segment:parts.append(f'<rect x="{left:.3f}" y="{y+13}" width="{segment:.3f}" height="14" rx="3" fill="{color}"/>')
-            left+=segment
-        _text(parts,550 if complete else 850,y+27,count,22,'#5ed5bc' if count else '#a7bdd3',True,'middle')
+        y=148+i*72;name=row['name'];n=row['published_pairs'];c=row['candidate_pairs'];obs=observations.get(name)
+        _panel(parts,24,y,912,66);_text(parts,36,y+27,name,18,bold=True)
         if complete:
-            _text(parts,690,y+27,candidate,22,'#ebf3ff',True,'middle')
-            _text(parts,822,y+27,excluded,22,'#f7c66b' if excluded else '#a7bdd3',True,'middle')
-    _text(parts,24,base_height-12,'Зелёный: допущены · серый: вне списков в указанном срезе.' if complete else 'Ноль — нет опубликованных пар; не означает недоступность сервиса.',17,'#bfd1e4')
-    if history:
-        from coverage_layout import coverage_rows, ALIASES as DISPLAY_ALIASES
-        existing={DISPLAY_ALIASES.get(r['name'],r['name']):r for r in coverage_rows(history)}
-        y0=base_height+15
-        stamp=metrics.get('engine_history_observed_at') or metrics['time']
-        _text(parts,24,y0+25,'Накопленная история проверок кандидатов',24,bold=True)
-        _text(parts,24,y0+52,'Срез '+_local_time(stamp)+' UTC+3 · результаты предыдущих наблюдений, не текущие запросы.',17,'#bfd1e4')
-        columns=((370,'Успех'),(480,'1 отказ'),(600,'Повтор'),(722,'Нет данных'),(855,'>24ч'))
-        for x,label in columns:_text(parts,x,y0+82,label,16,'#bfd1e4',True,'middle')
-        for i,row in enumerate(rows):
-            y=y0+91+42*i;obs=existing.get(row['name'],{})
-            _panel(parts,24,y,912,38);_text(parts,36,y+25,row['name'],19,bold=True)
-            for x,key,color in ((370,'ok','#5ed5bc'),(480,'single','#f7c66b'),(600,'repeated','#f59e9e'),(722,'unknown','#a7bdd3'),(855,'stale','#bfd1e4')):
-                _text(parts,x,y+25,_display(obs.get(key)),20,color,True,'middle')
-        _text(parts,24,height-8,'>24ч входит в остальные категории; повторные отказы выделены красным.',16,'#bfd1e4')
+            _text(parts,316,y+23,f'{n} / {c}',23,'#5ed5bc' if n else '#a7bdd3',True)
+            _text(parts,573,y+23,f'Вне: {c-n}',16,'#f7c66b' if c>n else '#bfd1e4',anchor='end')
+            _bar(parts,316,y+36,257,17,[(n,colors[0]),(c-n,colors[3])],c)
+        else:
+            _text(parts,316,y+23,n,22,'#5ed5bc',True)
+            _bar(parts,316,y+36,257,17,[(n,colors[0])],max([1]+[r['published_pairs'] for r in rows]))
+        if obs:
+            values=[obs[k] for k in ('ok','single','repeated','unknown')];xs=(618,690,762,834)
+            for x0,value,color in zip(xs,values,colors):_text(parts,x0,y+23,value,20,color,True)
+            _bar(parts,618,y+36,286,17,list(zip(values,colors)),obs['total'])
+            _text(parts,36,y+48,'Устарело >24ч: '+str(obs['stale']),15,'#bfd1e4')
+        else:
+            _text(parts,618,y+26,'— нет данных',18,'#a7bdd3')
+    _text(parts,24,height-12,'Зелёный: успех/допуск · жёлтый: 1 отказ · красный: повтор · серый: нет данных / вне списка.',15,'#bfd1e4')
     return ''.join(parts)+'</g></svg>\n'
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()

@@ -40,3 +40,15 @@ publication, previous versus current TLS samples (different sampled cohorts may
 not be directly comparable), and separate current audit coverage history.
 A dated historical candidate breakdown may be shown until a new full breakdown
 is produced; it must not be presented as the current candidate count.
+
+The production workflow also performs a bounded TLS-only audit, prioritizing up
+to 400 previously admitted candidates (308 at the time of this change) before
+a rotating sample of up to 24 excluded engine-retained candidates. It uses
+normal hostname/certificate verification, no HTTP requests or credentials, one
+connection at a time per IP, 8 workers and a ten-minute global deadline. Counts
+include attempted, successful, failed and deferred; no per-pair telemetry is
+published. Previously admitted regional mappings are not revoked by an isolated
+GitHub Runner failure. New client additions require both the existing positive
+policy and a fresh successful Runner TLS handshake; excluded candidates are
+never promoted on runner evidence alone. The engine's encrypted state and
+regular decision logic remain untouched. Provider limits remain independent.

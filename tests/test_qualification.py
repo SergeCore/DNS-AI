@@ -6,6 +6,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
@@ -65,6 +66,27 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(m['history'][-1]['security_unchecked'],1)
         image=render_audit(m,'reputation');self.assertIn('Не запрашивался',image);self.assertIn('1 / 1 IP',image)
         self.assertIn('Репутация IP · фактические циклы',render_history(m))
+
+    def test_new_mapping_without_fresh_audit_not_published(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d); h=StageTests(); runtime,engine=h.stage_fixture(base,changed=True,status='publish')
+            (runtime/'generated/hosts').write_text('1.1.1.1 example.com\n8.8.8.8 example.com\n')
+            (runtime/'generated/adguard.txt').write_text('||example.com^$dnsrewrite=NOERROR;A;1.1.1.1\n||example.com^$dnsrewrite=NOERROR;A;8.8.8.8\n')
+            dec=runtime/'generated/decision.json';obj=json.loads(dec.read_text());obj['published_pairs']=2;dec.write_text(json.dumps(obj))
+            prev=runtime/'public-preview/monitoring/latest.json';obj=json.loads(prev.read_text());obj['counts']['published_pairs']=2;obj.update(pair_history=[],providers={},lifecycle_counts={});prev.write_text(json.dumps(obj))
+            res=h.execute(base,runtime,engine,os.urandom(32));self.assertEqual(res.returncode,0,res.stderr)
+            root=base/'release';policy=base/'policy.txt';policy.write_text('1.1.1.1 example.com\n8.8.8.8 example.com\n')
+            services=base/'services.json';services.write_text('{"services":[]}')
+            prior=base/'prior';(prior/'lists').mkdir(parents=True);(prior/'monitoring').mkdir();(prior/'lists/hosts').write_text('1.1.1.1 example.com\n');(prior/'monitoring/history.json').write_text('[]')
+            measured={'started_at':'2026-12-22T21:24:00+00:00','finished_at':'2026-12-22T21:25:00+00:00'}
+            for group,total,ok,failure in (('published',2,1,1),('excluded',0,0,0)):
+                measured.update({group+'_'+k:v for k,v in dict(total=total,selected=total,checked=total,ok=ok,failed=failure,certificate=failure,timeout=0,network=0,cursor=0).items()})
+            with patch('apply_qualification.audit_client_tls',return_value=(measured,{('1.1.1.1','example.com')})):
+                result=apply(root,policy,services,prior,True)
+            self.assertEqual(result['working_pairs'],1)
+            metrics=json.loads((root/'monitoring/latest.json').read_text());self.assertEqual(metrics['client_tls_audit']['deferred_additions'],1)
+            self.assertNotIn('8.8.8.8 example.com',(root/'lists/hosts').read_text())
+            validate(root,json.loads((root/'publication.json').read_text())['run_id'],policy,True)
 
     def test_encrypted_state_unchanged_and_restore_continuity(self):
         with tempfile.TemporaryDirectory() as d:

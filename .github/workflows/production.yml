@@ -303,7 +303,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 "$RUNNER_TEMP/control/scripts/apply_qualification.py" --root "$RUNNER_TEMP/release" --policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --services "$RUNNER_TEMP/runtime/config/services.json" --prior-public "$RUNNER_TEMP/prior-public"
+          python3 "$RUNNER_TEMP/control/scripts/apply_qualification.py" --root "$RUNNER_TEMP/release" --policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --services "$RUNNER_TEMP/runtime/config/services.json" --prior-public "$RUNNER_TEMP/prior-public" --audit-client
       - name: Check public contents before any artifact upload
         shell: bash
         run: |
