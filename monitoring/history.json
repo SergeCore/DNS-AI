@@ -422,34 +422,57 @@
   {
     "quarantined": 0,
     "records": 597,
-    "time": "2026-12-22T19:57:42.616617+00:00"
+    "time": "2026-12-22T19:57:42.616617+00:00",
+    "tls_failed": 15,
+    "tls_ok": 17,
+    "tls_sampled": 32
   },
   {
     "quarantined": 0,
     "records": 597,
-    "time": "2026-12-22T20:06:21.742411+00:00"
+    "time": "2026-12-22T20:06:21.742411+00:00",
+    "tls_failed": 14,
+    "tls_ok": 18,
+    "tls_sampled": 32
   },
   {
     "quarantined": 0,
     "records": 597,
-    "time": "2026-12-22T20:14:07.802680+00:00"
+    "time": "2026-12-22T20:14:07.802680+00:00",
+    "tls_failed": 14,
+    "tls_ok": 18,
+    "tls_sampled": 32
   },
   {
     "quarantined": 0,
     "records": 597,
-    "time": "2026-12-22T20:21:58.915204+00:00"
+    "time": "2026-12-22T20:21:58.915204+00:00",
+    "tls_failed": 21,
+    "tls_ok": 11,
+    "tls_sampled": 32
   },
   {
     "candidate_pairs": 597,
     "excluded_pairs": 289,
     "records": 308,
-    "time": "2026-12-22T20:30:18.365179+00:00"
+    "security_full": 14,
+    "security_partial": 0,
+    "security_total": 14,
+    "security_unchecked": 0,
+    "time": "2026-12-22T20:30:18.365179+00:00",
+    "tls_failed": 15,
+    "tls_ok": 17,
+    "tls_sampled": 32
   },
   {
     "candidate_pairs": 598,
     "excluded_pairs": 290,
     "new_quarantined": 0,
     "records": 308,
+    "security_full": 0,
+    "security_partial": 0,
+    "security_total": 14,
+    "security_unchecked": 14,
     "time": "2026-12-23T01:52:36.872791+00:00",
     "tls_failed": 20,
     "tls_ok": 12,
