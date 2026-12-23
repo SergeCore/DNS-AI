@@ -1,10 +1,116 @@
 {
+  "client_coverage": [
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "Gemini / Google AI",
+      "published_domains": null,
+      "published_pairs": 84
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "ChatGPT / OpenAI",
+      "published_domains": null,
+      "published_pairs": 60
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "DeepL",
+      "published_domains": null,
+      "published_pairs": 52
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "Claude / Anthropic",
+      "published_domains": null,
+      "published_pairs": 31
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "Cursor",
+      "published_domains": null,
+      "published_pairs": 22
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "JetBrains AI",
+      "published_domains": null,
+      "published_pairs": 21
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "Grok / xAI",
+      "published_domains": null,
+      "published_pairs": 18
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "ElevenLabs",
+      "published_domains": null,
+      "published_pairs": 11
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "CapCut",
+      "published_domains": null,
+      "published_pairs": 3
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "Microsoft Copilot",
+      "published_domains": null,
+      "published_pairs": 2
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "Mistral AI",
+      "published_domains": null,
+      "published_pairs": 1
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "GitHub Copilot / Visual Studio",
+      "published_domains": null,
+      "published_pairs": 0
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "Meta AI / Muse",
+      "published_domains": null,
+      "published_pairs": 0
+    },
+    {
+      "candidate_domains": null,
+      "candidate_pairs": null,
+      "name": "Другие сервисы",
+      "published_domains": null,
+      "published_pairs": 3
+    }
+  ],
   "counts": {
     "published_domains": 172,
     "published_pairs": 308,
     "quarantined_new": 0,
     "retired_old": 0,
     "verified_new": 1
+  },
+  "cycle": {
+    "prepared_at": "2026-12-23T01:54:24Z",
+    "run_id": "51222469897-1",
+    "started_at": "2026-12-23T01:52:00Z",
+    "trigger": "schedule"
   },
   "donor_inventory": {
     "donor_pairs": 211,
@@ -472,20 +578,20 @@
       "time": "2026-12-22T20:21:58.915204+00:00"
     },
     {
-      "checked_pairs": 308,
-      "quarantined": 289,
+      "candidate_pairs": 597,
+      "excluded_pairs": 289,
       "records": 308,
-      "stale_pairs": 0,
-      "successful_pairs": 308,
       "time": "2026-12-22T20:30:18.365179+00:00"
     },
     {
-      "checked_pairs": 308,
-      "quarantined": 290,
+      "candidate_pairs": 598,
+      "excluded_pairs": 290,
+      "new_quarantined": 0,
       "records": 308,
-      "stale_pairs": 0,
-      "successful_pairs": 308,
-      "time": "2026-12-23T01:52:36.872791+00:00"
+      "time": "2026-12-23T01:52:36.872791+00:00",
+      "tls_failed": 20,
+      "tls_ok": 12,
+      "tls_sampled": 32
     }
   ],
   "infrastructure": {
@@ -516,140 +622,7 @@
     "retired": 0,
     "standby": 3
   },
-  "pair_history": [
-    {
-      "coverage_percent": 100,
-      "name": "CapCut",
-      "ok": 3,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 3,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "ChatGPT / OpenAI",
-      "ok": 60,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 60,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "Claude / Anthropic",
-      "ok": 31,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 31,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "Cursor",
-      "ok": 22,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 22,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "DeepL",
-      "ok": 52,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 52,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "ElevenLabs",
-      "ok": 11,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 11,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "Gemini / Google AI",
-      "ok": 84,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 84,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "Grok / xAI",
-      "ok": 18,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 18,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "JetBrains AI",
-      "ok": 21,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 21,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "Microsoft Copilot",
-      "ok": 2,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 2,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "Mistral AI",
-      "ok": 1,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 1,
-      "unknown": 0
-    },
-    {
-      "coverage_percent": 100,
-      "name": "Другие сервисы",
-      "ok": 3,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 100,
-      "total": 3,
-      "unknown": 0
-    }
-  ],
+  "pair_history": [],
   "probe_budget": {
     "actual_requests": 56,
     "cache_hits": 10,
@@ -705,6 +678,7 @@
     "uncovered_domains": 41,
     "working_pairs": 308
   },
+  "qualification_observed_at": "2026-12-22T21:24:00+00:00",
   "regions": {
     "belarus": {
       "configured": false
