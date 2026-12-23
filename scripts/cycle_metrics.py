@@ -248,7 +248,7 @@ def render_audit(metrics, which):
                 _text(parts,x+16,265,'Последний цикл с запросами',16,'#bfd1e4',True)
                 if historical:
                     date=timestamp(historical['time']).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m %H:%M')
-                    _text(parts,x+16,290,date+' Минск',16,'#bfd1e4')
+                    _text(parts,x+16,290,date+' UTC+3',16,'#bfd1e4')
                     _text(parts,x+16,324,f"{historical['checked']} / {historical['total']} IP",27,'#5ed5bc',True)
                     _text(parts,x+16,346,'Сигналы на тот момент: '+_display(historical.get('signals')),16,'#bfd1e4')
                 else:_text(parts,x+16,300,'Нет подтверждённого замера',16,'#f7c66b')
@@ -284,7 +284,7 @@ def render_audit(metrics, which):
             dates={r['time'] for r in retained.values() if r.get('checked')==r.get('total') and r.get('total')}
             if len(retained)==3 and len(dates)==1 and all(r.get('checked')==r.get('total') and r.get('total') for r in retained.values()):
                 date=timestamp(next(iter(dates))).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m.%Y %H:%M')
-                _text(parts,24,338,'Цикл последнего полного аудита трёх баз: '+date+' Минск.',18,'#bfd1e4')
+                _text(parts,24,338,'Цикл последнего полного аудита трёх баз: '+date+' UTC+3.',18,'#bfd1e4')
             else:_text(parts,24,338,'Полный синхронный замер трёх источников не подтверждён.',18,'#f7c66b')
 
     else:

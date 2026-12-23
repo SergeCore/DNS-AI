@@ -29,7 +29,7 @@ and failure totals per cycle; legacy projection rows retain their publication
 count and are migrated from misleading quarantine/checked values. The security
 panels distinguish current provider access, historical registry evidence and
 unknown results. The cycle block displays the actual stage-start and prepared
-UTC timestamps in Minsk time and links to the Actions run; latest generated
+UTC timestamps in UTC+3 and links to the Actions run; latest generated
 is only updated after successful atomic publication. Provider full-retained
 sweeps run daily, while ordinary cycles may have no new IPs to query.
 

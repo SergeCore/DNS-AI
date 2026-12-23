@@ -119,7 +119,7 @@ def _local_time(value,seconds=False):
 def render_status(metrics):
     q=metrics['qualification']; d=metrics['counts']['published_domains']; n=q['working_pairs']; c=q['candidate_pairs']; x=q['excluded_pairs']; u=q['uncovered_domains']
     parts=_chart_canvas(598 if metrics.get('comparison') else 498,'DNS-AI · состояние публикации','DNS-AI client publication and measured checks')
-    _text(parts,936,45,'Цикл: '+_local_time(metrics['time'])+' Минск',18,'#bfd1e4',anchor='end')
+    _text(parts,936,45,'Цикл: '+_local_time(metrics['time'])+' UTC+3',18,'#bfd1e4',anchor='end')
     for i,(label,value,color) in enumerate((('В клиентских списках',n,'#5ed5bc'),('Кандидатов движка',c,'#ebf3ff'),('В резерве / вне списков',x,'#f7c66b'))):
         x0=24+310*i;_panel(parts,x0,66,292,105)
         _text(parts,x0+16,96,label,18,'#bfd1e4');_text(parts,x0+16,143,value,40,color,True)
@@ -132,7 +132,7 @@ def render_status(metrics):
            ('Репутация · все 3 базы',_display(_value(r,'current_full'))+' / '+_display(_value(r,'total')),'Не проверено: '+_display(_value(r,'current_unchecked'))))
     for i,(label,val,note) in enumerate(cards):
         x0=24+310*i;_panel(parts,x0,265,292,103);_text(parts,x0+16,290,label,18,'#bfd1e4');_text(parts,x0+16,327,val,30,'#ebf3ff',True);_text(parts,x0+16,351,note,16,'#bfd1e4')
-    _text(parts,24,397,'Допуск к публикации: '+_local_time(metrics['qualification_observed_at'])+' Минск · исторический замер TLS.',17,'#bfd1e4')
+    _text(parts,24,397,'Допуск к публикации: '+_local_time(metrics['qualification_observed_at'])+' UTC+3 · исторический замер TLS.',17,'#bfd1e4')
     age=(timestamp(metrics['time'])-timestamp(metrics['qualification_observed_at'])).total_seconds()
     if age>86400:_text(parts,936,397,'Старше 24ч',17,'#f7c66b',True,'end')
     cycle=metrics.get('cycle',{})
@@ -185,7 +185,7 @@ def render_client_coverage(metrics):
         y0=base_height+15
         stamp=metrics.get('engine_history_observed_at') or metrics['time']
         _text(parts,24,y0+25,'Накопленная история проверок кандидатов',24,bold=True)
-        _text(parts,24,y0+52,'Срез '+_local_time(stamp)+' Минск · результаты предыдущих наблюдений, не текущие запросы.',17,'#bfd1e4')
+        _text(parts,24,y0+52,'Срез '+_local_time(stamp)+' UTC+3 · результаты предыдущих наблюдений, не текущие запросы.',17,'#bfd1e4')
         columns=((370,'Успех'),(480,'1 отказ'),(600,'Повтор'),(722,'Нет данных'),(855,'>24ч'))
         for x,label in columns:_text(parts,x,y0+82,label,16,'#bfd1e4',True,'middle')
         for i,row in enumerate(rows):
