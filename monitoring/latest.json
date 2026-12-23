@@ -4,7 +4,7 @@
     "published_pairs": 308,
     "quarantined_new": 0,
     "retired_old": 0,
-    "verified_new": 0
+    "verified_new": 1
   },
   "donor_inventory": {
     "donor_pairs": 211,
@@ -14,18 +14,18 @@
   },
   "existing_audit": {
     "sampled": 32,
-    "tls_failed": 15,
-    "tls_ok": 17
+    "tls_failed": 20,
+    "tls_ok": 12
   },
   "failover": {
     "promotions": 0,
     "swaps": 0
   },
   "feed_integrity": {
-    "additions": 0,
+    "additions": 1,
     "duplicate_pairs": 0,
     "previous_pairs": 597,
-    "published_pairs": 597,
+    "published_pairs": 598,
     "retirements": 0,
     "unexplained_removals": 0,
     "unverified_additions": 0
@@ -478,6 +478,14 @@
       "stale_pairs": 0,
       "successful_pairs": 308,
       "time": "2026-12-22T20:30:18.365179+00:00"
+    },
+    {
+      "checked_pairs": 308,
+      "quarantined": 290,
+      "records": 308,
+      "stale_pairs": 0,
+      "successful_pairs": 308,
+      "time": "2026-12-23T01:52:36.872791+00:00"
     }
   ],
   "infrastructure": {
@@ -489,14 +497,14 @@
     "untested_ips": 0
   },
   "ip_audit_summary": {
-    "current_full": 14,
+    "current_full": 0,
     "current_partial": 0,
-    "current_unchecked": 0,
+    "current_unchecked": 14,
     "flagged": 0,
-    "fresh": 0,
-    "fresh_percent": 0,
+    "fresh": 14,
+    "fresh_percent": 100,
     "partial": 0,
-    "stale": 14,
+    "stale": 0,
     "total": 14,
     "unknown": 0
   },
@@ -643,8 +651,8 @@
     }
   ],
   "probe_budget": {
-    "actual_requests": 50,
-    "cache_hits": 16,
+    "actual_requests": 56,
+    "cache_hits": 10,
     "deferred_requests": 0,
     "logical_checks": 66,
     "max_requests": 80
@@ -652,48 +660,48 @@
   "providers": {
     "abuseipdb": {
       "alerts_current": 0,
-      "checked_current": 14,
+      "checked_current": 0,
       "errors": 0,
       "rate_limited": 0,
-      "requests": 14,
+      "requests": 0,
       "retained_alerts": 0,
-      "retained_requests": 14,
-      "status": "queried"
+      "retained_requests": 0,
+      "status": "unknown"
     },
     "ripestat": {
-      "observed": 3,
+      "observed": 4,
       "requests": 4,
       "rpki_invalid": 0,
-      "rpki_valid": 3,
-      "status": "partial",
-      "unknown": 1
+      "rpki_valid": 4,
+      "status": "queried",
+      "unknown": 0
     },
     "threatfox": {
       "alerts_current": 0,
-      "checked_current": 14,
+      "checked_current": 0,
       "errors": 0,
       "rate_limited": 0,
-      "requests": 14,
+      "requests": 0,
       "retained_alerts": 0,
-      "retained_requests": 14,
-      "status": "queried"
+      "retained_requests": 0,
+      "status": "unknown"
     },
     "virustotal": {
       "alerts_current": 0,
-      "checked_current": 14,
+      "checked_current": 0,
       "errors": 0,
       "rate_limited": 0,
-      "requests": 14,
+      "requests": 0,
       "retained_alerts": 0,
-      "retained_requests": 14,
-      "status": "queried"
+      "retained_requests": 0,
+      "status": "unknown"
     }
   },
   "publication": "publish",
   "qualification": {
     "candidate_domains": 213,
-    "candidate_pairs": 597,
-    "excluded_pairs": 289,
+    "candidate_pairs": 598,
+    "excluded_pairs": 290,
     "uncovered_domains": 41,
     "working_pairs": 308
   },
@@ -706,11 +714,11 @@
     }
   },
   "resilience": {
-    "published_pairs": 597,
-    "sampled_pairs": 50,
-    "suspected_pairs": 64,
-    "tls_verified_pairs": 28,
-    "unverified_pairs": 22
+    "published_pairs": 598,
+    "sampled_pairs": 56,
+    "suspected_pairs": 80,
+    "tls_verified_pairs": 25,
+    "unverified_pairs": 31
   },
   "security_signals": {
     "blocked_by_policy": 0,
@@ -722,15 +730,15 @@
   "service_ip_matrix": {
     "sampled_groups": 24,
     "services": 12,
-    "tls_ok_groups": 15,
+    "tls_ok_groups": 11,
     "total_groups": 77,
     "unsampled_groups": 53
   },
-  "time": "2026-12-22T20:30:18.365179+00:00",
+  "time": "2026-12-23T01:52:36.872791+00:00",
   "waitlist": {
-    "archived_candidates": 190,
+    "archived_candidates": 191,
     "promoted": 0,
     "quarantined": 0,
-    "total_waiting": 779
+    "total_waiting": 859
   }
 }
