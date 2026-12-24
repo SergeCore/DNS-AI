@@ -2,14 +2,14 @@
   "client_coverage": [
     {
       "candidate_domains": 55,
-      "candidate_pairs": 152,
+      "candidate_pairs": 153,
       "name": "Gemini / Google AI",
       "published_domains": 49,
       "published_pairs": 84
     },
     {
       "candidate_domains": 33,
-      "candidate_pairs": 109,
+      "candidate_pairs": 111,
       "name": "ChatGPT / OpenAI",
       "published_domains": 29,
       "published_pairs": 60
@@ -101,16 +101,16 @@
   ],
   "client_tls_audit": {
     "deferred_additions": 0,
-    "excluded_certificate": 5,
+    "excluded_certificate": 6,
     "excluded_checked": 24,
-    "excluded_cursor": 72,
+    "excluded_cursor": 96,
     "excluded_failed": 24,
     "excluded_network": 1,
     "excluded_ok": 0,
     "excluded_selected": 24,
-    "excluded_timeout": 18,
-    "excluded_total": 291,
-    "finished_at": "2026-12-23T19:26:35.477410+00:00",
+    "excluded_timeout": 17,
+    "excluded_total": 294,
+    "finished_at": "2026-12-24T02:05:24.863715+00:00",
     "published_certificate": 0,
     "published_checked": 308,
     "published_cursor": 0,
@@ -120,66 +120,61 @@
     "published_selected": 308,
     "published_timeout": 0,
     "published_total": 308,
-    "started_at": "2026-12-23T19:25:02.361119+00:00"
+    "started_at": "2026-12-24T02:04:09.161014+00:00"
   },
   "comparison": {
     "added_domains": 0,
     "added_pairs": 0,
-    "previous_candidates": 598,
+    "previous_candidates": 599,
     "previous_pairs": 308,
-    "previous_tls_failed": 20,
-    "previous_tls_ok": 12,
+    "previous_tls_failed": 23,
+    "previous_tls_ok": 9,
     "previous_tls_sampled": 32,
     "removed_domains": 0,
     "removed_pairs": 0
   },
-  "comparison_observed_at": "2026-12-23T12:27:54.542365+00:00",
+  "comparison_observed_at": "2026-12-23T19:24:10.812586+00:00",
   "counts": {
     "published_domains": 172,
     "published_pairs": 308,
-    "quarantined_new": 0,
-    "retired_old": 1,
-    "verified_new": 2
+    "quarantined_new": 2,
+    "retired_old": 0,
+    "verified_new": 3
   },
-  "coverage_candidate_observed_at": "2026-12-23T19:24:10.812586+00:00",
-  "coverage_candidate_total": 599,
+  "coverage_candidate_observed_at": "2026-12-24T02:02:30.243282+00:00",
+  "coverage_candidate_total": 602,
   "cycle": {
-    "prepared_at": "2026-12-23T19:26:35.479130+00:00",
-    "run_id": "51418095280-1",
-    "started_at": "2026-12-23T19:23:42Z",
+    "prepared_at": "2026-12-24T02:05:24.865533+00:00",
+    "run_id": "51487722906-1",
+    "started_at": "2026-12-24T02:02:04Z",
     "trigger": "schedule"
   },
   "donor_inventory": {
-    "donor_pairs": 211,
-    "donor_unique_ips": 9,
+    "donor_pairs": 208,
+    "donor_unique_ips": 7,
     "new_unique_ips": 4,
     "published_unique_ips": 10
   },
-  "engine_history_observed_at": "2026-12-23T19:24:10.812586+00:00",
+  "engine_history_observed_at": "2026-12-24T02:02:30.243282+00:00",
   "existing_audit": {
     "sampled": 32,
     "tls_failed": 23,
     "tls_ok": 9
   },
   "failover": {
-    "promotions": 1,
-    "swaps": 1
+    "promotions": 0,
+    "swaps": 0
   },
   "feed_integrity": {
-    "additions": 2,
+    "additions": 3,
     "duplicate_pairs": 0,
-    "previous_pairs": 598,
-    "published_pairs": 599,
-    "retirements": 1,
+    "previous_pairs": 599,
+    "published_pairs": 602,
+    "retirements": 0,
     "unexplained_removals": 0,
     "unverified_additions": 0
   },
   "history": [
-    {
-      "quarantined": 4,
-      "records": 407,
-      "time": "2026-11-25T18:07:05.078538+00:00"
-    },
     {
       "quarantined": 4,
       "records": 407,
@@ -698,12 +693,32 @@
       "tls_failed": 23,
       "tls_ok": 9,
       "tls_sampled": 32
+    },
+    {
+      "candidate_pairs": 602,
+      "client_checked": 308,
+      "client_excluded_checked": 24,
+      "client_excluded_failed": 24,
+      "client_excluded_ok": 0,
+      "client_failed": 0,
+      "client_ok": 308,
+      "excluded_pairs": 294,
+      "new_quarantined": 2,
+      "records": 308,
+      "security_full": 0,
+      "security_partial": 0,
+      "security_total": 14,
+      "security_unchecked": 14,
+      "time": "2026-12-24T02:02:30.243282+00:00",
+      "tls_failed": 23,
+      "tls_ok": 9,
+      "tls_sampled": 32
     }
   ],
   "infrastructure": {
     "mapping_count": 308,
     "tested_ips": 10,
-    "tls_ok_ips": 6,
+    "tls_ok_ips": 5,
     "unique_domains": 172,
     "unique_ips": 6,
     "untested_ips": 0
@@ -758,110 +773,110 @@
     {
       "coverage_percent": 95,
       "name": "Gemini / Google AI",
-      "ok": 109,
-      "repeated": 24,
-      "single": 11,
-      "stale": 68,
-      "success_percent": 76,
-      "total": 152,
-      "unknown": 8
-    },
-    {
-      "coverage_percent": 95,
-      "name": "DeepL",
-      "ok": 77,
-      "repeated": 19,
-      "single": 10,
-      "stale": 50,
+      "ok": 106,
+      "repeated": 27,
+      "single": 13,
+      "stale": 123,
       "success_percent": 73,
-      "total": 112,
-      "unknown": 6
+      "total": 153,
+      "unknown": 7
     },
     {
       "coverage_percent": 94,
-      "name": "ChatGPT / OpenAI",
-      "ok": 80,
-      "repeated": 11,
+      "name": "DeepL",
+      "ok": 73,
+      "repeated": 20,
       "single": 12,
-      "stale": 57,
-      "success_percent": 78,
-      "total": 109,
-      "unknown": 6
+      "stale": 85,
+      "success_percent": 70,
+      "total": 112,
+      "unknown": 7
+    },
+    {
+      "coverage_percent": 93,
+      "name": "ChatGPT / OpenAI",
+      "ok": 77,
+      "repeated": 13,
+      "single": 13,
+      "stale": 82,
+      "success_percent": 75,
+      "total": 111,
+      "unknown": 8
     },
     {
       "coverage_percent": 89,
       "name": "Claude / Anthropic",
-      "ok": 40,
-      "repeated": 14,
+      "ok": 41,
+      "repeated": 13,
       "single": 5,
-      "stale": 30,
-      "success_percent": 68,
+      "stale": 42,
+      "success_percent": 69,
       "total": 66,
       "unknown": 7
     },
     {
-      "coverage_percent": 91,
+      "coverage_percent": 85,
       "name": "Cursor",
-      "ok": 27,
-      "repeated": 14,
+      "ok": 23,
+      "repeated": 15,
       "single": 1,
-      "stale": 16,
-      "success_percent": 64,
+      "stale": 26,
+      "success_percent": 59,
       "total": 46,
-      "unknown": 4
-    },
-    {
-      "coverage_percent": 92,
-      "name": "JetBrains AI",
-      "ok": 25,
-      "repeated": 2,
-      "single": 7,
-      "stale": 17,
-      "success_percent": 74,
-      "total": 37,
-      "unknown": 3
-    },
-    {
-      "coverage_percent": 78,
-      "name": "Grok / xAI",
-      "ok": 20,
-      "repeated": 3,
-      "single": 2,
-      "stale": 15,
-      "success_percent": 80,
-      "total": 32,
       "unknown": 7
     },
     {
-      "coverage_percent": 96,
+      "coverage_percent": 86,
+      "name": "JetBrains AI",
+      "ok": 25,
+      "repeated": 2,
+      "single": 5,
+      "stale": 22,
+      "success_percent": 78,
+      "total": 37,
+      "unknown": 5
+    },
+    {
+      "coverage_percent": 94,
+      "name": "Grok / xAI",
+      "ok": 24,
+      "repeated": 5,
+      "single": 1,
+      "stale": 19,
+      "success_percent": 80,
+      "total": 32,
+      "unknown": 2
+    },
+    {
+      "coverage_percent": 92,
       "name": "ElevenLabs",
       "ok": 17,
       "repeated": 2,
-      "single": 4,
-      "stale": 9,
-      "success_percent": 74,
+      "single": 3,
+      "stale": 15,
+      "success_percent": 77,
       "total": 24,
-      "unknown": 1
+      "unknown": 2
     },
     {
       "coverage_percent": 83,
       "name": "CapCut",
-      "ok": 4,
-      "repeated": 0,
+      "ok": 3,
+      "repeated": 1,
       "single": 1,
-      "stale": 3,
-      "success_percent": 80,
+      "stale": 2,
+      "success_percent": 60,
       "total": 6,
       "unknown": 1
     },
     {
       "coverage_percent": 75,
       "name": "Microsoft Copilot",
-      "ok": 2,
-      "repeated": 1,
+      "ok": 3,
+      "repeated": 0,
       "single": 0,
       "stale": 1,
-      "success_percent": 67,
+      "success_percent": 100,
       "total": 4,
       "unknown": 1
     },
@@ -879,29 +894,29 @@
     {
       "coverage_percent": 50,
       "name": "GitHub Copilot / Visual Studio",
-      "ok": 1,
-      "repeated": 0,
+      "ok": 0,
+      "repeated": 1,
       "single": 0,
-      "stale": 1,
-      "success_percent": 100,
+      "stale": 0,
+      "success_percent": 0,
       "total": 2,
       "unknown": 1
     },
     {
-      "coverage_percent": 62,
+      "coverage_percent": 88,
       "name": "Другие сервисы",
-      "ok": 3,
-      "repeated": 0,
-      "single": 2,
-      "stale": 0,
-      "success_percent": 60,
+      "ok": 5,
+      "repeated": 1,
+      "single": 1,
+      "stale": 2,
+      "success_percent": 71,
       "total": 8,
-      "unknown": 3
+      "unknown": 1
     }
   ],
   "probe_budget": {
-    "actual_requests": 49,
-    "cache_hits": 17,
+    "actual_requests": 50,
+    "cache_hits": 16,
     "deferred_requests": 0,
     "logical_checks": 66,
     "max_requests": 80
@@ -949,8 +964,8 @@
   "publication": "publish",
   "qualification": {
     "candidate_domains": 213,
-    "candidate_pairs": 599,
-    "excluded_pairs": 291,
+    "candidate_pairs": 602,
+    "excluded_pairs": 294,
     "uncovered_domains": 41,
     "working_pairs": 308
   },
@@ -964,31 +979,31 @@
     }
   },
   "resilience": {
-    "published_pairs": 599,
-    "sampled_pairs": 49,
-    "suspected_pairs": 113,
+    "published_pairs": 602,
+    "sampled_pairs": 50,
+    "suspected_pairs": 121,
     "tls_verified_pairs": 18,
-    "unverified_pairs": 31
+    "unverified_pairs": 32
   },
   "security_signals": {
     "blocked_by_policy": 0,
     "http_warnings": 0,
     "reputation_quarantined": 0,
     "rpki_quarantined": 0,
-    "tls_quarantined": 0
+    "tls_quarantined": 2
   },
   "service_ip_matrix": {
     "sampled_groups": 24,
     "services": 12,
-    "tls_ok_groups": 10,
+    "tls_ok_groups": 9,
     "total_groups": 77,
     "unsampled_groups": 53
   },
-  "time": "2026-12-23T19:24:10.812586+00:00",
+  "time": "2026-12-24T02:02:30.243282+00:00",
   "waitlist": {
-    "archived_candidates": 193,
-    "promoted": 1,
+    "archived_candidates": 196,
+    "promoted": 0,
     "quarantined": 0,
-    "total_waiting": 915
+    "total_waiting": 927
   }
 }
