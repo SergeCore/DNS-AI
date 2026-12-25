@@ -7,16 +7,16 @@
 ! Adaptive availability monitoring and IP reputation checks.
 ! Availability may vary by network and region.
 !
-! Generated: 24.12.2026 22:20:43 (UTC+3)
-! Last check: 24.12.2026 22:19:39 (UTC+3)
-! Last successful check: 24.12.2026 22:19:39 (UTC+3)
-! Last DNS change: 24.12.2026 05:04:09 (UTC+3)
+! Generated: 25.12.2026 05:00:29 (UTC+3)
+! Last check: 25.12.2026 04:58:40 (UTC+3)
+! Last successful check: 25.12.2026 04:58:40 (UTC+3)
+! Last DNS change: 25.12.2026 05:00:29 (UTC+3)
 !
 ! Status: PUBLISH
 ! Domains: 172
 ! DNS records: 308
 ! Unique IPs: 6
-! Run ID: 51651586606-1
+! Run ID: 51705621686-1
 ! ========================================================================
 
 ||a-api.anthropic.com^$dnsrewrite=NOERROR;A;31.25.239.132
