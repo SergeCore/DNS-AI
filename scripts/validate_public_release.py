@@ -204,7 +204,7 @@ def validate_dashboard(obj, history):
     if 'cycle' in obj:
         cycle=obj['cycle'];keys(cycle, ('started_at','prepared_at','trigger','run_id'), ('started_at','prepared_at','trigger','run_id'))
         timestamp(cycle['started_at']);timestamp(cycle['prepared_at'])
-        need(cycle['trigger'] in ('schedule','workflow_dispatch') and type(cycle['run_id']) is str and re.fullmatch(r'[1-9][0-9]{0,19}-[1-9][0-9]{0,8}',cycle['run_id']), 'invalid cycle identity')
+        need(cycle['trigger'] in ('schedule','workflow_dispatch','push') and type(cycle['run_id']) is str and re.fullmatch(r'[1-9][0-9]{0,19}-[1-9][0-9]{0,8}',cycle['run_id']), 'invalid cycle identity')
         need(datetime.fromisoformat(cycle['started_at'].replace('Z','+00:00'))<=datetime.fromisoformat(cycle['prepared_at'].replace('Z','+00:00')), 'cycle time order')
     if 'client_coverage' in obj:
         rows=obj['client_coverage'];need(type(rows) is list and len(rows)==len(SERVICE_CARDS), 'client coverage rows')

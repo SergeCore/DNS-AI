@@ -27,7 +27,7 @@ def render_readme(metrics):
     cycle_text=''
     if cycle:
         fmt=lambda value: datetime.fromisoformat(value.replace('Z','+00:00')).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m.%Y %H:%M:%S')
-        trigger={'schedule':'Автоматический','workflow_dispatch':'Ручной'}[cycle['trigger']]
+        trigger={'schedule':'Автоматический','workflow_dispatch':'Ручной','push':'Контрольный'}[cycle['trigger']]
         run=cycle['run_id'].split('-')[0]
         cycle_text=f'\n{trigger} запуск: **{fmt(cycle["started_at"])}** · подготовка завершена **{fmt(cycle["prepared_at"])}** (UTC+3). [Прогон #{run}](https://github.com/SergeCore/DNS-AI/actions/runs/{run}).\n'
     audit=metrics.get('client_tls_audit')

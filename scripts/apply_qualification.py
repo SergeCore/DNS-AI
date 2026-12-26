@@ -65,7 +65,7 @@ def apply(root, policy, services, prior, audit_client=False, security_state=None
                                      client_excluded_ok=result['excluded_ok'],client_excluded_failed=result['excluded_failed'])
     started=os.environ.get('DNS_AI_CYCLE_STARTED_AT')
     trigger=os.environ.get('GITHUB_EVENT_NAME')
-    if started and trigger in ('schedule','workflow_dispatch'):
+    if started and trigger in ('schedule','workflow_dispatch','push'):
         metric['cycle']={'started_at':started,'prepared_at':now.isoformat(),'trigger':trigger,'run_id':m['run_id']}
         metric['workflow_schedule']=collect_workflow(os.environ.get('GH_TOKEN'),current_id=m['run_id'],current_cron=os.environ.get('DNS_AI_SCHEDULE_CRON'),prior=prev_metric.get('workflow_schedule'))
     # A HOLD from the engine still prevents changing its source state.
