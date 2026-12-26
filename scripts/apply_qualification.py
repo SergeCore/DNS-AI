@@ -21,7 +21,16 @@ from qualification import (CONTINUITY, parse_pairs, read_policy, qualified_proje
 def read(path): return json.loads(path.read_text(encoding='utf-8'))
 def put(path,data): path.write_text(json.dumps(data,ensure_ascii=False,sort_keys=True,indent=2)+'\n',encoding='utf-8')
 
-def apply(root, policy, services, prior, audit_client=False, security_state=None):
+def recover_history(rows, recovered):
+    # Genuine public snapshots lost to the former 90-row rolling cap.
+    # Keep the newer authoritative row on any overlap; no invented metrics.
+    combined={row['time']:row for row in rows}
+    for entry in recovered:
+        row=entry['row']
+        combined.setdefault(row['time'],row)
+    return sorted(combined.values(),key=lambda row:datetime.fromisoformat(row['time'].replace('Z','+00:00')))
+
+def apply(root, policy, services, prior, audit_client=False, security_state=None, history_recovery=None):
     m=read(root/'publication.json')
     if (root/CONTINUITY).exists(): raise ValueError('Already projected release')
     for name in ('hosts','adguard.txt'):
@@ -37,6 +46,8 @@ def apply(root, policy, services, prior, audit_client=False, security_state=None
     now=datetime.now(timezone.utc)
     metric=read(root/'monitoring/latest.json')
     prev_history=read(prior/'monitoring/history.json') if prior and (prior/'monitoring/history.json').is_file() else metric['history']
+    if history_recovery is not None:
+        prev_history=recover_history(prev_history,read(history_recovery))
     prev_metric=read(prior/'monitoring/latest.json') if prior and (prior/'monitoring/latest.json').is_file() else {}
     result=None
     if audit_client:
@@ -106,6 +117,7 @@ if __name__=='__main__':
     p.add_argument('--services',type=Path,required=True)
     p.add_argument('--prior-public',type=Path)
     p.add_argument('--security-state',type=Path)
+    p.add_argument('--history-recovery',type=Path)
     p.add_argument('--audit-client',action='store_true',help='Bounded public pair TLS diagnostics (observation only)')
     a=p.parse_args()
-    print(apply(a.root,a.policy,a.services,a.prior_public,a.audit_client,a.security_state))
+    print(apply(a.root,a.policy,a.services,a.prior_public,a.audit_client,a.security_state,a.history_recovery))

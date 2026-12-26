@@ -81,4 +81,18 @@ class HistoryTimelineTests(unittest.TestCase):
         self.assertIn('Телеметрия GitHub Actions недоступна',text)
         self.assertNotIn('Без сопоставленного старта: 0',text)
 
+
+
+class HistoricalRecoveryTests(unittest.TestCase):
+    def test_recover_original_points_once_without_replacing_current_values(self):
+        import json
+        from apply_qualification import recover_history
+        seed=json.loads((Path(__file__).resolve().parents[1]/'docs/monitoring-history-recovered-2026-12-26.json').read_text())
+        self.assertEqual(len(seed),12)
+        row=dict(seed[0]['row'],records=406)
+        merged=recover_history([row],seed)
+        self.assertEqual(len(merged),12)
+        self.assertEqual(merged[0],row)
+        self.assertEqual(recover_history(merged,seed),merged)
+
 if __name__=='__main__':unittest.main()

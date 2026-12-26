@@ -37,6 +37,16 @@ class WorkflowTimelineTests(unittest.TestCase):
         timeline=build_timeline([run(42,'07:20:00','07:21:00','in_progress',None)],stamp('08:00:00'),days=1,
                                 current_id='42-1',current_cron='15 5 * * *')
         self.assertEqual(next(s for s in timeline['slots'] if s.get('run_id')=='42-1')['scheduled_at'][11:16],'05:15')
+    def test_retain_exact_cron_mapping_in_next_cycle(self):
+        previous=build_timeline([run(42,'07:20:00','07:21:00','in_progress',None)],stamp('08:00:00'),days=1,current_id='42-1',current_cron='15 5 * * *')
+        timeline=build_timeline([run(42,'07:20:00','07:21:00')],stamp('09:00:00'),days=1,prior=previous)
+        slot=next(s for s in timeline['slots'] if s.get('run_id')=='42-1')
+        self.assertEqual(slot['scheduled_at'][11:16],'05:15')
+        self.assertEqual(slot['status'],'completed')
+        self.assertEqual(slot['match'],'event')
+    def test_no_slots_before_autonomous_schedule_was_enabled(self):
+        timeline=build_timeline([],stamp('09:00:00'),days=7)
+        self.assertEqual(timeline['slots'][0]['scheduled_at'],'2026-12-22T22:00:00+00:00')
     def test_reject_injected_private_fields(self):
         timeline=build_timeline([],stamp('08:00:00'),days=1)
         timeline['slots'][0]['ip']='secret'

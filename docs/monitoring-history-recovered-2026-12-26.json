@@ -1,0 +1,98 @@
+[
+  {
+    "source_commit": "870a7a10748b0844f7744ab92ea8eecb8e55e524",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T17:46:30.804471+00:00"
+    }
+  },
+  {
+    "source_commit": "c271e3a16e8fbdfec32fa06c0c199c5d1a44f0d7",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T17:51:05.585039+00:00"
+    }
+  },
+  {
+    "source_commit": "659b96770f8a978ba8f74de6da54a66556a344d2",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:03:40.311664+00:00"
+    }
+  },
+  {
+    "source_commit": "c0d6da103249f44175f6b16cc9c38b6c05d2d6fa",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:07:05.078538+00:00"
+    }
+  },
+  {
+    "source_commit": "457d4aa2a61fe88805127e1b3cad7014a40c4876",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:13:11.096944+00:00"
+    }
+  },
+  {
+    "source_commit": "6018cb8d932614d46df55232d75b00010b1dd3ac",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:37:01.637433+00:00"
+    }
+  },
+  {
+    "source_commit": "1ec49cde8c097890e68f0253d2bdfe6c2d5647f0",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:56:18.536411+00:00"
+    }
+  },
+  {
+    "source_commit": "53b10edd6a8b3db8b6c5e90afc1686dc386dd469",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:58:13.286360+00:00"
+    }
+  },
+  {
+    "source_commit": "cfb0ffe7b79a449f4ce5e5deef8b213ccb3df921",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:04:23.558589+00:00"
+    }
+  },
+  {
+    "source_commit": "8561bc63f34e5aa66898ea007fe2ae5fea5a0437",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:13:00.713204+00:00"
+    }
+  },
+  {
+    "source_commit": "539956d39dac09b0acd1ad1148dc03ddac0b0988",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:22:53.799274+00:00"
+    }
+  },
+  {
+    "source_commit": "88b1e609095177682cfa147776326d8c80f86197",
+    "row": {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:25:37.009096+00:00"
+    }
+  }
+]

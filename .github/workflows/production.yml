@@ -1,9 +1,5 @@
 name: Public DNS lifecycle
 on:
-  # One-time controlled runtime acceptance; never publishes on push.
-  push:
-    branches: [main]
-    paths: [docs/monitoring-acceptance-2026-12-26.md]
   schedule:
     # Match the established upstream cadence; sweep all retained IPs once daily.
     - cron: '0 1-23/3 * * *'
@@ -331,7 +327,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 "$RUNNER_TEMP/control/scripts/apply_qualification.py" --root "$RUNNER_TEMP/release" --policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --services "$RUNNER_TEMP/runtime/config/services.json" --prior-public "$RUNNER_TEMP/prior-public" --audit-client --security-state "$RUNNER_TEMP/runtime/next-state/previous/security-audit.json"
+          python3 "$RUNNER_TEMP/control/scripts/apply_qualification.py" --root "$RUNNER_TEMP/release" --policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --services "$RUNNER_TEMP/runtime/config/services.json" --prior-public "$RUNNER_TEMP/prior-public" --audit-client --security-state "$RUNNER_TEMP/runtime/next-state/previous/security-audit.json" --history-recovery "$RUNNER_TEMP/control/docs/monitoring-history-recovered-2026-12-26.json"
       - name: Check public contents before any artifact upload
         shell: bash
         run: |

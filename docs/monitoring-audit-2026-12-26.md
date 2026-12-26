@@ -40,8 +40,10 @@ Account-wide consumption and other key clients are unknown; this is not
 proof of remaining quota. No additional paid service.
 
 Baseline generated feed: 308 identical Hosts/AdGuard pairs, 172 domains and
-6 unique IPs, content revision 5ce98c9d336cfff9. The 90 available historical
-rows are preserved; history is bounded at 2000, and a deliberate archive
+6 unique IPs, content revision 5ce98c9d336cfff9. The 90 latest historical rows are preserved, plus 12 earlier authentic rows
+recovered from the 26 generated-branch snapshots (102 distinct timestamps).
+The dated recovery JSON records each source commit; merge is idempotent and newer
+public evidence wins on overlap. History is bounded at 2000, and a deliberate archive
 migration is required before that threshold or publication size limit.
 No generated branch changes are made by this source patch itself.
 
