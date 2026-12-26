@@ -16,7 +16,7 @@ def render_readme(metrics):
             raise ValueError('Invalid dashboard count')
         return str(value)
 
-    status = {'publish': 'Список проверен и опубликован',
+    status = {'publish': 'Список прошёл проверку для публикации',
               'hold': 'Сохранён предыдущий список'}[metrics['publication']]
     region = ' · '.join(
         name + ': ' + ('узел настроен' if metrics['regions'][key]['configured']

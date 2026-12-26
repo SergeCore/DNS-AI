@@ -148,11 +148,11 @@ def render_status(metrics):
     if age>86400:_text(parts,936,425,'Старше 24ч',17,'#f7c66b',True,'end')
     cycle=metrics.get('cycle',{})
     if cycle:
-        trigger={'schedule':'Автоматический','workflow_dispatch':'Ручной'}[cycle['trigger']]
+        trigger={'schedule':'Автоматический','workflow_dispatch':'Ручной','push':'Контрольный'}[cycle['trigger']]
         _text(parts,24,456,trigger+' запуск · №'+cycle['run_id'],19,'#ebf3ff',True)
         _text(parts,24,482,'Старт: '+_local_time(cycle['started_at'],True)+' · Подготовлено: '+_local_time(cycle['prepared_at'],True)+' · UTC+3',18,'#bfd1e4')
     else:_text(parts,24,470,'Время фактического старта не записано; см. GitHub Actions.',18,'#bfd1e4')
-    _text(parts,24,509,'Статус: '+('публикация подтверждена' if metrics['publication']=='publish' else 'сохранён предыдущий список'),20,'#5ed5bc' if metrics['publication']=='publish' else '#f7c66b',True)
+    _text(parts,24,509,'Статус: '+('решение: публикация допустима' if metrics['publication']=='publish' else 'сохранён предыдущий список'),20,'#5ed5bc' if metrics['publication']=='publish' else '#f7c66b',True)
     comp=metrics.get('comparison')
     if comp:
         _text(parts,24,540,f"К предыдущему циклу: +{comp['added_pairs']} / −{comp['removed_pairs']} пар · +{comp['added_domains']} / −{comp['removed_domains']} доменов",19,'#f7c66b' if comp['removed_pairs'] else '#5ed5bc',True)

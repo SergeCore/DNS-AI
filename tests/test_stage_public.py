@@ -98,7 +98,9 @@ class StageTests(unittest.TestCase):
             data=json.loads(aggregate_path.read_text())
             providers=('abuseipdb','virustotal','threatfox')
             data['ip_audit_summary']={'total':1}
-            data['providers']={p:{'requests':1} for p in providers}
+            data['providers']={p:{'requests':1,'status':'queried'} for p in providers}
+            data.update(history=[{'time':TIME,'records':1}],pair_history=[],lifecycle_counts={})
+            (r/'previous/history.json').write_text('[]')
             aggregate_path.write_text(json.dumps(data))
             (r/'generated/ip-registry.json').write_text(json.dumps({'addresses':[{'ip':'8.8.8.8'}]}))
             (r/'generated/merged-reputation.json').write_text(json.dumps({'diagnostics':{
@@ -124,5 +126,19 @@ class StageTests(unittest.TestCase):
             aggregate=json.loads((publication/'monitoring/latest.json').read_text())
             self.assertEqual(aggregate['security_audit']['sources']['ripestat']['unknown_current'],1)
             self.assertEqual(aggregate['security_audit']['last_full_audit']['total'],1)
+            # Exercise the entire qualified release boundary with the push event.
+            from unittest.mock import patch
+            from apply_qualification import apply
+            from validate_public_release import validate
+            from workflow_schedule import build_timeline
+            from datetime import datetime, timezone
+            policy=base/'policy.txt';policy.write_text('8.8.8.8 example.com\n')
+            services=base/'services.json';services.write_text('{"services":[]}')
+            with patch.dict(os.environ,{'DNS_AI_CYCLE_STARTED_AT':TIME,'GITHUB_EVENT_NAME':'push'}), patch('apply_qualification.collect_workflow',return_value=build_timeline(None,datetime.now(timezone.utc))):
+                apply(publication,policy,services,None,security_state=r/'next-state/previous/security-audit.json')
+            validate(publication,'123-1',policy,True)
+            self.assertIn('Контрольный запуск',(publication/'monitoring/status.svg').read_text())
+            self.assertNotIn('публикация подтверждена',(publication/'monitoring/status.svg').read_text())
+
 
 if __name__=='__main__': unittest.main()
