@@ -21,6 +21,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   stage:
+    permissions:
+      contents: read
+      actions: read
     outputs:
       previous_head: ${{ steps.seed.outputs.previous_head }}
     if: github.ref == 'refs/heads/main'
@@ -151,10 +154,10 @@ jobs:
           from pathlib import Path
           t = Path(os.environ["RUNNER_TEMP"])
           config = {"domains.txt","ip-denylist.json","ip-reputation.json","personal.hosts","required-domains.txt","services.json"}
-          previous = {"hosts","adguard.txt","health.json","resilience.json","ip-waitlist.json","ip-registry.json","last-decision.json","candidate-rotation.json","history.json"}
+          previous = {"hosts","adguard.txt","health.json","resilience.json","ip-waitlist.json","ip-registry.json","last-decision.json","candidate-rotation.json","history.json","security-audit.json"}
           backup = {"hosts","adguard.txt","health.json","last-decision.json"}
           allowed = {f"{d}/{f}" for d, files in (("config",config),("previous",previous),("backup",backup)) for f in files}
-          required = allowed - {"backup/health.json","backup/last-decision.json"}
+          required = allowed - {"backup/health.json","backup/last-decision.json","previous/security-audit.json"}
           with tarfile.open(t/"seed.tar.gz","r:gz") as archive:
               files = []
               for m in archive.getmembers():
@@ -179,12 +182,29 @@ jobs:
           if [[ -d "$RUNNER_TEMP/prior-public" ]]; then
             python3 "$RUNNER_TEMP/control/scripts/verify_restored_state.py" --root "$RUNNER_TEMP/runtime" --public-root "$RUNNER_TEMP/prior-public"
           fi
+      - name: Determine daily audit requirement
+        env:
+          REQUEST_FULL_AUDIT: ${{ github.event.schedule == '15 5 * * *' || github.event_name == 'workflow_dispatch' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$RUNNER_TEMP/control/scripts" python3 - <<'PYTHON'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from security_audit import should_request_full
+          ledger = Path(os.environ["RUNNER_TEMP"]) / "runtime/previous/security-audit.json"
+          prior = json.loads(ledger.read_text()) if ledger.is_file() else None
+          full = should_request_full(prior, datetime.now(timezone.utc), os.environ["REQUEST_FULL_AUDIT"] == "true")
+          with open(os.environ["GITHUB_ENV"], "a") as out:
+              out.write("AUDIT_RETAINED=" + str(full).lower() + "\n")
+          PYTHON
       - name: Run existing compiled pipeline in isolated mode
         env:
           DNS_AI_ENGINE: ${{ runner.temp }}/compiled/engine/dns-ai-engine
           DNS_AI_ROOT: ${{ runner.temp }}/runtime
           GH_TOKEN: ${{ github.token }}
-          AUDIT_RETAINED: ${{ github.event.schedule == '15 5 * * *' || github.event_name == 'workflow_dispatch' }}
+          DNS_AI_CLIENT_HOSTS: ${{ runner.temp }}/prior-public/lists/hosts
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
           ABUSEIPDB_API_KEY: ${{ secrets.ABUSEIPDB_API_KEY }}
           THREATFOX_API_KEY: ${{ secrets.THREATFOX_API_KEY }}
@@ -289,6 +309,7 @@ jobs:
           PY
       - name: Stage validated release and encrypted next state
         env:
+          DNS_AI_CLIENT_HOSTS: ${{ runner.temp }}/prior-public/lists/hosts
           DNS_AI_STATE_KEY: ${{ secrets.DNS_AI_STATE_KEY }}
         shell: bash
         run: |
@@ -300,10 +321,13 @@ jobs:
           fi
           echo "Validated release prepared; private state encrypted."
       - name: Apply positive client qualification (no key)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DNS_AI_SCHEDULE_CRON: ${{ github.event.schedule }}
         shell: bash
         run: |
           set -euo pipefail
-          python3 "$RUNNER_TEMP/control/scripts/apply_qualification.py" --root "$RUNNER_TEMP/release" --policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --services "$RUNNER_TEMP/runtime/config/services.json" --prior-public "$RUNNER_TEMP/prior-public" --audit-client
+          python3 "$RUNNER_TEMP/control/scripts/apply_qualification.py" --root "$RUNNER_TEMP/release" --policy "$RUNNER_TEMP/control/scripts/qualified-pairs.txt" --services "$RUNNER_TEMP/runtime/config/services.json" --prior-public "$RUNNER_TEMP/prior-public" --audit-client --security-state "$RUNNER_TEMP/runtime/next-state/previous/security-audit.json"
       - name: Check public contents before any artifact upload
         shell: bash
         run: |
