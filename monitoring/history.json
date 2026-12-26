@@ -763,5 +763,28 @@
     "tls_failed": 24,
     "tls_ok": 8,
     "tls_sampled": 32
+  },
+  {
+    "candidate_pairs": 610,
+    "client_checked": 308,
+    "client_excluded_checked": 24,
+    "client_excluded_failed": 24,
+    "client_excluded_ok": 0,
+    "client_failed": 128,
+    "client_ok": 180,
+    "excluded_pairs": 302,
+    "new_quarantined": 1,
+    "records": 308,
+    "security_full": 1,
+    "security_partial": 0,
+    "security_signals_active": 2,
+    "security_signals_current": 0,
+    "security_signals_historical": 0,
+    "security_total": 18,
+    "security_unchecked": 17,
+    "time": "2026-12-26T17:54:09.999247+00:00",
+    "tls_failed": 26,
+    "tls_ok": 6,
+    "tls_sampled": 32
   }
 ]
