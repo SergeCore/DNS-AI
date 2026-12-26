@@ -2,7 +2,7 @@
   "client_coverage": [
     {
       "candidate_domains": 55,
-      "candidate_pairs": 155,
+      "candidate_pairs": 156,
       "name": "Gemini / Google AI",
       "published_domains": 49,
       "published_pairs": 84
@@ -103,14 +103,14 @@
     "deferred_additions": 0,
     "excluded_certificate": 7,
     "excluded_checked": 24,
-    "excluded_cursor": 264,
+    "excluded_cursor": 288,
     "excluded_failed": 23,
-    "excluded_network": 2,
+    "excluded_network": 4,
     "excluded_ok": 1,
     "excluded_selected": 24,
-    "excluded_timeout": 14,
-    "excluded_total": 300,
-    "finished_at": "2026-12-25T19:10:30.200367+00:00",
+    "excluded_timeout": 12,
+    "excluded_total": 301,
+    "finished_at": "2026-12-26T01:56:56.177317+00:00",
     "published_certificate": 0,
     "published_checked": 308,
     "published_cursor": 0,
@@ -120,33 +120,33 @@
     "published_selected": 308,
     "published_timeout": 0,
     "published_total": 308,
-    "started_at": "2026-12-25T19:08:49.129451+00:00"
+    "started_at": "2026-12-26T01:55:44.503224+00:00"
   },
   "comparison": {
     "added_domains": 0,
     "added_pairs": 0,
-    "previous_candidates": 606,
+    "previous_candidates": 608,
     "previous_pairs": 308,
-    "previous_tls_failed": 24,
-    "previous_tls_ok": 8,
+    "previous_tls_failed": 23,
+    "previous_tls_ok": 9,
     "previous_tls_sampled": 32,
     "removed_domains": 0,
     "removed_pairs": 0
   },
-  "comparison_observed_at": "2026-12-25T12:23:54.786576+00:00",
+  "comparison_observed_at": "2026-12-25T19:07:23.326533+00:00",
   "counts": {
     "published_domains": 172,
     "published_pairs": 308,
     "quarantined_new": 0,
     "retired_old": 0,
-    "verified_new": 2
+    "verified_new": 1
   },
-  "coverage_candidate_observed_at": "2026-12-25T19:07:23.326533+00:00",
-  "coverage_candidate_total": 608,
+  "coverage_candidate_observed_at": "2026-12-26T01:54:49.397625+00:00",
+  "coverage_candidate_total": 609,
   "cycle": {
-    "prepared_at": "2026-12-25T19:10:30.202491+00:00",
-    "run_id": "51833907455-1",
-    "started_at": "2026-12-25T19:06:52Z",
+    "prepared_at": "2026-12-26T01:56:56.179157+00:00",
+    "run_id": "51880350642-1",
+    "started_at": "2026-12-26T01:54:24Z",
     "trigger": "schedule"
   },
   "donor_inventory": {
@@ -155,31 +155,26 @@
     "new_unique_ips": 4,
     "published_unique_ips": 10
   },
-  "engine_history_observed_at": "2026-12-25T19:07:23.326533+00:00",
+  "engine_history_observed_at": "2026-12-26T01:54:49.397625+00:00",
   "existing_audit": {
     "sampled": 32,
-    "tls_failed": 23,
-    "tls_ok": 9
+    "tls_failed": 21,
+    "tls_ok": 11
   },
   "failover": {
     "promotions": 0,
     "swaps": 0
   },
   "feed_integrity": {
-    "additions": 2,
+    "additions": 1,
     "duplicate_pairs": 0,
-    "previous_pairs": 606,
-    "published_pairs": 608,
+    "previous_pairs": 608,
+    "published_pairs": 609,
     "retirements": 0,
     "unexplained_removals": 0,
     "unverified_additions": 0
   },
   "history": [
-    {
-      "quarantined": 4,
-      "records": 407,
-      "time": "2026-11-25T19:25:37.009096+00:00"
-    },
     {
       "quarantined": 4,
       "records": 407,
@@ -818,6 +813,26 @@
       "tls_failed": 23,
       "tls_ok": 9,
       "tls_sampled": 32
+    },
+    {
+      "candidate_pairs": 609,
+      "client_checked": 308,
+      "client_excluded_checked": 24,
+      "client_excluded_failed": 23,
+      "client_excluded_ok": 1,
+      "client_failed": 0,
+      "client_ok": 308,
+      "excluded_pairs": 301,
+      "new_quarantined": 0,
+      "records": 308,
+      "security_full": 0,
+      "security_partial": 1,
+      "security_total": 18,
+      "security_unchecked": 17,
+      "time": "2026-12-26T01:54:49.397625+00:00",
+      "tls_failed": 21,
+      "tls_ok": 11,
+      "tls_sampled": 32
     }
   ],
   "infrastructure": {
@@ -833,9 +848,9 @@
     "current_partial": 1,
     "current_unchecked": 17,
     "flagged": 0,
-    "fresh": 18,
-    "fresh_percent": 100,
-    "partial": 0,
+    "fresh": 17,
+    "fresh_percent": 94,
+    "partial": 1,
     "stale": 0,
     "total": 18,
     "unknown": 0
@@ -846,7 +861,7 @@
       "errors": 0,
       "requests": 1,
       "signals": 0,
-      "time": "2026-12-25T19:07:23.326533+00:00",
+      "time": "2026-12-26T01:54:49.397625+00:00",
       "total": 18
     },
     "threatfox": {
@@ -854,7 +869,7 @@
       "errors": 0,
       "requests": 1,
       "signals": 0,
-      "time": "2026-12-25T19:07:23.326533+00:00",
+      "time": "2026-12-26T01:54:49.397625+00:00",
       "total": 18
     },
     "virustotal": {
@@ -878,112 +893,112 @@
     {
       "coverage_percent": 95,
       "name": "Gemini / Google AI",
-      "ok": 94,
-      "repeated": 38,
-      "single": 16,
-      "stale": 94,
-      "success_percent": 64,
-      "total": 155,
-      "unknown": 7
+      "ok": 93,
+      "repeated": 40,
+      "single": 15,
+      "stale": 101,
+      "success_percent": 63,
+      "total": 156,
+      "unknown": 8
     },
     {
       "coverage_percent": 93,
       "name": "DeepL",
-      "ok": 61,
-      "repeated": 29,
+      "ok": 62,
+      "repeated": 28,
       "single": 15,
       "stale": 80,
-      "success_percent": 58,
+      "success_percent": 59,
       "total": 113,
       "unknown": 8
     },
     {
-      "coverage_percent": 97,
+      "coverage_percent": 90,
       "name": "ChatGPT / OpenAI",
-      "ok": 70,
-      "repeated": 25,
-      "single": 13,
-      "stale": 72,
-      "success_percent": 65,
+      "ok": 64,
+      "repeated": 24,
+      "single": 12,
+      "stale": 70,
+      "success_percent": 64,
       "total": 111,
-      "unknown": 3
+      "unknown": 11
     },
     {
-      "coverage_percent": 93,
+      "coverage_percent": 91,
       "name": "Claude / Anthropic",
-      "ok": 36,
-      "repeated": 20,
+      "ok": 34,
+      "repeated": 21,
       "single": 6,
-      "stale": 48,
-      "success_percent": 58,
+      "stale": 44,
+      "success_percent": 56,
       "total": 67,
-      "unknown": 5
-    },
-    {
-      "coverage_percent": 74,
-      "name": "Cursor",
-      "ok": 23,
-      "repeated": 9,
-      "single": 2,
-      "stale": 30,
-      "success_percent": 68,
-      "total": 46,
-      "unknown": 12
-    },
-    {
-      "coverage_percent": 92,
-      "name": "JetBrains AI",
-      "ok": 23,
-      "repeated": 8,
-      "single": 4,
-      "stale": 23,
-      "success_percent": 66,
-      "total": 38,
-      "unknown": 3
-    },
-    {
-      "coverage_percent": 97,
-      "name": "Grok / xAI",
-      "ok": 19,
-      "repeated": 7,
-      "single": 5,
-      "stale": 26,
-      "success_percent": 61,
-      "total": 32,
-      "unknown": 1
-    },
-    {
-      "coverage_percent": 92,
-      "name": "ElevenLabs",
-      "ok": 12,
-      "repeated": 8,
-      "single": 2,
-      "stale": 10,
-      "success_percent": 55,
-      "total": 24,
-      "unknown": 2
-    },
-    {
-      "coverage_percent": 0,
-      "name": "CapCut",
-      "ok": 0,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": null,
-      "total": 6,
       "unknown": 6
     },
     {
-      "coverage_percent": 0,
+      "coverage_percent": 93,
+      "name": "Cursor",
+      "ok": 25,
+      "repeated": 15,
+      "single": 3,
+      "stale": 29,
+      "success_percent": 58,
+      "total": 46,
+      "unknown": 3
+    },
+    {
+      "coverage_percent": 87,
+      "name": "JetBrains AI",
+      "ok": 22,
+      "repeated": 9,
+      "single": 2,
+      "stale": 22,
+      "success_percent": 67,
+      "total": 38,
+      "unknown": 5
+    },
+    {
+      "coverage_percent": 94,
+      "name": "Grok / xAI",
+      "ok": 18,
+      "repeated": 7,
+      "single": 5,
+      "stale": 26,
+      "success_percent": 60,
+      "total": 32,
+      "unknown": 2
+    },
+    {
+      "coverage_percent": 83,
+      "name": "ElevenLabs",
+      "ok": 10,
+      "repeated": 7,
+      "single": 3,
+      "stale": 13,
+      "success_percent": 50,
+      "total": 24,
+      "unknown": 4
+    },
+    {
+      "coverage_percent": 83,
+      "name": "CapCut",
+      "ok": 3,
+      "repeated": 2,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 60,
+      "total": 6,
+      "unknown": 1
+    },
+    {
+      "coverage_percent": 75,
       "name": "Microsoft Copilot",
-      "ok": 0,
+      "ok": 3,
       "repeated": 0,
       "single": 0,
       "stale": 0,
-      "success_percent": null,
+      "success_percent": 100,
       "total": 4,
-      "unknown": 4
+      "unknown": 1
     },
     {
       "coverage_percent": 0,
@@ -997,15 +1012,15 @@
       "unknown": 1
     },
     {
-      "coverage_percent": 100,
+      "coverage_percent": 50,
       "name": "GitHub Copilot / Visual Studio",
       "ok": 0,
-      "repeated": 2,
+      "repeated": 1,
       "single": 0,
-      "stale": 1,
+      "stale": 0,
       "success_percent": 0,
       "total": 2,
-      "unknown": 0
+      "unknown": 1
     },
     {
       "coverage_percent": 100,
@@ -1021,18 +1036,18 @@
     {
       "coverage_percent": 88,
       "name": "Другие сервисы",
-      "ok": 4,
-      "repeated": 3,
+      "ok": 5,
+      "repeated": 2,
       "single": 0,
       "stale": 1,
-      "success_percent": 57,
+      "success_percent": 71,
       "total": 8,
       "unknown": 1
     }
   ],
   "probe_budget": {
-    "actual_requests": 53,
-    "cache_hits": 13,
+    "actual_requests": 52,
+    "cache_hits": 14,
     "deferred_requests": 0,
     "logical_checks": 66,
     "max_requests": 80
@@ -1080,8 +1095,8 @@
   "publication": "publish",
   "qualification": {
     "candidate_domains": 214,
-    "candidate_pairs": 608,
-    "excluded_pairs": 300,
+    "candidate_pairs": 609,
+    "excluded_pairs": 301,
     "uncovered_domains": 42,
     "working_pairs": 308
   },
@@ -1095,10 +1110,10 @@
     }
   },
   "resilience": {
-    "published_pairs": 608,
-    "sampled_pairs": 53,
-    "suspected_pairs": 171,
-    "tls_verified_pairs": 22,
+    "published_pairs": 609,
+    "sampled_pairs": 52,
+    "suspected_pairs": 182,
+    "tls_verified_pairs": 21,
     "unverified_pairs": 31
   },
   "security_signals": {
@@ -1115,11 +1130,11 @@
     "total_groups": 78,
     "unsampled_groups": 54
   },
-  "time": "2026-12-25T19:07:23.326533+00:00",
+  "time": "2026-12-26T01:54:49.397625+00:00",
   "waitlist": {
-    "archived_candidates": 202,
+    "archived_candidates": 205,
     "promoted": 0,
     "quarantined": 0,
-    "total_waiting": 1145
+    "total_waiting": 1144
   }
 }
