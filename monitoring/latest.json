@@ -2,7 +2,7 @@
   "client_coverage": [
     {
       "candidate_domains": 55,
-      "candidate_pairs": 156,
+      "candidate_pairs": 157,
       "name": "Gemini / Google AI",
       "published_domains": 49,
       "published_pairs": 84
@@ -103,14 +103,14 @@
     "deferred_additions": 0,
     "excluded_certificate": 7,
     "excluded_checked": 24,
-    "excluded_cursor": 288,
-    "excluded_failed": 23,
+    "excluded_cursor": 10,
+    "excluded_failed": 24,
     "excluded_network": 4,
-    "excluded_ok": 1,
+    "excluded_ok": 0,
     "excluded_selected": 24,
-    "excluded_timeout": 12,
-    "excluded_total": 301,
-    "finished_at": "2026-12-26T01:56:56.177317+00:00",
+    "excluded_timeout": 13,
+    "excluded_total": 302,
+    "finished_at": "2026-12-26T10:51:20.356476+00:00",
     "published_certificate": 0,
     "published_checked": 308,
     "published_cursor": 0,
@@ -120,20 +120,20 @@
     "published_selected": 308,
     "published_timeout": 0,
     "published_total": 308,
-    "started_at": "2026-12-26T01:55:44.503224+00:00"
+    "started_at": "2026-12-26T10:49:48.527440+00:00"
   },
   "comparison": {
     "added_domains": 0,
     "added_pairs": 0,
-    "previous_candidates": 608,
+    "previous_candidates": 609,
     "previous_pairs": 308,
-    "previous_tls_failed": 23,
-    "previous_tls_ok": 9,
+    "previous_tls_failed": 21,
+    "previous_tls_ok": 11,
     "previous_tls_sampled": 32,
     "removed_domains": 0,
     "removed_pairs": 0
   },
-  "comparison_observed_at": "2026-12-25T19:07:23.326533+00:00",
+  "comparison_observed_at": "2026-12-26T01:54:49.397625+00:00",
   "counts": {
     "published_domains": 172,
     "published_pairs": 308,
@@ -141,12 +141,12 @@
     "retired_old": 0,
     "verified_new": 1
   },
-  "coverage_candidate_observed_at": "2026-12-26T01:54:49.397625+00:00",
-  "coverage_candidate_total": 609,
+  "coverage_candidate_observed_at": "2026-12-26T10:48:28.378012+00:00",
+  "coverage_candidate_total": 610,
   "cycle": {
-    "prepared_at": "2026-12-26T01:56:56.179157+00:00",
-    "run_id": "51880350642-1",
-    "started_at": "2026-12-26T01:54:24Z",
+    "prepared_at": "2026-12-26T10:51:20.358282+00:00",
+    "run_id": "51936299999-1",
+    "started_at": "2026-12-26T10:43:03Z",
     "trigger": "schedule"
   },
   "donor_inventory": {
@@ -155,7 +155,7 @@
     "new_unique_ips": 4,
     "published_unique_ips": 10
   },
-  "engine_history_observed_at": "2026-12-26T01:54:49.397625+00:00",
+  "engine_history_observed_at": "2026-12-26T10:48:28.378012+00:00",
   "existing_audit": {
     "sampled": 32,
     "tls_failed": 21,
@@ -168,13 +168,73 @@
   "feed_integrity": {
     "additions": 1,
     "duplicate_pairs": 0,
-    "previous_pairs": 608,
-    "published_pairs": 609,
+    "previous_pairs": 609,
+    "published_pairs": 610,
     "retirements": 0,
     "unexplained_removals": 0,
     "unverified_additions": 0
   },
   "history": [
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T17:46:30.804471+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T17:51:05.585039+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:03:40.311664+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:07:05.078538+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:13:11.096944+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:37:01.637433+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:56:18.536411+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T18:58:13.286360+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:04:23.558589+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:13:00.713204+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:22:53.799274+00:00"
+    },
+    {
+      "quarantined": 4,
+      "records": 407,
+      "time": "2026-11-25T19:25:37.009096+00:00"
+    },
     {
       "quarantined": 4,
       "records": 407,
@@ -833,20 +893,43 @@
       "tls_failed": 21,
       "tls_ok": 11,
       "tls_sampled": 32
+    },
+    {
+      "candidate_pairs": 610,
+      "client_checked": 308,
+      "client_excluded_checked": 24,
+      "client_excluded_failed": 24,
+      "client_excluded_ok": 0,
+      "client_failed": 0,
+      "client_ok": 308,
+      "excluded_pairs": 302,
+      "new_quarantined": 0,
+      "records": 308,
+      "security_full": 17,
+      "security_partial": 1,
+      "security_signals_active": 2,
+      "security_signals_current": 2,
+      "security_signals_historical": 0,
+      "security_total": 18,
+      "security_unchecked": 0,
+      "time": "2026-12-26T10:48:28.378012+00:00",
+      "tls_failed": 21,
+      "tls_ok": 11,
+      "tls_sampled": 32
     }
   ],
   "infrastructure": {
     "mapping_count": 308,
     "tested_ips": 10,
-    "tls_ok_ips": 4,
+    "tls_ok_ips": 6,
     "unique_domains": 172,
     "unique_ips": 6,
     "untested_ips": 0
   },
   "ip_audit_summary": {
-    "current_full": 0,
+    "current_full": 17,
     "current_partial": 1,
-    "current_unchecked": 17,
+    "current_unchecked": 0,
     "flagged": 0,
     "fresh": 17,
     "fresh_percent": 94,
@@ -857,19 +940,19 @@
   },
   "last_provider_audit": {
     "abuseipdb": {
-      "checked": 1,
+      "checked": 18,
       "errors": 0,
-      "requests": 1,
+      "requests": 18,
       "signals": 0,
-      "time": "2026-12-26T01:54:49.397625+00:00",
+      "time": "2026-12-26T10:48:28.378012+00:00",
       "total": 18
     },
     "threatfox": {
-      "checked": 1,
+      "checked": 18,
       "errors": 0,
-      "requests": 1,
+      "requests": 18,
       "signals": 0,
-      "time": "2026-12-26T01:54:49.397625+00:00",
+      "time": "2026-12-26T10:48:28.378012+00:00",
       "total": 18
     },
     "virustotal": {
@@ -877,128 +960,128 @@
       "errors": 0,
       "requests": 18,
       "signals": 0,
-      "time": "2026-12-25T12:23:54.786576+00:00",
+      "time": "2026-12-26T10:48:28.378012+00:00",
       "total": 18
     }
   },
   "lifecycle_counts": {
     "active": 10,
     "candidate": 0,
-    "pending_validation": 5,
+    "pending_validation": 6,
     "quarantined": 0,
     "retired": 0,
-    "standby": 3
+    "standby": 2
   },
   "pair_history": [
     {
-      "coverage_percent": 95,
+      "coverage_percent": 94,
       "name": "Gemini / Google AI",
-      "ok": 93,
-      "repeated": 40,
-      "single": 15,
-      "stale": 101,
-      "success_percent": 63,
-      "total": 156,
-      "unknown": 8
-    },
-    {
-      "coverage_percent": 93,
-      "name": "DeepL",
-      "ok": 62,
-      "repeated": 28,
-      "single": 15,
-      "stale": 80,
-      "success_percent": 59,
-      "total": 113,
-      "unknown": 8
-    },
-    {
-      "coverage_percent": 90,
-      "name": "ChatGPT / OpenAI",
-      "ok": 64,
-      "repeated": 24,
-      "single": 12,
-      "stale": 70,
+      "ok": 94,
+      "repeated": 38,
+      "single": 16,
+      "stale": 113,
       "success_percent": 64,
-      "total": 111,
-      "unknown": 11
+      "total": 157,
+      "unknown": 9
     },
     {
-      "coverage_percent": 91,
-      "name": "Claude / Anthropic",
-      "ok": 34,
-      "repeated": 21,
-      "single": 6,
-      "stale": 44,
+      "coverage_percent": 94,
+      "name": "DeepL",
+      "ok": 59,
+      "repeated": 31,
+      "single": 16,
+      "stale": 76,
       "success_percent": 56,
-      "total": 67,
+      "total": 113,
+      "unknown": 7
+    },
+    {
+      "coverage_percent": 95,
+      "name": "ChatGPT / OpenAI",
+      "ok": 65,
+      "repeated": 26,
+      "single": 14,
+      "stale": 69,
+      "success_percent": 62,
+      "total": 111,
       "unknown": 6
+    },
+    {
+      "coverage_percent": 85,
+      "name": "Claude / Anthropic",
+      "ok": 31,
+      "repeated": 20,
+      "single": 6,
+      "stale": 41,
+      "success_percent": 54,
+      "total": 67,
+      "unknown": 10
     },
     {
       "coverage_percent": 93,
       "name": "Cursor",
       "ok": 25,
-      "repeated": 15,
-      "single": 3,
-      "stale": 29,
+      "repeated": 17,
+      "single": 1,
+      "stale": 28,
       "success_percent": 58,
       "total": 46,
       "unknown": 3
     },
     {
-      "coverage_percent": 87,
+      "coverage_percent": 97,
       "name": "JetBrains AI",
-      "ok": 22,
-      "repeated": 9,
+      "ok": 23,
+      "repeated": 12,
       "single": 2,
-      "stale": 22,
-      "success_percent": 67,
+      "stale": 23,
+      "success_percent": 62,
       "total": 38,
-      "unknown": 5
-    },
-    {
-      "coverage_percent": 94,
-      "name": "Grok / xAI",
-      "ok": 18,
-      "repeated": 7,
-      "single": 5,
-      "stale": 26,
-      "success_percent": 60,
-      "total": 32,
-      "unknown": 2
-    },
-    {
-      "coverage_percent": 83,
-      "name": "ElevenLabs",
-      "ok": 10,
-      "repeated": 7,
-      "single": 3,
-      "stale": 13,
-      "success_percent": 50,
-      "total": 24,
-      "unknown": 4
-    },
-    {
-      "coverage_percent": 83,
-      "name": "CapCut",
-      "ok": 3,
-      "repeated": 2,
-      "single": 0,
-      "stale": 0,
-      "success_percent": 60,
-      "total": 6,
       "unknown": 1
     },
     {
-      "coverage_percent": 75,
+      "coverage_percent": 91,
+      "name": "Grok / xAI",
+      "ok": 19,
+      "repeated": 6,
+      "single": 4,
+      "stale": 25,
+      "success_percent": 66,
+      "total": 32,
+      "unknown": 3
+    },
+    {
+      "coverage_percent": 96,
+      "name": "ElevenLabs",
+      "ok": 13,
+      "repeated": 7,
+      "single": 3,
+      "stale": 15,
+      "success_percent": 57,
+      "total": 24,
+      "unknown": 1
+    },
+    {
+      "coverage_percent": 0,
+      "name": "CapCut",
+      "ok": 0,
+      "repeated": 0,
+      "single": 0,
+      "stale": 0,
+      "success_percent": null,
+      "total": 6,
+      "unknown": 6
+    },
+    {
+      "coverage_percent": 50,
       "name": "Microsoft Copilot",
-      "ok": 3,
+      "ok": 2,
       "repeated": 0,
       "single": 0,
       "stale": 0,
       "success_percent": 100,
       "total": 4,
-      "unknown": 1
+      "unknown": 2
     },
     {
       "coverage_percent": 0,
@@ -1036,18 +1119,18 @@
     {
       "coverage_percent": 88,
       "name": "Другие сервисы",
-      "ok": 5,
-      "repeated": 2,
+      "ok": 4,
+      "repeated": 3,
       "single": 0,
       "stale": 1,
-      "success_percent": 71,
+      "success_percent": 57,
       "total": 8,
       "unknown": 1
     }
   ],
   "probe_budget": {
-    "actual_requests": 52,
-    "cache_hits": 14,
+    "actual_requests": 51,
+    "cache_hits": 15,
     "deferred_requests": 0,
     "logical_checks": 66,
     "max_requests": 80
@@ -1055,12 +1138,12 @@
   "providers": {
     "abuseipdb": {
       "alerts_current": 0,
-      "checked_current": 1,
+      "checked_current": 18,
       "errors": 0,
       "rate_limited": 0,
-      "requests": 1,
+      "requests": 18,
       "retained_alerts": 0,
-      "retained_requests": 0,
+      "retained_requests": 18,
       "status": "queried"
     },
     "ripestat": {
@@ -1073,30 +1156,30 @@
     },
     "threatfox": {
       "alerts_current": 0,
-      "checked_current": 1,
+      "checked_current": 18,
       "errors": 0,
       "rate_limited": 0,
-      "requests": 1,
+      "requests": 18,
       "retained_alerts": 0,
-      "retained_requests": 0,
+      "retained_requests": 18,
       "status": "queried"
     },
     "virustotal": {
       "alerts_current": 0,
-      "checked_current": 0,
+      "checked_current": 17,
       "errors": 0,
       "rate_limited": 0,
-      "requests": 1,
+      "requests": 18,
       "retained_alerts": 0,
-      "retained_requests": 0,
+      "retained_requests": 18,
       "status": "queried"
     }
   },
   "publication": "publish",
   "qualification": {
     "candidate_domains": 214,
-    "candidate_pairs": 609,
-    "excluded_pairs": 301,
+    "candidate_pairs": 610,
+    "excluded_pairs": 302,
     "uncovered_domains": 42,
     "working_pairs": 308
   },
@@ -1110,11 +1193,112 @@
     }
   },
   "resilience": {
-    "published_pairs": 609,
-    "sampled_pairs": 52,
-    "suspected_pairs": 182,
+    "published_pairs": 610,
+    "sampled_pairs": 51,
+    "suspected_pairs": 186,
     "tls_verified_pairs": 21,
-    "unverified_pairs": 31
+    "unverified_pairs": 30
+  },
+  "security_audit": {
+    "last_full_attempt": {
+      "time": "2026-12-26T10:49:48.350380+00:00",
+      "total": 18
+    },
+    "last_full_audit": null,
+    "last_full_reputation": null,
+    "published_total": 6,
+    "requested_full": true,
+    "signals_active": 2,
+    "signals_current": 2,
+    "signals_historical": 0,
+    "sources": {
+      "abuseipdb": {
+        "checked_current": 18,
+        "errors": 0,
+        "fresh": 18,
+        "last_success": "2026-12-26T10:49:48.350380+00:00",
+        "never_checked": 0,
+        "published_checked_current": 6,
+        "published_fresh": 6,
+        "published_never_checked": 0,
+        "published_stale": 0,
+        "rate_limited": 0,
+        "requests": 18,
+        "signals_active": 0,
+        "signals_current": 0,
+        "signals_historical": 0,
+        "stale": 0,
+        "status": "complete",
+        "unconfirmed": 0,
+        "unknown_current": 0,
+        "unknown_fresh": 0
+      },
+      "ripestat": {
+        "checked_current": 18,
+        "errors": 0,
+        "fresh": 18,
+        "last_success": "2026-12-26T10:49:48.350380+00:00",
+        "never_checked": 0,
+        "published_checked_current": 6,
+        "published_fresh": 6,
+        "published_never_checked": 0,
+        "published_stale": 0,
+        "rate_limited": 0,
+        "requests": 18,
+        "signals_active": 2,
+        "signals_current": 2,
+        "signals_historical": 0,
+        "stale": 0,
+        "status": "complete",
+        "unconfirmed": 0,
+        "unknown_current": 4,
+        "unknown_fresh": 4
+      },
+      "threatfox": {
+        "checked_current": 18,
+        "errors": 0,
+        "fresh": 18,
+        "last_success": "2026-12-26T10:49:48.350380+00:00",
+        "never_checked": 0,
+        "published_checked_current": 6,
+        "published_fresh": 6,
+        "published_never_checked": 0,
+        "published_stale": 0,
+        "rate_limited": 0,
+        "requests": 18,
+        "signals_active": 0,
+        "signals_current": 0,
+        "signals_historical": 0,
+        "stale": 0,
+        "status": "complete",
+        "unconfirmed": 0,
+        "unknown_current": 0,
+        "unknown_fresh": 0
+      },
+      "virustotal": {
+        "checked_current": 17,
+        "errors": 0,
+        "fresh": 17,
+        "last_success": "2026-12-26T10:49:48.350380+00:00",
+        "never_checked": 1,
+        "published_checked_current": 6,
+        "published_fresh": 6,
+        "published_never_checked": 0,
+        "published_stale": 0,
+        "rate_limited": 0,
+        "requests": 18,
+        "signals_active": 0,
+        "signals_current": 0,
+        "signals_historical": 0,
+        "stale": 0,
+        "status": "partial",
+        "unconfirmed": 1,
+        "unknown_current": 0,
+        "unknown_fresh": 0
+      }
+    },
+    "time": "2026-12-26T10:49:48.350380+00:00",
+    "total": 18
   },
   "security_signals": {
     "blocked_by_policy": 0,
@@ -1130,11 +1314,341 @@
     "total_groups": 78,
     "unsampled_groups": 54
   },
-  "time": "2026-12-26T01:54:49.397625+00:00",
+  "time": "2026-12-26T10:48:28.378012+00:00",
   "waitlist": {
-    "archived_candidates": 205,
+    "archived_candidates": 281,
     "promoted": 0,
     "quarantined": 0,
-    "total_waiting": 1144
+    "total_waiting": 1069
+  },
+  "workflow_schedule": {
+    "manual": [
+      {
+        "completed_at": "2026-12-22T19:05:00+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T18:59:36+00:00",
+        "run_id": "51142955905-1",
+        "started_at": "2026-12-22T18:59:36+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T19:11:47+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T19:06:07+00:00",
+        "run_id": "51144403803-1",
+        "started_at": "2026-12-22T19:06:07+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T19:19:08+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T19:13:45+00:00",
+        "run_id": "51146078423-1",
+        "started_at": "2026-12-22T19:13:45+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T19:36:53+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T19:31:17+00:00",
+        "run_id": "51149843374-1",
+        "started_at": "2026-12-22T19:31:17+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T19:59:05+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T19:53:18+00:00",
+        "run_id": "51154464804-1",
+        "started_at": "2026-12-22T19:53:18+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T20:07:45+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T20:01:55+00:00",
+        "run_id": "51156293509-1",
+        "started_at": "2026-12-22T20:01:55+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T20:15:39+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T20:09:45+00:00",
+        "run_id": "51157971841-1",
+        "started_at": "2026-12-22T20:09:45+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T20:23:27+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T20:17:27+00:00",
+        "run_id": "51159637816-1",
+        "started_at": "2026-12-22T20:17:27+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-22T20:31:38+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-22T20:25:50+00:00",
+        "run_id": "51161395778-1",
+        "started_at": "2026-12-22T20:25:50+00:00",
+        "status": "completed"
+      }
+    ],
+    "matching": "inferred",
+    "observed_at": "2026-12-26T10:51:21+00:00",
+    "slots": [
+      {
+        "scheduled_at": "2026-12-22T22:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-23T01:54:29+00:00",
+        "conclusion": "success",
+        "delay_seconds": 3120,
+        "match": "inferred",
+        "queued_at": "2026-12-23T01:52:00+00:00",
+        "run_id": "51222469897-1",
+        "scheduled_at": "2026-12-23T01:00:00+00:00",
+        "started_at": "2026-12-23T01:52:00+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-23T04:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-23T05:15:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-23T07:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-23T11:06:36+00:00",
+        "conclusion": "success",
+        "delay_seconds": 3754,
+        "match": "inferred",
+        "queued_at": "2026-12-23T11:02:34+00:00",
+        "run_id": "51316041837-1",
+        "scheduled_at": "2026-12-23T10:00:00+00:00",
+        "started_at": "2026-12-23T11:02:34+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-23T13:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-23T16:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-23T19:26:47+00:00",
+        "conclusion": "success",
+        "delay_seconds": 1417,
+        "match": "inferred",
+        "queued_at": "2026-12-23T19:23:37+00:00",
+        "run_id": "51418095280-1",
+        "scheduled_at": "2026-12-23T19:00:00+00:00",
+        "started_at": "2026-12-23T19:23:37+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-23T22:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-24T02:05:45+00:00",
+        "conclusion": "success",
+        "delay_seconds": 3719,
+        "match": "inferred",
+        "queued_at": "2026-12-24T02:01:59+00:00",
+        "run_id": "51487722906-1",
+        "scheduled_at": "2026-12-24T01:00:00+00:00",
+        "started_at": "2026-12-24T02:01:59+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-24T04:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-24T05:15:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-24T07:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-24T11:07:51+00:00",
+        "conclusion": "success",
+        "delay_seconds": 3790,
+        "match": "inferred",
+        "queued_at": "2026-12-24T11:03:10+00:00",
+        "run_id": "51571340196-1",
+        "scheduled_at": "2026-12-24T10:00:00+00:00",
+        "started_at": "2026-12-24T11:03:10+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-24T13:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-24T16:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-24T19:22:48+00:00",
+        "conclusion": "success",
+        "delay_seconds": 1154,
+        "match": "inferred",
+        "queued_at": "2026-12-24T19:19:14+00:00",
+        "run_id": "51651586606-1",
+        "scheduled_at": "2026-12-24T19:00:00+00:00",
+        "started_at": "2026-12-24T19:19:14+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-24T22:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-25T02:02:08+00:00",
+        "conclusion": "success",
+        "delay_seconds": 3482,
+        "match": "inferred",
+        "queued_at": "2026-12-25T01:58:02+00:00",
+        "run_id": "51705621686-1",
+        "scheduled_at": "2026-12-25T01:00:00+00:00",
+        "started_at": "2026-12-25T01:58:02+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-25T04:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-25T05:15:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-25T07:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-25T11:18:30+00:00",
+        "conclusion": "success",
+        "delay_seconds": 4460,
+        "match": "inferred",
+        "queued_at": "2026-12-25T11:14:20+00:00",
+        "run_id": "51776184295-1",
+        "scheduled_at": "2026-12-25T10:00:00+00:00",
+        "started_at": "2026-12-25T11:14:20+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-25T13:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-25T16:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-25T19:10:47+00:00",
+        "conclusion": "success",
+        "delay_seconds": 408,
+        "match": "inferred",
+        "queued_at": "2026-12-25T19:06:48+00:00",
+        "run_id": "51833907455-1",
+        "scheduled_at": "2026-12-25T19:00:00+00:00",
+        "started_at": "2026-12-25T19:06:48+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-25T22:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "completed_at": "2026-12-26T01:57:08+00:00",
+        "conclusion": "success",
+        "delay_seconds": 3260,
+        "match": "inferred",
+        "queued_at": "2026-12-26T01:54:20+00:00",
+        "run_id": "51880350642-1",
+        "scheduled_at": "2026-12-26T01:00:00+00:00",
+        "started_at": "2026-12-26T01:54:20+00:00",
+        "status": "completed"
+      },
+      {
+        "scheduled_at": "2026-12-26T04:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-26T05:15:00+00:00",
+        "status": "missed"
+      },
+      {
+        "scheduled_at": "2026-12-26T07:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "delay_seconds": 2579,
+        "match": "event",
+        "queued_at": "2026-12-26T10:42:59+00:00",
+        "run_id": "51936299999-1",
+        "scheduled_at": "2026-12-26T10:00:00+00:00",
+        "started_at": "2026-12-26T10:42:59+00:00",
+        "status": "in_progress"
+      },
+      {
+        "scheduled_at": "2026-12-26T13:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-26T16:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-26T19:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-26T22:00:00+00:00",
+        "status": "pending"
+      }
+    ],
+    "status": "available",
+    "unmatched": [
+      {
+        "completed_at": "2026-12-23T12:30:33+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-23T12:23:24+00:00",
+        "run_id": "51331317922-1",
+        "started_at": "2026-12-23T12:23:24+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-24T12:41:15+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-24T12:32:45+00:00",
+        "run_id": "51585761807-1",
+        "started_at": "2026-12-24T12:32:45+00:00",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-25T12:27:10+00:00",
+        "conclusion": "success",
+        "queued_at": "2026-12-25T12:18:23+00:00",
+        "run_id": "51783867593-1",
+        "started_at": "2026-12-25T12:18:23+00:00",
+        "status": "completed"
+      }
+    ]
   }
 }

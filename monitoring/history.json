@@ -2,6 +2,66 @@
   {
     "quarantined": 4,
     "records": 407,
+    "time": "2026-11-25T17:46:30.804471+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T17:51:05.585039+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T18:03:40.311664+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T18:07:05.078538+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T18:13:11.096944+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T18:37:01.637433+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T18:56:18.536411+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T18:58:13.286360+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T19:04:23.558589+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T19:13:00.713204+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T19:22:53.799274+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
+    "time": "2026-11-25T19:25:37.009096+00:00"
+  },
+  {
+    "quarantined": 4,
+    "records": 407,
     "time": "2026-11-25T19:29:30.241386+00:00"
   },
   {
@@ -654,6 +714,29 @@
     "security_total": 18,
     "security_unchecked": 17,
     "time": "2026-12-26T01:54:49.397625+00:00",
+    "tls_failed": 21,
+    "tls_ok": 11,
+    "tls_sampled": 32
+  },
+  {
+    "candidate_pairs": 610,
+    "client_checked": 308,
+    "client_excluded_checked": 24,
+    "client_excluded_failed": 24,
+    "client_excluded_ok": 0,
+    "client_failed": 0,
+    "client_ok": 308,
+    "excluded_pairs": 302,
+    "new_quarantined": 0,
+    "records": 308,
+    "security_full": 17,
+    "security_partial": 1,
+    "security_signals_active": 2,
+    "security_signals_current": 2,
+    "security_signals_historical": 0,
+    "security_total": 18,
+    "security_unchecked": 0,
+    "time": "2026-12-26T10:48:28.378012+00:00",
     "tls_failed": 21,
     "tls_ok": 11,
     "tls_sampled": 32
