@@ -91,4 +91,38 @@ class StageTests(unittest.TestCase):
             self.assertEqual((r/'next-state'/'backup'/'hosts').read_text(),'8.8.8.8 example.com\n')
             self.assertIn('1.1.1.1 example.com',(r/'next-state'/'previous'/'hosts').read_text())
 
+    def test_security_ledger_is_private_and_aggregate_has_no_ip(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d); r,stub=self.stage_fixture(base)
+            aggregate_path=r/'public-preview/monitoring/latest.json'
+            data=json.loads(aggregate_path.read_text())
+            providers=('abuseipdb','virustotal','threatfox')
+            data['ip_audit_summary']={'total':1}
+            data['providers']={p:{'requests':1} for p in providers}
+            aggregate_path.write_text(json.dumps(data))
+            (r/'generated/ip-registry.json').write_text(json.dumps({'addresses':[{'ip':'8.8.8.8'}]}))
+            (r/'generated/merged-reputation.json').write_text(json.dumps({'diagnostics':{
+                'checked_ips':{p:['8.8.8.8'] for p in providers},
+                'providers_enabled':list(providers),'provider_requests':{p:1 for p in providers},
+                'provider_errors_by_provider':{},'provider_rate_limited':{}}}))
+            (r/'generated/ip-intelligence.json').write_text(json.dumps({'results':[
+                {'ip':'8.8.8.8','status':'observed','rpki_status':'unknown'}]}))
+            key=os.urandom(32)
+            p=self.execute(base,r,stub,key)
+            self.assertEqual(p.returncode,0,p.stderr)
+            publication=base/'release'
+            self.assertNotIn('8.8.8.8',(publication/'monitoring/latest.json').read_text())
+            self.assertFalse((publication/'security-audit.json').exists())
+            import io
+            aad=b'DNSAI1:state:'
+            raw=(publication/'state.tar.gz.enc').read_bytes()
+            start=len(aad)
+            decrypted=AESGCM(key).decrypt(raw[start:start+12],raw[start+12:],aad)
+            with tarfile.open(fileobj=io.BytesIO(decrypted),mode='r:gz') as archive:
+                security=json.load(archive.extractfile('previous/security-audit.json'))
+                self.assertIn('8.8.8.8',security['addresses'])
+            aggregate=json.loads((publication/'monitoring/latest.json').read_text())
+            self.assertEqual(aggregate['security_audit']['sources']['ripestat']['unknown_current'],1)
+            self.assertEqual(aggregate['security_audit']['last_full_audit']['total'],1)
+
 if __name__=='__main__': unittest.main()

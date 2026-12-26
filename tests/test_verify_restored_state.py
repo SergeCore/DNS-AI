@@ -59,6 +59,12 @@ class RestoreTests(unittest.TestCase):
     def verify(self):
         V.verify(self.root, self.pub)
 
+    def test_missing_ledger_after_migration_fails_closed(self):
+        self.aggregate['security_audit']={'total':1}
+        self.dump(self.pub/'monitoring/latest.json',self.aggregate)
+        self.seal()
+        with self.assertRaises(V.ContinuityError): self.verify()
+
     def test_exact_snapshot(self):
         self.verify()
 

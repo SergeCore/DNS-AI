@@ -13,6 +13,7 @@ import sys
 
 from validate_public_release import FILES, QUALIFIED_FILES
 from qualification import CONTINUITY
+from security_audit import summarize as summarize_security
 from coverage_layout import DETAIL_FILES
 
 
@@ -85,6 +86,13 @@ def verify(root, public):
     rows = [s.split() for s in regular(public, 'lists/hosts', 20_000_000)
             .read_text(encoding='ascii').splitlines() if s.strip() and not s.startswith('#')]
     require(all(len(row) == 2 for row in rows), 'invalid public hosts row')
+    if 'security_audit' in aggregate:
+        ledger=read_object(regular(root,'previous/security-audit.json',20_000_000))
+        try:
+            actual=summarize_security(ledger,{row[0] for row in rows})
+        except (ValueError,TypeError,KeyError,AttributeError):
+            raise ContinuityError('invalid restored security ledger') from None
+        require(actual==aggregate['security_audit'],'restored security ledger mismatch')
     if engine:
         source_rows=[s.split() for s in regular(root,'previous/hosts',20_000_000).read_text(encoding='ascii').splitlines() if s.strip() and not s.startswith('#')]
         require(all(len(r)==2 for r in source_rows), 'invalid engine source row')

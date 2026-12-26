@@ -214,6 +214,9 @@ def _bar(parts,x,y,width,height,segments,total):
 
 
 def render_audit(metrics, which):
+    if metrics.get("security_audit"):
+        from security_charts import render_security
+        return render_security(metrics["security_audit"], which)
     summary=metrics.get('ip_audit_summary') or {}
     providers=metrics.get('providers') or {}
     total=_value(summary,'total')
@@ -329,14 +332,143 @@ def extend_history(metrics, previous, private_history):
     return result
 
 
+# The longest normal interval in the production cron is 3h. Do not
+# draw a continuous observation across a likely absent pass; allow modest
+# runner jitter. This is a visual gap rule, not evidence a run was dropped.
+MAX_OBSERVATION_GAP = timedelta(hours=3, minutes=30)
+
+
+class TimeAxis:
+    """A continuous elapsed-time scale, never an ordinal cycle axis."""
+    def __init__(self, instants, left, right):
+        self.left, self.right = left, right
+        self.first = min(instants) if instants else None
+        self.last = max(instants) if instants else None
+
+    def x(self, instant):
+        if self.first == self.last:
+            return (self.left+self.right)/2
+        return self.left+(self.right-self.left)*(instant-self.first)/(self.last-self.first)
+
+    def labels(self, parts, y):
+        from datetime import timezone
+        if self.first is None:
+            return
+        span = self.last-self.first
+        fractions = (0,) if not span else (0, 0.5, 1)
+        fmt = '%d.%m %H:%M:%S' if span < timedelta(minutes=2) else '%d.%m %H:%M'
+        for f in fractions:
+            instant = self.first + span*f
+            anchor = 'middle' if not span or f==0.5 else 'start' if f==0 else 'end'
+            _text(parts,self.x(instant),y,instant.astimezone(
+                timezone(timedelta(hours=3))).strftime(fmt),14,'#bfd1e4',anchor=anchor)
+
+
+def _plot_history(parts, timed_rows, series, left, right, top, bottom, steps=3, missed=()):
+    """Render actual samples; retain blank rows and break across missing slots."""
+    import math
+    axis = TimeAxis([t for t,_ in timed_rows],left,right)
+    values = [_value(r,key) for _,r in timed_rows for key,_ in series]
+    if not any(v is not None for v in values):
+        _text(parts,(left+right)/2,(top+bottom)/2,'Нет сопоставимых замеров',20,'#bfd1e4',anchor='middle')
+        axis.labels(parts,bottom+23)
+        return
+    maximum = max([1]+[v for v in values if v is not None])
+    unit=10**max(0,int(math.log10(maximum))-1)
+    step=max(1,math.ceil(maximum/steps/unit)*unit);limit=step*steps
+    for i in range(steps+1):
+        val=i*step;y=bottom-(bottom-top)*i/steps
+        parts.append(f'<path d="M{left} {y:.2f}H{right}" stroke="#3c5269" stroke-width="1" stroke-dasharray="4 5"/>')
+        _text(parts,left-9,y+5,val,14,'#a7bdd3',anchor='end')
+    for key,color in series:
+        segment=[]
+        def flush():
+            if len(segment)>1:
+                parts.append(f'<polyline points="{" ".join(segment)}" stroke="{color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+            segment.clear()
+        previous=None
+        for instant,row in timed_rows:
+            val=_value(row,key)
+            if val is None or (previous is not None and (
+                    instant-previous > MAX_OBSERVATION_GAP or any(previous<t<instant for t in missed))):
+                flush()
+            if val is None:
+                previous=None
+                continue
+            x=axis.x(instant);y=bottom-(bottom-top)*val/limit
+            segment.append(f'{x:.2f},{y:.2f}')
+            parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.5" fill="{color}"/>')
+            previous=instant
+        flush()
+    axis.labels(parts,bottom+23)
+
+
+def _timed_rows(metrics):
+    # Keep one shared chronological scale for all panels. In particular,
+    # do not drop historical rows lacking TLS or provider observations.
+    return sorted(((timestamp(r['time']),r) for r in metrics.get('history',[])), key=lambda item:item[0])[-90:]
+
+
+def _missed_slots(metrics):
+    schedule=metrics.get('workflow_schedule') or {}
+    return [timestamp(row['scheduled_at']) for row in schedule.get('slots',[])
+            if row.get('status')=='missed'] if schedule.get('status')=='available' else []
+
+
+def _render_workflow_timeline(parts, schedule, y):
+    """Show reported GitHub timestamps separately from inferred cron slots."""
+    _text(parts,24,y+22,'GitHub Actions · план и фактические запуски',22,bold=True)
+    _panel(parts,24,y+34,912,248)
+    if schedule.get('status')!='available':
+        _text(parts,42,y+75,'Телеметрия GitHub Actions недоступна',20,'#f7c66b',True)
+        _text(parts,42,y+108,'Нельзя определить задержки и пропуски без списка запусков.',17,'#bfd1e4')
+        return
+    slots=schedule.get('slots',[])
+    manual=schedule.get('manual',[])
+    unmatched=schedule.get('unmatched',[])
+    all_runs=slots+manual+unmatched
+    instants=[timestamp(row[k]) for row in all_runs for k in ('scheduled_at','queued_at','started_at','completed_at') if row.get(k)]
+    if not instants:
+        _text(parts,42,y+75,'Нет наблюдаемых запусков в выбранном интервале',18,'#bfd1e4')
+        return
+    axis=TimeAxis(instants,180,912)
+    ys={'scheduled_at':y+75,'queued_at':y+106,'started_at':y+137,'completed_at':y+168}
+    for key,label in (('scheduled_at','План'),('queued_at','В очереди'),('started_at','Старт'),('completed_at','Завершение')):
+        cy=ys[key]
+        _text(parts,42,cy+5,label,16,'#bfd1e4',True)
+        parts.append(f'<path d="M180 {cy}H912" stroke="#3c5269" stroke-width="1"/>')
+    def delayed(row):
+        return row.get('status')=='delayed' or (row.get('delay_seconds') or 0)>=900
+    for row in all_runs:
+        status=row.get('status')
+        for key,cy in ys.items():
+            if not row.get(key):
+                continue
+            x=axis.x(timestamp(row[key]))
+            if key=='scheduled_at':
+                color='#f59e9e' if status=='missed' else '#f7c66b' if delayed(row) else '#a7bdd3'
+            elif key=='queued_at':
+                color='#a7bdd3'
+            elif key=='started_at':
+                color='#83a9e3' if row in manual else '#a995e3' if row in unmatched else '#f7c66b' if delayed(row) else '#69adff'
+            else:
+                color='#5ed5bc' if row.get('conclusion')=='success' or (status=='completed' and not row.get('conclusion')) else '#f59e9e'
+            parts.append(f'<circle cx="{x:.2f}" cy="{cy}" r="4" fill="{color}"/>')
+    axis.labels(parts,y+190)
+    _text(parts,42,y+213,f"Задержаны: {sum(delayed(r) for r in slots)} · Без сопоставленного старта: {sum(r.get('status')=='missed' for r in slots)} · Ручные: {len(manual)} · Не сопоставлены: {len(unmatched)}",16,'#bfd1e4')
+    _text(parts,42,y+238,'План рассчитан по cron; соответствие запусков предположительное. UTC+3.',15,'#bfd1e4')
+    _text(parts,42,y+258,'Красный: нет соответствия / неуспех · жёлтый: задержка ≥15 мин · зелёный: успех.',15,'#bfd1e4')
+    _text(parts,42,y+277,'Синие: автоматические старты · светло-синие: ручные · фиолетовые: запуск без соответствия.',15,'#bfd1e4')
+
+
 def render_history(metrics):
     if 'qualification_observed_at' in metrics:
         return render_client_history(metrics)
-    from datetime import timezone
-    import math
-    rows=metrics.get('history',[])[-40:]
-    parts=_chart_canvas(436,'DNS · история публикаций и проверок','Published and checked DNS pair history')
-    _text(parts,936,44,f'Последние {len(rows)} циклов',18,'#a7bdd3',anchor='end')
+    timed_rows=_timed_rows(metrics);rows=[row for _,row in timed_rows]
+    schedule=metrics.get('workflow_schedule')
+    height=436+(300 if schedule else 0)
+    parts=_chart_canvas(height,'DNS · история публикаций и проверок','Published and checked DNS pair history')
+    _text(parts,936,44,f'Последние {len(rows)} из {len(metrics.get("history",[]))} замеров',18,'#a7bdd3',anchor='end')
     series=(('records','#99b3ce','Опубликовано'),('checked_pairs','#69adff','Проверено'),
             ('successful_pairs','#5ed5bc','Успешные'),('quarantined','#f7c66b','Карантин'))
     latest=rows[-1] if rows else {}
@@ -347,112 +479,58 @@ def render_history(metrics):
         _text(parts,x+30,91,label,16,'#bfd1e4')
         _text(parts,x+14,127,_display(_value(latest,key)),30,color,True)
     _panel(parts,24,158,912,236)
-    maximum=max([1]+[_value(r,key) or 0 for r in rows for key,_,_ in series])
-    unit=10**max(0,int(math.log10(maximum))-1)
-    step=max(1,math.ceil(maximum/4/unit)*unit)
-    limit=step*4
-    left,right,top,bottom=82,914,179,357
-    for i in range(5):
-        val=i*step; y=bottom-(bottom-top)*i/4
-        parts.append(f'<path d="M{left} {y:.2f}H{right}" stroke="#3c5269" stroke-width="1" stroke-dasharray="4 5"/>')
-        _text(parts,left-12,y+5,val,14,'#a7bdd3',anchor='end')
-    def coords(i,val):
-        return (left+(right-left)*i/max(1,len(rows)-1),bottom-(bottom-top)*val/limit)
-    for key,color,label in series:
-        segment=[]
-        for i,row in enumerate(rows):
-            value=_value(row,key)
-            if value is None:
-                if len(segment)>1:
-                    parts.append(f'<polyline points="{" ".join(segment)}" stroke="{color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
-                segment=[]
-                continue
-            x,y=coords(i,value)
-            segment.append(f'{x:.2f},{y:.2f}')
-            if i==len(rows)-1 or i==0 or len(rows)<8 or not _value(rows[i-1],key) and key!='quarantined':
-                parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3" fill="{color}"/>')
-        if len(segment)>1:
-            parts.append(f'<polyline points="{" ".join(segment)}" stroke="{color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
-    if rows:
-        for index in sorted({0,len(rows)//2,len(rows)-1}):
-            x,_=coords(index,0)
-            date=timestamp(rows[index]['time']).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m %H:%M')
-            _text(parts,x,380,date,14,'#a7bdd3',anchor='start' if index==0 else 'end' if index==len(rows)-1 else 'middle')
-    else:
-        _text(parts,498,278,'Истории пока нет',22,'#a7bdd3',anchor='middle')
-    _text(parts,24,420,'Пропуски: исторические сведения о проверках отсутствуют. Время: UTC+3.',15,'#a7bdd3')
+    _plot_history(parts,timed_rows,[(k,c) for k,c,_ in series],82,912,179,357,steps=4,missed=_missed_slots(metrics))
+    _text(parts,24,420,'Разрывы: отсутствуют сопоставимые замеры или длительный интервал. Время: UTC+3.',15,'#a7bdd3')
+    if schedule:_render_workflow_timeline(parts,schedule,436)
     return ''.join(parts)+'</g></svg>\n'
 
 
 def render_client_history(metrics):
-    from datetime import timezone
-    import math
-    rows=metrics.get('history',[])[-30:]
-    has_security=any(row.get('security_total') is not None for row in rows)
-    has_client=any(row.get('client_checked') is not None for row in rows)
-    base=764 if has_security else 570
-    parts=_chart_canvas(base+(205 if has_client else 0),'DNS-AI · история публикаций и проверок','DNS client publication and measured TLS sample over time')
-    _text(parts,936,45,f'Последние {len(rows)} циклов',18,'#bfd1e4',anchor='end')
-    _text(parts,24,76,'Списки и кандидаты · число DNS-пар',22,bold=True)
-    _panel(parts,24,90,912,200)
-    _text(parts,42,115,'Опубликовано',17,'#5ed5bc',True)
-    _text(parts,247,115,'Кандидаты движка',17,'#99b3ce',True)
-    _text(parts,490,115,'Вне списков',17,'#f7c66b',True)
+    displayed=_timed_rows(metrics)
+    # A long historical hiatus can compress all new points into a few pixels.
+    # Retain a separate overview if necessary, with recent panels sharing
+    # their own seven-day (actual elapsed time) window. Both are labeled.
+    timed_rows=[(t,r) for t,r in displayed if t>=displayed[-1][0]-timedelta(days=7)]
+    rows=[row for _,row in timed_rows]
+    panels=[
+        ('Списки и кандидаты · число DNS-пар',
+         (('records','Опубликовано','#5ed5bc'),('candidate_pairs','Кандидаты движка','#99b3ce'),('excluded_pairs','Вне списков','#f7c66b'))),
+        ('HTTPS / TLS · фактические выборки текущих циклов',
+         (('tls_sampled','Проверено','#99b3ce'),('tls_ok','Успешно','#5ed5bc'),('tls_failed','Отказы','#f59e9e'))),
+        ('Репутация IP · фактические циклы',
+         (('security_full','Полный охват','#5ed5bc'),('security_partial','Частично','#f7c66b'),('security_unchecked','Не проверено','#99b3ce'))),
+        ('IP · сигналы источников (не доказательство угрозы)',
+         (('security_signals_current','В этом цикле','#f59e9e'),('security_signals_active','Актуальные','#f7c66b'),('security_signals_historical','Исторические','#99b3ce'))),
+        ('Приоритетный TLS-аудит допущенных пар',
+         (('client_checked','Проверено','#99b3ce'),('client_ok','Успешно','#5ed5bc'),('client_failed','Отказы','#f59e9e'))),
+    ]
+    # Always show publication and TLS panels; optional panels are available
+    # only when some genuine observation exists.
+    panels=[panel for i,panel in enumerate(panels) if i<2 or any(
+        _value(row,key) is not None for row in rows for key,_,_ in panel[1])]
+    overview = len(displayed)>len(timed_rows)
+    if overview:
+        panels.insert(0,('История публикаций · широкий интервал',panels[0][1]))
+    schedule=metrics.get('workflow_schedule')
+    height=96+len(panels)*236+(300 if schedule else 0)
+    parts=_chart_canvas(height,'DNS-AI · история публикаций и проверок','DNS client publication and measured TLS sample over time')
+    _text(parts,936,45,f'Последние {len(rows)} из {len(metrics.get("history",[]))} замеров',18,'#bfd1e4',anchor='end')
     latest=rows[-1] if rows else {}
-    for x,key,color in ((42,'records','#5ed5bc'),(247,'candidate_pairs','#99b3ce'),(490,'excluded_pairs','#f7c66b')):
-        _text(parts,x,146,_display(_value(latest,key)),27,color,True)
-    def plot(series,left,right,top,bottom):
-        maximum=max([1]+[_value(r,key) or 0 for r in rows for key,_ in series]);unit=10**max(0,int(math.log10(maximum))-1)
-        step=max(1,math.ceil(maximum/3/unit)*unit);limit=step*3
-        def coords(i,val):return (left+(right-left)*i/max(1,len(rows)-1),bottom-(bottom-top)*val/limit)
-        for i in range(4):
-            value=i*step;y=bottom-(bottom-top)*i/3
-            parts.append(f'<path d="M{left} {y:.2f}H{right}" stroke="#3c5269" stroke-width="1" stroke-dasharray="4 5"/>')
-            _text(parts,left-9,y+5,value,14,'#a7bdd3',anchor='end')
-        for key,color in series:
-            segment=[]
-            def flush():
-                if len(segment)>1:parts.append(f'<polyline points="{" ".join(segment)}" stroke="{color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
-            for i,row in enumerate(rows):
-                val=_value(row,key)
-                if val is None:flush();segment=[];continue
-                x,y=coords(i,val);segment.append(f'{x:.2f},{y:.2f}')
-                parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.5" fill="{color}"/>')
-            flush()
-        if rows:
-            for i in sorted({0,len(rows)//2,len(rows)-1}):
-                x,_=coords(i,0);date=timestamp(rows[i]['time']).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m %H:%M')
-                _text(parts,x,bottom+23,date,15,'#bfd1e4',anchor='start' if i==0 else 'end' if i==len(rows)-1 else 'middle')
-    plot((('records','#5ed5bc'),('candidate_pairs','#99b3ce'),('excluded_pairs','#f7c66b')),82,912,164,258)
-    _text(parts,24,324,'HTTPS / TLS · фактические выборки текущих циклов',21,bold=True)
-    _panel(parts,24,336,912,196)
-    for x,label,key,color in ((42,'Проверено','tls_sampled','#99b3ce'),(247,'Успешно','tls_ok','#5ed5bc'),(490,'Отказы','tls_failed','#f59e9e')):
-        _text(parts,x,361,label,17,color,True);_text(parts,x,390,_display(_value(latest,key)),27,color,True)
-    measured=[r for r in rows if r.get('tls_sampled') is not None]
-    if len(measured)==1:
-        r=measured[0];total=r['tls_sampled'];_bar(parts,42,427,872,28,[(r['tls_ok'],'#5ed5bc'),(r['tls_failed'],'#f59e9e')],total)
-        _text(parts,42,488,'Первый сопоставимый замер: '+timestamp(r['time']).astimezone(timezone(timedelta(hours=3))).strftime('%d.%m %H:%M'),18,'#bfd1e4')
-    elif measured:
-        rows=measured;plot((('tls_sampled','#99b3ce'),('tls_ok','#5ed5bc'),('tls_failed','#f59e9e')),82,912,408,499)
-    else:_text(parts,42,470,'Нет сопоставимых выборок TLS',21,'#bfd1e4')
-    if has_security:
-        # The TLS plot may narrow rows; recover the full history for security.
-        rows=[r for r in metrics.get('history',[])[-30:] if r.get('security_total') is not None]
-        last=rows[-1]
-        _text(parts,24,560,'Репутация IP · фактические циклы',21,bold=True)
-        _panel(parts,24,572,912,154)
-        for x,label,key,color in ((42,'Все 3 базы','security_full','#5ed5bc'),(247,'Частично','security_partial','#f7c66b'),(490,'Не проверено','security_unchecked','#99b3ce')):
-            _text(parts,x,597,label,17,color,True);_text(parts,x,626,_display(_value(last,key)),27,color,True)
-        plot((('security_full','#5ed5bc'),('security_partial','#f7c66b'),('security_unchecked','#99b3ce')),82,912,643,690)
-    if has_client:
-        rows=[r for r in metrics.get('history',[])[-30:] if r.get('client_checked') is not None];last=rows[-1]
-        _text(parts,24,base-10,'Приоритетный TLS-аудит допущенных пар',21,bold=True)
-        _panel(parts,24,base+2,912,167)
-        for x,label,key,color in ((42,'Проверено','client_checked','#99b3ce'),(247,'Успешно','client_ok','#5ed5bc'),(490,'Отказы','client_failed','#f59e9e')):
-            _text(parts,x,base+28,label,17,color,True);_text(parts,x,base+55,_display(_value(last,key)),27,color,True)
-        if len(rows)>=2:plot((('client_checked','#99b3ce'),('client_ok','#5ed5bc'),('client_failed','#f59e9e')),82,912,base+72,base+138)
-        else:
-            _bar(parts,42,base+85,872,28,[(last['client_ok'],'#5ed5bc'),(last['client_failed'],'#f59e9e')],last['client_checked'])
-            _text(parts,42,base+143,'Первый расширенный TLS-аудит',18,'#bfd1e4')
-    _text(parts,24,base+190 if has_client else base-15,'Пропуски = нет сопоставимого замера. Старые точки сохранены; время UTC+3.',17,'#bfd1e4')
+    missed=_missed_slots(metrics)
+    for i,(title,series) in enumerate(panels):
+        top=58+i*236
+        panel_rows=displayed if overview and i==0 else timed_rows
+        _text(parts,24,top+22,title,22,bold=True)
+        if overview:
+            _text(parts,936,top+22,('Последние '+str(len(displayed))+' замеров' if i==0 else 'Последние 7 суток'),16,'#bfd1e4',anchor='end')
+        _panel(parts,24,top+34,912,194)
+        for x,(key,label,color) in zip((42,247,490),series):
+            _text(parts,x,top+61,label,17,color,True)
+            _text(parts,x,top+90,_display(_value(latest,key)),27,color,True)
+        _plot_history(parts,panel_rows,[(key,color) for key,_,color in series],82,912,top+111,top+197,missed=missed)
+    end=58+len(panels)*236
+    if schedule:
+        _render_workflow_timeline(parts,schedule,end)
+        end+=300
+    _text(parts,24,end+24,'—: нет замера в последнем цикле. Разрывы: нет замера / длительный интервал. UTC+3.',15,'#bfd1e4')
     return ''.join(parts)+'</g></svg>\n'

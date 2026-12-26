@@ -13,6 +13,10 @@ def history_evidence(metrics):
     keys=('total','current_full','current_partial','current_unchecked')
     if all(type(registry.get(k)) is int for k in keys) and sum(registry[k] for k in keys[1:])==registry['total']:
         row.update(security_total=registry['total'],security_full=registry['current_full'],security_partial=registry['current_partial'],security_unchecked=registry['current_unchecked'])
+    security=metrics.get('security_audit',{})
+    for k in ('signals_current','signals_active','signals_historical'):
+        if type(security.get(k)) is int:
+            row['security_'+k]=security[k]
     return row
 
 
@@ -43,6 +47,10 @@ def add_observatory(metrics, prior, working, previous):
             checked=value.get('checked_current')
             total=snapshot.get('ip_audit_summary',{}).get('total')
             if type(checked) is int and checked>0 and type(total) is int and checked<=total:
+                # Do not let a newer partial sample erase a full snapshot.
+                old=retained.get(key)
+                if old and old['checked']==old['total'] and checked!=total:
+                    continue
                 retained[key]={'time':snapshot['time'],'checked':checked,'total':total,
                                'signals':value.get('alerts_current'), 'requests':value.get('requests'),
                                'errors':value.get('errors')}

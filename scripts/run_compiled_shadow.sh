@@ -110,6 +110,12 @@ cp generated/hosts generated/raw-donor.hosts
 # Collect optional independent IP reputation evidence
 audit=()
 if [[ "$AUDIT_RETAINED" == "true" || ! -s previous/ip-registry.json ]]; then audit+=(--audit-retained); fi
+# Retained audits prioritize actual client IPs, preserving engine candidate classes.
+if [[ ${#audit[@]} -gt 0 ]]; then
+  client_hosts="${DNS_AI_CLIENT_HOSTS:-previous/hosts}"
+  [[ -f "$client_hosts" ]] || client_hosts=previous/hosts
+  python3 "$CONTROL_DIR/security_audit.py" prioritize --registry generated/ip-registry.json --published "$client_hosts"
+fi
 "$ENGINE" fetch_reputation --candidate generated/raw-donor.hosts --previous previous/hosts --registry generated/ip-registry.json --output generated/auto-reputation.json "${audit[@]}"
 
 # Query ThreatFox for exact IP IOC evidence

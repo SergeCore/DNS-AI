@@ -18,6 +18,7 @@ from dashboard_readme import render_readme
 from service_scope_chart import render_service_scope_svg
 from coverage_layout import SERVICES, render_coverage
 from cycle_metrics import render_audit, render_history
+from workflow_schedule import validate_timeline
 from qualification import CONTINUITY, render_status, render_client_coverage, read_policy
 from coverage_layout import SERVICE_CARDS, OTHER
 
@@ -136,9 +137,42 @@ def timestamp(value):
     need(type(value) is str and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})', value), 'invalid timestamp')
     need(datetime.fromisoformat(value.replace('Z','+00:00')).tzinfo is not None, 'missing timezone')
 
+def validate_security_audit(audit):
+    fields='time total published_total requested_full last_full_attempt last_full_reputation last_full_audit sources signals_current signals_active signals_historical'.split()
+    keys(audit,fields,fields)
+    timestamp(audit['time'])
+    need(type(audit['requested_full']) is bool, 'invalid full audit marker')
+    for field in ('total','published_total','signals_current','signals_active','signals_historical'):
+        need(type(audit[field]) is int and num(audit[field]), 'invalid security count')
+    total=audit['total'];published=audit['published_total']
+    need(published<=total and all(audit[k]<=total for k in ('signals_current','signals_active','signals_historical')), 'invalid security totals')
+    now=datetime.fromisoformat(audit['time'].replace('Z','+00:00'))
+    for field in ('last_full_attempt','last_full_reputation','last_full_audit'):
+        row=audit[field]
+        if row is not None:
+            keys(row,('time','total'),('time','total'));timestamp(row['time'])
+            need(type(row['total']) is int and num(row['total']) and datetime.fromisoformat(row['time'].replace('Z','+00:00'))<=now,'invalid full audit observation')
+    keys(audit['sources'],PROVIDERS,PROVIDERS)
+    counts='requests errors rate_limited checked_current signals_current unconfirmed fresh stale never_checked published_checked_current published_fresh published_stale published_never_checked signals_active signals_historical unknown_current unknown_fresh'.split()
+    for row in audit['sources'].values():
+        fields=counts+['status','last_success'];keys(row,fields,fields)
+        need(row['status'] in ('not_configured','no_requests','partial','rate_limited','complete','error'),'invalid source status')
+        need(all(type(row[k]) is int and num(row[k]) for k in counts),'invalid source count')
+        need(row['checked_current']+row['errors']+row['unconfirmed']==row['requests'] and row['rate_limited']<=row['errors'],'invalid source requests')
+        need(row['fresh']+row['stale']+row['never_checked']==total and row['published_fresh']+row['published_stale']+row['published_never_checked']==published,'invalid source coverage')
+        need(row['published_checked_current']<=min(row['checked_current'],published) and row['published_fresh']<=row['fresh'] and row['published_stale']<=row['stale'] and row['published_never_checked']<=row['never_checked'],'invalid published coverage')
+        need(row['signals_current']+row['unknown_current']<=row['checked_current']<=total and row['signals_active']+row['unknown_fresh']<=row['fresh'] and row['signals_historical']<=total-row['signals_active'],'invalid source signals')
+        if row['last_success'] is not None:
+            timestamp(row['last_success']);need(datetime.fromisoformat(row['last_success'].replace('Z','+00:00'))<=now,'future source timestamp')
+        else: need(row['fresh']+row['stale']==0,'missing source evidence')
+
 def validate_dashboard(obj, history):
     base = {'time','publication','counts','history','pair_history','lifecycle_counts','providers','regions'}
-    keys(obj, base | METRICS.keys() | {'client_coverage','qualification_observed_at','cycle','comparison','comparison_observed_at','last_provider_audit','engine_history_observed_at','coverage_candidate_observed_at','coverage_candidate_total','client_tls_audit'}, base)
+    keys(obj, base | METRICS.keys() | {'client_coverage','qualification_observed_at','cycle','comparison','comparison_observed_at','last_provider_audit','engine_history_observed_at','coverage_candidate_observed_at','coverage_candidate_total','client_tls_audit','workflow_schedule','security_audit'}, base)
+    if 'workflow_schedule' in obj: validate_timeline(obj['workflow_schedule'])
+    if 'security_audit' in obj:
+        validate_security_audit(obj['security_audit'])
+        need(obj['security_audit']['total']==obj.get('ip_audit_summary',{}).get('total'),'security registry count mismatch')
     if 'qualification_observed_at' in obj: timestamp(obj['qualification_observed_at'])
     if 'client_tls_audit' in obj:
         a=obj['client_tls_audit'];numbers=tuple(g+'_'+k for g in ('published','excluded') for k in ('total','selected','checked','ok','failed','certificate','timeout','network','cursor'))
@@ -190,11 +224,11 @@ def validate_dashboard(obj, history):
     for section, fields in METRICS.items():
         if section in obj:
             metrics(obj[section], fields)
-    need(type(history) is list and len(history) <= 90 and history == obj['history'], 'history mismatch')
+    need(type(history) is list and len(history) <= 2000 and history == obj['history'], 'history mismatch')
     for row in history:
-        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs','candidate_pairs','excluded_pairs','tls_sampled','tls_ok','tls_failed','new_quarantined','security_total','security_full','security_partial','security_unchecked','client_checked','client_ok','client_failed','client_excluded_checked','client_excluded_ok','client_excluded_failed'), ('time',))
+        keys(row, ('time','records','quarantined','checked_pairs','successful_pairs','stale_pairs','candidate_pairs','excluded_pairs','tls_sampled','tls_ok','tls_failed','new_quarantined','security_total','security_full','security_partial','security_unchecked','client_checked','client_ok','client_failed','client_excluded_checked','client_excluded_ok','client_excluded_failed','security_signals_current','security_signals_active','security_signals_historical'), ('time',))
         timestamp(row['time'])
-        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs candidate_pairs excluded_pairs tls_sampled tls_ok tls_failed new_quarantined security_total security_full security_partial security_unchecked client_checked client_ok client_failed client_excluded_checked client_excluded_ok client_excluded_failed')
+        metrics({k:v for k,v in row.items() if k != 'time'}, 'records quarantined checked_pairs successful_pairs stale_pairs candidate_pairs excluded_pairs tls_sampled tls_ok tls_failed new_quarantined security_total security_full security_partial security_unchecked client_checked client_ok client_failed client_excluded_checked client_excluded_ok client_excluded_failed security_signals_current security_signals_active security_signals_historical')
         for prefix in ('client','client_excluded'):
             if any(prefix+'_'+k in row for k in ('checked','ok','failed')): need(all(type(row.get(prefix+'_'+k)) is int for k in ('checked','ok','failed')) and row[prefix+'_ok']+row[prefix+'_failed']==row[prefix+'_checked'], 'history client TLS counters')
         if any(k in row for k in ('security_total','security_full','security_partial','security_unchecked')): need(all(type(row.get(k)) is int for k in ('security_total','security_full','security_partial','security_unchecked')) and row['security_full']+row['security_partial']+row['security_unchecked']==row['security_total'], 'history security totals')
@@ -328,6 +362,8 @@ def validate(root, run_id, policy=None, require_qualified=False):
     if not qualified: validate_svg(root/'monitoring/status.svg')
     validate_readme((root/'README.md').read_text(encoding='utf-8'), dashboard, rotation)
     pairs = validate_feeds(root, m)
+    if 'security_audit' in dashboard:
+        need(dashboard['security_audit']['published_total']==len({ip for ip,_ in pairs}),'published security IP count mismatch')
     if qualified:
         q=dashboard.get('qualification',{})
         need(set(q)==set(METRICS['qualification'].split()) and all(type(v) is int and v>=0 for v in q.values()), 'qualification counters')

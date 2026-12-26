@@ -96,7 +96,12 @@ def project_dashboard(metrics, working, candidates, services, prior_history, now
     q={'candidate_pairs':len(candidates),'working_pairs':len(working),'excluded_pairs':len(candidates-working),
        'candidate_domains':len({d for _,d in candidates}), 'uncovered_domains':len({d for _,d in candidates}-{d for _,d in working})}
     metrics['qualification']=q
-    rows=migrate_history([r for r in prior_history if r.get('time')!=metrics['time']][-89:])
+    # Preserve the available published history, not just the display window.
+    # A finite fail-closed bound protects the public JSON release size; archive
+    # or explicitly migrate before reaching it rather than silently dropping data.
+    rows=migrate_history([r for r in prior_history if r.get('time')!=metrics['time']])
+    if len(rows)>=2000:
+        raise ValueError('Public history capacity reached; archival migration required')
     row={'time':metrics['time'],'records':len(working),'candidate_pairs':len(candidates),
          'excluded_pairs':q['excluded_pairs']}
     audit=metrics.get('existing_audit',{})
@@ -128,6 +133,9 @@ def render_status(metrics):
     _text(parts,24,225,f'Домены с опубликованными парами: {d} / {d+u}',22,bold=True)
     _text(parts,24,251,f'Без пары: {u}  ·  IP в списках: {metrics.get("infrastructure",{}).get("unique_ips",0)}  ·  Новый карантин: {_display(_value(metrics["counts"],"quarantined_new"))}',18,'#bfd1e4')
     audit=metrics.get('existing_audit',{});p=metrics.get('providers',{}).get('ripestat',{});r=metrics.get('ip_audit_summary',{})
+    if 'security_audit' in metrics:
+        source=metrics['security_audit']['sources']['ripestat']
+        p={'observed':source['checked_current'],'rpki_valid':source['checked_current']-source['signals_current']-source['unknown_current'],'rpki_invalid':source['signals_current']}
     cards=(('TLS · текущая выборка',_display(_value(audit,'tls_ok'))+' / '+_display(_value(audit,'sampled')),'Отказы: '+_display(_value(audit,'tls_failed'))),
            ('RIPEstat / RPKI · цикл',_display(_value(p,'rpki_valid'))+' / '+_display(_value(p,'observed')),'Невалидных: '+_display(_value(p,'rpki_invalid'))),
            ('Репутация · все 3 базы',_display(_value(r,'current_full'))+' / '+_display(_value(r,'total')),'Не проверено: '+_display(_value(r,'current_unchecked'))))

@@ -13,13 +13,15 @@ from observatory import add_observatory
 from client_tls_audit import audit as audit_client_tls
 from coverage_layout import render_coverage
 from cycle_metrics import render_audit, render_history
+from security_audit import summarize as summarize_security
+from workflow_schedule import collect as collect_workflow
 from qualification import (CONTINUITY, parse_pairs, read_policy, qualified_projection, render_payload,
                            project_dashboard, render_status, render_client_coverage, sha)
 
 def read(path): return json.loads(path.read_text(encoding='utf-8'))
 def put(path,data): path.write_text(json.dumps(data,ensure_ascii=False,sort_keys=True,indent=2)+'\n',encoding='utf-8')
 
-def apply(root, policy, services, prior, audit_client=False):
+def apply(root, policy, services, prior, audit_client=False, security_state=None):
     m=read(root/'publication.json')
     if (root/CONTINUITY).exists(): raise ValueError('Already projected release')
     for name in ('hosts','adguard.txt'):
@@ -50,6 +52,11 @@ def apply(root, policy, services, prior, audit_client=False):
         now=datetime.now(timezone.utc)
     changed=working!=previous
     project_dashboard(metric,working,candidates,read(services),prev_history,now.isoformat())
+    if security_state is not None:
+        if security_state.is_file():
+            metric["security_audit"]=summarize_security(read(security_state),{ip for ip,_ in working})
+        elif "security_audit" in metric:
+            raise ValueError("Missing security audit ledger")
     add_observatory(metric,prev_metric,working,previous)
     if result is not None:
         metric['client_tls_audit']=result
@@ -60,6 +67,7 @@ def apply(root, policy, services, prior, audit_client=False):
     trigger=os.environ.get('GITHUB_EVENT_NAME')
     if started and trigger in ('schedule','workflow_dispatch'):
         metric['cycle']={'started_at':started,'prepared_at':now.isoformat(),'trigger':trigger,'run_id':m['run_id']}
+        metric['workflow_schedule']=collect_workflow(os.environ.get('GH_TOKEN'),current_id=m['run_id'],current_cron=os.environ.get('DNS_AI_SCHEDULE_CRON'),prior=prev_metric.get('workflow_schedule'))
     # A HOLD from the engine still prevents changing its source state.
     # An explicit admission-policy removal is a client publication decision.
     status='publish' if changed else m['status']
@@ -97,6 +105,7 @@ if __name__=='__main__':
     p.add_argument('--policy',type=Path,required=True)
     p.add_argument('--services',type=Path,required=True)
     p.add_argument('--prior-public',type=Path)
+    p.add_argument('--security-state',type=Path)
     p.add_argument('--audit-client',action='store_true',help='Bounded public pair TLS diagnostics (observation only)')
     a=p.parse_args()
-    print(apply(a.root,a.policy,a.services,a.prior_public,a.audit_client))
+    print(apply(a.root,a.policy,a.services,a.prior_public,a.audit_client,a.security_state))

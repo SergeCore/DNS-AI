@@ -12,6 +12,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from dashboard_readme import render_readme
+from security_audit import update as update_security, summarize as summarize_security, hosts_ips
+from ripe_monitor import supplement
 from coverage_layout import render_coverage
 from cycle_metrics import reconcile_history, add_current_audit, render_audit, extend_history, render_history
 
@@ -82,7 +84,21 @@ def stage(root, output, engine, key):
     if aggregate.get('pair_history'):
         aggregate['pair_history'] = reconcile_history(aggregate, {tuple(row) for row in pairs}, read_json(gen/'resilience.json'))
     if aggregate.get('ip_audit_summary'):
-        add_current_audit(aggregate, read_json(gen/'ip-registry.json'), read_json(gen/'merged-reputation.json'), now)
+        registry=read_json(gen/'ip-registry.json')
+        reputation=read_json(gen/'merged-reputation.json')
+        add_current_audit(aggregate, registry, reputation, now)
+        security_file=prior/'security-audit.json'
+        old_security=read_json(security_file) if security_file.is_file() else None
+        ripe=read_json(gen/'ip-intelligence.json')
+        inventory={row['ip'] for row in registry['addresses']}
+        full_requested=os.environ.get('AUDIT_RETAINED','false')=='true'
+        if full_requested:
+            client=Path(os.environ.get('DNS_AI_CLIENT_HOSTS',str(prior/'hosts')))
+            if not client.is_file(): client=prior/'hosts'
+            ripe=supplement(ripe, inventory, hosts_ips(client), previous=old_security)
+        state=update_security(old_security, inventory, reputation, ripe, datetime.now(timezone.utc), full_requested)
+        (snapshot/'previous/security-audit.json').write_text(json.dumps(state,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+        aggregate['security_audit']=summarize_security(state, {ip for ip,_ in pairs})
     raw_history = snapshot/'previous/history.json'
     if 'history' in aggregate:
         updated = extend_history(aggregate, read_json(prior/'history.json'), read_json(raw_history))
