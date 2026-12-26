@@ -5,6 +5,6 @@
   "removed_still_active": 32,
   "removed_with_repeated_failures": 2,
   "events_dropped": 0,
-  "observed_events": 5854,
-  "candidate_transitions": 308
+  "observed_events": 5858,
+  "candidate_transitions": 4
 }
