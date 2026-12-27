@@ -1,8 +1,8 @@
 # DNS-AI Observatory
 
-**Список прошёл проверку для публикации** · 27.12.2026 01:33 (UTC+3)
+**Список прошёл проверку для публикации** · 27.12.2026 09:44 (UTC+3)
 
-Автоматический запуск: **27.12.2026 01:32:45** · подготовка завершена **27.12.2026 01:35:34** (UTC+3). [Прогон #52018676521](https://github.com/SergeCore/DNS-AI/actions/runs/52018676521).
+Автоматический запуск: **27.12.2026 09:44:00** · подготовка завершена **27.12.2026 09:46:43** (UTC+3). [Прогон #52070558322](https://github.com/SergeCore/DNS-AI/actions/runs/52070558322).
 
 
 **[AdGuard](lists/adguard.txt) · [Hosts](lists/hosts) · [Проверки CI](https://github.com/SergeCore/DNS-AI/actions/workflows/production.yml)**
