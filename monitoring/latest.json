@@ -2,7 +2,7 @@
   "client_coverage": [
     {
       "candidate_domains": 55,
-      "candidate_pairs": 157,
+      "candidate_pairs": 158,
       "name": "Gemini / Google AI",
       "published_domains": 49,
       "published_pairs": 84
@@ -103,59 +103,59 @@
     "deferred_additions": 0,
     "excluded_certificate": 7,
     "excluded_checked": 24,
-    "excluded_cursor": 154,
+    "excluded_cursor": 178,
     "excluded_failed": 23,
     "excluded_network": 1,
     "excluded_ok": 1,
     "excluded_selected": 24,
     "excluded_timeout": 15,
-    "excluded_total": 304,
-    "finished_at": "2026-12-27T20:18:41.964569+00:00",
+    "excluded_total": 305,
+    "finished_at": "2026-12-28T01:52:04.784243+00:00",
     "published_certificate": 0,
     "published_checked": 308,
     "published_cursor": 0,
-    "published_failed": 1,
+    "published_failed": 0,
     "published_network": 0,
-    "published_ok": 307,
+    "published_ok": 308,
     "published_selected": 308,
-    "published_timeout": 1,
+    "published_timeout": 0,
     "published_total": 308,
-    "started_at": "2026-12-27T20:17:04.707388+00:00"
+    "started_at": "2026-12-28T01:50:44.746447+00:00"
   },
   "comparison": {
     "added_domains": 0,
     "added_pairs": 0,
-    "previous_candidates": 611,
+    "previous_candidates": 612,
     "previous_pairs": 308,
-    "previous_tls_failed": 17,
-    "previous_tls_ok": 15,
+    "previous_tls_failed": 16,
+    "previous_tls_ok": 16,
     "previous_tls_sampled": 32,
     "removed_domains": 0,
     "removed_pairs": 0
   },
-  "comparison_observed_at": "2026-12-27T11:56:33.119917+00:00",
+  "comparison_observed_at": "2026-12-27T20:15:58.421328+00:00",
   "counts": {
     "published_domains": 172,
     "published_pairs": 308,
-    "quarantined_new": 1,
+    "quarantined_new": 4,
     "retired_old": 0,
     "verified_new": 1
   },
-  "coverage_candidate_observed_at": "2026-12-27T20:15:58.421328+00:00",
-  "coverage_candidate_total": 612,
+  "coverage_candidate_observed_at": "2026-12-28T01:49:12.085680+00:00",
+  "coverage_candidate_total": 613,
   "cycle": {
-    "prepared_at": "2026-12-27T20:18:41.966502+00:00",
-    "run_id": "52165415695-1",
-    "started_at": "2026-12-27T20:15:31Z",
+    "prepared_at": "2026-12-28T01:52:04.785987+00:00",
+    "run_id": "52204866859-1",
+    "started_at": "2026-12-28T01:48:47Z",
     "trigger": "schedule"
   },
   "donor_inventory": {
-    "donor_pairs": 211,
-    "donor_unique_ips": 9,
-    "new_unique_ips": 4,
+    "donor_pairs": 209,
+    "donor_unique_ips": 8,
+    "new_unique_ips": 3,
     "published_unique_ips": 10
   },
-  "engine_history_observed_at": "2026-12-27T20:15:58.421328+00:00",
+  "engine_history_observed_at": "2026-12-28T01:49:12.085680+00:00",
   "existing_audit": {
     "sampled": 32,
     "tls_failed": 16,
@@ -168,8 +168,8 @@
   "feed_integrity": {
     "additions": 1,
     "duplicate_pairs": 0,
-    "previous_pairs": 611,
-    "published_pairs": 612,
+    "previous_pairs": 612,
+    "published_pairs": 613,
     "retirements": 0,
     "unexplained_removals": 0,
     "unverified_additions": 0
@@ -1054,6 +1054,29 @@
       "tls_failed": 16,
       "tls_ok": 16,
       "tls_sampled": 32
+    },
+    {
+      "candidate_pairs": 613,
+      "client_checked": 308,
+      "client_excluded_checked": 24,
+      "client_excluded_failed": 23,
+      "client_excluded_ok": 1,
+      "client_failed": 0,
+      "client_ok": 308,
+      "excluded_pairs": 305,
+      "new_quarantined": 4,
+      "records": 308,
+      "security_full": 0,
+      "security_partial": 0,
+      "security_signals_active": 2,
+      "security_signals_current": 0,
+      "security_signals_historical": 0,
+      "security_total": 18,
+      "security_unchecked": 18,
+      "time": "2026-12-28T01:49:12.085680+00:00",
+      "tls_failed": 16,
+      "tls_ok": 16,
+      "tls_sampled": 32
     }
   ],
   "infrastructure": {
@@ -1112,114 +1135,114 @@
   },
   "pair_history": [
     {
-      "coverage_percent": 92,
+      "coverage_percent": 91,
       "name": "Gemini / Google AI",
-      "ok": 83,
-      "repeated": 41,
-      "single": 20,
-      "stale": 119,
-      "success_percent": 58,
-      "total": 157,
-      "unknown": 13
+      "ok": 87,
+      "repeated": 40,
+      "single": 16,
+      "stale": 114,
+      "success_percent": 61,
+      "total": 158,
+      "unknown": 15
     },
     {
-      "coverage_percent": 93,
+      "coverage_percent": 95,
       "name": "DeepL",
       "ok": 50,
-      "repeated": 38,
-      "single": 19,
-      "stale": 84,
-      "success_percent": 47,
+      "repeated": 41,
+      "single": 18,
+      "stale": 87,
+      "success_percent": 46,
       "total": 115,
-      "unknown": 8
+      "unknown": 6
     },
     {
       "coverage_percent": 95,
       "name": "ChatGPT / OpenAI",
-      "ok": 58,
+      "ok": 60,
       "repeated": 33,
-      "single": 14,
-      "stale": 79,
-      "success_percent": 55,
+      "single": 13,
+      "stale": 86,
+      "success_percent": 57,
       "total": 111,
-      "unknown": 6
+      "unknown": 5
     },
     {
-      "coverage_percent": 90,
+      "coverage_percent": 94,
       "name": "Claude / Anthropic",
-      "ok": 27,
-      "repeated": 25,
-      "single": 8,
-      "stale": 52,
-      "success_percent": 45,
+      "ok": 28,
+      "repeated": 28,
+      "single": 7,
+      "stale": 51,
+      "success_percent": 44,
       "total": 67,
-      "unknown": 7
+      "unknown": 4
     },
     {
-      "coverage_percent": 93,
+      "coverage_percent": 89,
       "name": "Cursor",
-      "ok": 18,
+      "ok": 16,
       "repeated": 18,
       "single": 7,
-      "stale": 30,
-      "success_percent": 42,
+      "stale": 29,
+      "success_percent": 39,
       "total": 46,
-      "unknown": 3
-    },
-    {
-      "coverage_percent": 95,
-      "name": "JetBrains AI",
-      "ok": 21,
-      "repeated": 13,
-      "single": 2,
-      "stale": 25,
-      "success_percent": 58,
-      "total": 38,
-      "unknown": 2
-    },
-    {
-      "coverage_percent": 97,
-      "name": "Grok / xAI",
-      "ok": 15,
-      "repeated": 12,
-      "single": 4,
-      "stale": 22,
-      "success_percent": 48,
-      "total": 32,
-      "unknown": 1
+      "unknown": 5
     },
     {
       "coverage_percent": 92,
-      "name": "ElevenLabs",
-      "ok": 9,
-      "repeated": 8,
-      "single": 5,
-      "stale": 12,
-      "success_percent": 41,
-      "total": 24,
+      "name": "JetBrains AI",
+      "ok": 20,
+      "repeated": 13,
+      "single": 2,
+      "stale": 24,
+      "success_percent": 57,
+      "total": 38,
+      "unknown": 3
+    },
+    {
+      "coverage_percent": 94,
+      "name": "Grok / xAI",
+      "ok": 15,
+      "repeated": 11,
+      "single": 4,
+      "stale": 23,
+      "success_percent": 50,
+      "total": 32,
       "unknown": 2
     },
     {
-      "coverage_percent": 0,
-      "name": "CapCut",
-      "ok": 0,
-      "repeated": 0,
-      "single": 0,
-      "stale": 0,
-      "success_percent": null,
-      "total": 6,
-      "unknown": 6
+      "coverage_percent": 71,
+      "name": "ElevenLabs",
+      "ok": 6,
+      "repeated": 7,
+      "single": 4,
+      "stale": 11,
+      "success_percent": 35,
+      "total": 24,
+      "unknown": 7
     },
     {
-      "coverage_percent": 50,
-      "name": "Microsoft Copilot",
+      "coverage_percent": 83,
+      "name": "CapCut",
       "ok": 2,
+      "repeated": 3,
+      "single": 0,
+      "stale": 0,
+      "success_percent": 40,
+      "total": 6,
+      "unknown": 1
+    },
+    {
+      "coverage_percent": 75,
+      "name": "Microsoft Copilot",
+      "ok": 3,
       "repeated": 0,
       "single": 0,
       "stale": 1,
       "success_percent": 100,
       "total": 4,
-      "unknown": 2
+      "unknown": 1
     },
     {
       "coverage_percent": 0,
@@ -1233,15 +1256,15 @@
       "unknown": 1
     },
     {
-      "coverage_percent": 50,
+      "coverage_percent": 100,
       "name": "GitHub Copilot / Visual Studio",
       "ok": 0,
-      "repeated": 1,
+      "repeated": 2,
       "single": 0,
-      "stale": 0,
+      "stale": 1,
       "success_percent": 0,
       "total": 2,
-      "unknown": 1
+      "unknown": 0
     },
     {
       "coverage_percent": 100,
@@ -1249,7 +1272,7 @@
       "ok": 1,
       "repeated": 0,
       "single": 0,
-      "stale": 0,
+      "stale": 1,
       "success_percent": 100,
       "total": 1,
       "unknown": 0
@@ -1257,18 +1280,18 @@
     {
       "coverage_percent": 88,
       "name": "Другие сервисы",
-      "ok": 4,
-      "repeated": 3,
+      "ok": 5,
+      "repeated": 2,
       "single": 0,
-      "stale": 2,
-      "success_percent": 57,
+      "stale": 4,
+      "success_percent": 71,
       "total": 8,
       "unknown": 1
     }
   ],
   "probe_budget": {
-    "actual_requests": 53,
-    "cache_hits": 13,
+    "actual_requests": 51,
+    "cache_hits": 15,
     "deferred_requests": 0,
     "logical_checks": 66,
     "max_requests": 80
@@ -1285,10 +1308,10 @@
       "status": "unknown"
     },
     "ripestat": {
-      "observed": 4,
-      "requests": 4,
+      "observed": 3,
+      "requests": 3,
       "rpki_invalid": 0,
-      "rpki_valid": 4,
+      "rpki_valid": 3,
       "status": "queried",
       "unknown": 0
     },
@@ -1316,8 +1339,8 @@
   "publication": "publish",
   "qualification": {
     "candidate_domains": 214,
-    "candidate_pairs": 612,
-    "excluded_pairs": 304,
+    "candidate_pairs": 613,
+    "excluded_pairs": 305,
     "uncovered_domains": 42,
     "working_pairs": 308
   },
@@ -1331,11 +1354,11 @@
     }
   },
   "resilience": {
-    "published_pairs": 612,
-    "sampled_pairs": 53,
-    "suspected_pairs": 215,
-    "tls_verified_pairs": 30,
-    "unverified_pairs": 23
+    "published_pairs": 613,
+    "sampled_pairs": 51,
+    "suspected_pairs": 223,
+    "tls_verified_pairs": 26,
+    "unverified_pairs": 25
   },
   "security_audit": {
     "last_full_attempt": {
@@ -1375,17 +1398,17 @@
         "unknown_fresh": 0
       },
       "ripestat": {
-        "checked_current": 4,
+        "checked_current": 3,
         "errors": 0,
         "fresh": 18,
-        "last_success": "2026-12-27T20:17:04.512382+00:00",
+        "last_success": "2026-12-28T01:50:44.594800+00:00",
         "never_checked": 0,
         "published_checked_current": 0,
         "published_fresh": 6,
         "published_never_checked": 0,
         "published_stale": 0,
         "rate_limited": 0,
-        "requests": 4,
+        "requests": 3,
         "signals_active": 2,
         "signals_current": 0,
         "signals_historical": 0,
@@ -1438,7 +1461,7 @@
         "unknown_fresh": 0
       }
     },
-    "time": "2026-12-27T20:17:04.512382+00:00",
+    "time": "2026-12-28T01:50:44.594800+00:00",
     "total": 18
   },
   "security_signals": {
@@ -1446,21 +1469,21 @@
     "http_warnings": 0,
     "reputation_quarantined": 0,
     "rpki_quarantined": 0,
-    "tls_quarantined": 1
+    "tls_quarantined": 4
   },
   "service_ip_matrix": {
     "sampled_groups": 24,
     "services": 12,
-    "tls_ok_groups": 16,
+    "tls_ok_groups": 13,
     "total_groups": 78,
     "unsampled_groups": 54
   },
-  "time": "2026-12-27T20:15:58.421328+00:00",
+  "time": "2026-12-28T01:49:12.085680+00:00",
   "waitlist": {
-    "archived_candidates": 383,
+    "archived_candidates": 528,
     "promoted": 0,
     "quarantined": 0,
-    "total_waiting": 969
+    "total_waiting": 824
   },
   "workflow_schedule": {
     "manual": [
@@ -1538,7 +1561,7 @@
       }
     ],
     "matching": "inferred",
-    "observed_at": "2026-12-27T20:18:42+00:00",
+    "observed_at": "2026-12-28T01:52:05+00:00",
     "slots": [
       {
         "scheduled_at": "2026-12-22T22:00:00+00:00",
@@ -1836,16 +1859,59 @@
         "status": "missed"
       },
       {
+        "completed_at": "2026-12-27T20:18:56+00:00",
+        "conclusion": "success",
         "delay_seconds": 4527,
         "match": "event",
         "queued_at": "2026-12-27T20:15:27+00:00",
         "run_id": "52165415695-1",
         "scheduled_at": "2026-12-27T19:00:00+00:00",
         "started_at": "2026-12-27T20:15:27+00:00",
-        "status": "in_progress"
+        "status": "completed"
       },
       {
         "scheduled_at": "2026-12-27T22:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "delay_seconds": 2923,
+        "match": "event",
+        "queued_at": "2026-12-28T01:48:43+00:00",
+        "run_id": "52204866859-1",
+        "scheduled_at": "2026-12-28T01:00:00+00:00",
+        "started_at": "2026-12-28T01:48:43+00:00",
+        "status": "in_progress"
+      },
+      {
+        "scheduled_at": "2026-12-28T04:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-28T05:15:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-28T07:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-28T10:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-28T13:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-28T16:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-28T19:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2026-12-28T22:00:00+00:00",
         "status": "pending"
       }
     ],
