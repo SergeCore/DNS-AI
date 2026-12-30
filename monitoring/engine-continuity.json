@@ -1,11 +1,11 @@
 {
   "domains": 214,
   "files": {
-    "adguard.txt": "4d4bcc0dc6822d40f2615cc5a5f0334aa82ce45b380d7ed28106485580f92ca2",
-    "hosts": "d5bbbbe58dcd988ad494babcf24e6e1cc21513636860f118d7d1e199305147c3"
+    "adguard.txt": "8240e20c5bf6a0ea159d30fb1f66d3e0fae3c5dcdce8e24c21c15ff87989dae3",
+    "hosts": "22a9cf393a779e2aa771671be63108d287620f7515e4cc046fb734c01088dde3"
   },
   "pairs": 614,
   "revision": "d0914b7ec2fa84dc",
-  "run_id": "52576762759-1",
+  "run_id": "52641610898-1",
   "status": "publish"
 }
