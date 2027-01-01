@@ -4,7 +4,7 @@
   "unchanged_pairs": 358,
   "removed_still_active": 21,
   "removed_with_repeated_failures": 0,
-  "events_dropped": 1128,
+  "events_dropped": 1130,
   "observed_events": 10000,
-  "candidate_transitions": 275
+  "candidate_transitions": 2
 }
