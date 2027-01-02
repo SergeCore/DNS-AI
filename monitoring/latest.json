@@ -101,16 +101,16 @@
   ],
   "client_tls_audit": {
     "deferred_additions": 0,
-    "excluded_certificate": 7,
+    "excluded_certificate": 9,
     "excluded_checked": 24,
-    "excluded_cursor": 304,
-    "excluded_failed": 23,
-    "excluded_network": 5,
-    "excluded_ok": 1,
+    "excluded_cursor": 21,
+    "excluded_failed": 24,
+    "excluded_network": 3,
+    "excluded_ok": 0,
     "excluded_selected": 24,
-    "excluded_timeout": 11,
+    "excluded_timeout": 12,
     "excluded_total": 307,
-    "finished_at": "2027-01-01T17:52:24.763924+00:00",
+    "finished_at": "2027-01-02T00:25:54.462618+00:00",
     "published_certificate": 0,
     "published_checked": 308,
     "published_cursor": 0,
@@ -120,33 +120,33 @@
     "published_selected": 308,
     "published_timeout": 0,
     "published_total": 308,
-    "started_at": "2027-01-01T17:51:10.130093+00:00"
+    "started_at": "2027-01-02T00:24:38.376095+00:00"
   },
   "comparison": {
     "added_domains": 0,
     "added_pairs": 0,
     "previous_candidates": 615,
     "previous_pairs": 308,
-    "previous_tls_failed": 16,
-    "previous_tls_ok": 16,
+    "previous_tls_failed": 14,
+    "previous_tls_ok": 18,
     "previous_tls_sampled": 32,
     "removed_domains": 0,
     "removed_pairs": 0
   },
-  "comparison_observed_at": "2027-01-01T13:49:23.628067+00:00",
+  "comparison_observed_at": "2027-01-01T17:49:56.407423+00:00",
   "counts": {
     "published_domains": 172,
     "published_pairs": 308,
-    "quarantined_new": 2,
+    "quarantined_new": 0,
     "retired_old": 0,
     "verified_new": 0
   },
-  "coverage_candidate_observed_at": "2027-01-01T17:49:56.407423+00:00",
+  "coverage_candidate_observed_at": "2027-01-02T00:23:26.814067+00:00",
   "coverage_candidate_total": 615,
   "cycle": {
-    "prepared_at": "2027-01-01T17:52:24.765708+00:00",
-    "run_id": "53175848822-1",
-    "started_at": "2027-01-01T17:49:21Z",
+    "prepared_at": "2027-01-02T00:25:54.464672+00:00",
+    "run_id": "53222385152-1",
+    "started_at": "2027-01-02T00:23:00Z",
     "trigger": "schedule"
   },
   "donor_inventory": {
@@ -155,11 +155,11 @@
     "new_unique_ips": 6,
     "published_unique_ips": 10
   },
-  "engine_history_observed_at": "2027-01-01T17:49:56.407423+00:00",
+  "engine_history_observed_at": "2027-01-02T00:23:26.814067+00:00",
   "existing_audit": {
     "sampled": 32,
-    "tls_failed": 14,
-    "tls_ok": 18
+    "tls_failed": 16,
+    "tls_ok": 16
   },
   "failover": {
     "promotions": 0,
@@ -1491,6 +1491,29 @@
       "tls_failed": 14,
       "tls_ok": 18,
       "tls_sampled": 32
+    },
+    {
+      "candidate_pairs": 615,
+      "client_checked": 308,
+      "client_excluded_checked": 24,
+      "client_excluded_failed": 24,
+      "client_excluded_ok": 0,
+      "client_failed": 1,
+      "client_ok": 307,
+      "excluded_pairs": 307,
+      "new_quarantined": 0,
+      "records": 308,
+      "security_full": 0,
+      "security_partial": 0,
+      "security_signals_active": 2,
+      "security_signals_current": 0,
+      "security_signals_historical": 0,
+      "security_total": 20,
+      "security_unchecked": 20,
+      "time": "2027-01-02T00:23:26.814067+00:00",
+      "tls_failed": 16,
+      "tls_ok": 16,
+      "tls_sampled": 32
     }
   ],
   "infrastructure": {
@@ -1542,119 +1565,119 @@
   "lifecycle_counts": {
     "active": 10,
     "candidate": 0,
-    "pending_validation": 5,
+    "pending_validation": 6,
     "quarantined": 0,
     "retired": 0,
-    "standby": 5
+    "standby": 4
   },
   "pair_history": [
     {
-      "coverage_percent": 92,
+      "coverage_percent": 93,
       "name": "Gemini / Google AI",
       "ok": 83,
-      "repeated": 62,
+      "repeated": 63,
       "single": 1,
-      "stale": 106,
-      "success_percent": 57,
+      "stale": 107,
+      "success_percent": 56,
       "total": 158,
-      "unknown": 12
+      "unknown": 11
     },
     {
-      "coverage_percent": 92,
+      "coverage_percent": 91,
       "name": "DeepL",
-      "ok": 50,
-      "repeated": 56,
+      "ok": 52,
+      "repeated": 53,
       "single": 0,
-      "stale": 88,
-      "success_percent": 47,
+      "stale": 84,
+      "success_percent": 50,
       "total": 115,
-      "unknown": 9
+      "unknown": 10
     },
     {
       "coverage_percent": 95,
       "name": "ChatGPT / OpenAI",
-      "ok": 60,
+      "ok": 61,
       "repeated": 45,
       "single": 0,
       "stale": 89,
-      "success_percent": 57,
+      "success_percent": 58,
       "total": 111,
-      "unknown": 6
-    },
-    {
-      "coverage_percent": 90,
-      "name": "Claude / Anthropic",
-      "ok": 30,
-      "repeated": 30,
-      "single": 0,
-      "stale": 48,
-      "success_percent": 50,
-      "total": 67,
-      "unknown": 7
-    },
-    {
-      "coverage_percent": 89,
-      "name": "Cursor",
-      "ok": 18,
-      "repeated": 22,
-      "single": 1,
-      "stale": 34,
-      "success_percent": 44,
-      "total": 46,
       "unknown": 5
     },
     {
-      "coverage_percent": 95,
-      "name": "JetBrains AI",
-      "ok": 23,
-      "repeated": 15,
+      "coverage_percent": 96,
+      "name": "Claude / Anthropic",
+      "ok": 30,
+      "repeated": 34,
       "single": 0,
-      "stale": 30,
-      "success_percent": 61,
-      "total": 40,
-      "unknown": 2
-    },
-    {
-      "coverage_percent": 91,
-      "name": "Grok / xAI",
-      "ok": 15,
-      "repeated": 14,
-      "single": 0,
-      "stale": 18,
-      "success_percent": 52,
-      "total": 32,
+      "stale": 49,
+      "success_percent": 47,
+      "total": 67,
       "unknown": 3
     },
     {
-      "coverage_percent": 96,
-      "name": "ElevenLabs",
-      "ok": 10,
+      "coverage_percent": 91,
+      "name": "Cursor",
+      "ok": 18,
+      "repeated": 23,
+      "single": 1,
+      "stale": 35,
+      "success_percent": 43,
+      "total": 46,
+      "unknown": 4
+    },
+    {
+      "coverage_percent": 80,
+      "name": "JetBrains AI",
+      "ok": 19,
       "repeated": 13,
       "single": 0,
-      "stale": 12,
-      "success_percent": 43,
-      "total": 24,
+      "stale": 27,
+      "success_percent": 59,
+      "total": 40,
+      "unknown": 8
+    },
+    {
+      "coverage_percent": 97,
+      "name": "Grok / xAI",
+      "ok": 15,
+      "repeated": 16,
+      "single": 0,
+      "stale": 21,
+      "success_percent": 48,
+      "total": 32,
       "unknown": 1
     },
     {
-      "coverage_percent": 0,
+      "coverage_percent": 92,
+      "name": "ElevenLabs",
+      "ok": 10,
+      "repeated": 12,
+      "single": 0,
+      "stale": 13,
+      "success_percent": 45,
+      "total": 24,
+      "unknown": 2
+    },
+    {
+      "coverage_percent": 83,
       "name": "CapCut",
-      "ok": 0,
-      "repeated": 0,
+      "ok": 3,
+      "repeated": 2,
       "single": 0,
       "stale": 0,
-      "success_percent": null,
+      "success_percent": 60,
       "total": 6,
-      "unknown": 6
+      "unknown": 1
     },
     {
       "coverage_percent": 75,
       "name": "Microsoft Copilot",
-      "ok": 2,
-      "repeated": 1,
+      "ok": 3,
+      "repeated": 0,
       "single": 0,
-      "stale": 0,
-      "success_percent": 67,
+      "stale": 1,
+      "success_percent": 100,
       "total": 4,
       "unknown": 1
     },
@@ -1692,20 +1715,20 @@
       "unknown": 0
     },
     {
-      "coverage_percent": 100,
+      "coverage_percent": 88,
       "name": "Другие сервисы",
-      "ok": 6,
+      "ok": 5,
       "repeated": 2,
       "single": 0,
-      "stale": 1,
-      "success_percent": 75,
+      "stale": 2,
+      "success_percent": 71,
       "total": 8,
-      "unknown": 0
+      "unknown": 1
     }
   ],
   "probe_budget": {
-    "actual_requests": 54,
-    "cache_hits": 12,
+    "actual_requests": 49,
+    "cache_hits": 17,
     "deferred_requests": 0,
     "logical_checks": 66,
     "max_requests": 80
@@ -1722,12 +1745,12 @@
       "status": "unknown"
     },
     "ripestat": {
-      "observed": 4,
+      "observed": 5,
       "requests": 6,
       "rpki_invalid": 0,
-      "rpki_valid": 4,
+      "rpki_valid": 5,
       "status": "partial",
-      "unknown": 2
+      "unknown": 1
     },
     "threatfox": {
       "alerts_current": 0,
@@ -1769,10 +1792,10 @@
   },
   "resilience": {
     "published_pairs": 615,
-    "sampled_pairs": 54,
+    "sampled_pairs": 49,
     "suspected_pairs": 287,
-    "tls_verified_pairs": 28,
-    "unverified_pairs": 26
+    "tls_verified_pairs": 26,
+    "unverified_pairs": 23
   },
   "security_audit": {
     "last_full_attempt": {
@@ -1812,10 +1835,10 @@
         "unknown_fresh": 0
       },
       "ripestat": {
-        "checked_current": 4,
-        "errors": 2,
+        "checked_current": 5,
+        "errors": 1,
         "fresh": 19,
-        "last_success": "2027-01-01T17:51:09.945674+00:00",
+        "last_success": "2027-01-02T00:24:38.177679+00:00",
         "never_checked": 0,
         "published_checked_current": 0,
         "published_fresh": 5,
@@ -1875,7 +1898,7 @@
         "unknown_fresh": 0
       }
     },
-    "time": "2027-01-01T17:51:09.945674+00:00",
+    "time": "2027-01-02T00:24:38.177679+00:00",
     "total": 20
   },
   "security_signals": {
@@ -1883,98 +1906,27 @@
     "http_warnings": 0,
     "reputation_quarantined": 0,
     "rpki_quarantined": 0,
-    "tls_quarantined": 2
+    "tls_quarantined": 0
   },
   "service_ip_matrix": {
     "sampled_groups": 24,
     "services": 12,
-    "tls_ok_groups": 12,
+    "tls_ok_groups": 15,
     "total_groups": 77,
     "unsampled_groups": 53
   },
-  "time": "2027-01-01T17:49:56.407423+00:00",
+  "time": "2027-01-02T00:23:26.814067+00:00",
   "waitlist": {
     "archived_candidates": 704,
     "promoted": 0,
     "quarantined": 0,
-    "total_waiting": 943
+    "total_waiting": 951
   },
   "workflow_schedule": {
     "manual": [],
     "matching": "inferred",
-    "observed_at": "2027-01-01T17:52:25+00:00",
+    "observed_at": "2027-01-02T00:25:54+00:00",
     "slots": [
-      {
-        "completed_at": "2026-12-26T01:57:08+00:00",
-        "conclusion": "success",
-        "delay_seconds": 3260,
-        "match": "inferred",
-        "queued_at": "2026-12-26T01:54:20+00:00",
-        "run_id": "51880350642-1",
-        "scheduled_at": "2026-12-26T01:00:00+00:00",
-        "started_at": "2026-12-26T01:54:20+00:00",
-        "status": "completed"
-      },
-      {
-        "scheduled_at": "2026-12-26T04:00:00+00:00",
-        "status": "missed"
-      },
-      {
-        "completed_at": "2026-12-26T11:53:00+00:00",
-        "conclusion": "success",
-        "delay_seconds": 23330,
-        "match": "event",
-        "queued_at": "2026-12-26T11:43:50+00:00",
-        "run_id": "51942854959-1",
-        "scheduled_at": "2026-12-26T05:15:00+00:00",
-        "started_at": "2026-12-26T11:43:50+00:00",
-        "status": "completed"
-      },
-      {
-        "scheduled_at": "2026-12-26T07:00:00+00:00",
-        "status": "missed"
-      },
-      {
-        "completed_at": "2026-12-26T10:51:35+00:00",
-        "conclusion": "success",
-        "delay_seconds": 2579,
-        "match": "event",
-        "queued_at": "2026-12-26T10:42:59+00:00",
-        "run_id": "51936299999-1",
-        "scheduled_at": "2026-12-26T10:00:00+00:00",
-        "started_at": "2026-12-26T10:42:59+00:00",
-        "status": "completed"
-      },
-      {
-        "scheduled_at": "2026-12-26T13:00:00+00:00",
-        "status": "missed"
-      },
-      {
-        "completed_at": "2026-12-26T18:01:48+00:00",
-        "conclusion": "success",
-        "delay_seconds": 6800,
-        "match": "event",
-        "queued_at": "2026-12-26T17:53:20+00:00",
-        "run_id": "51985626085-1",
-        "scheduled_at": "2026-12-26T16:00:00+00:00",
-        "started_at": "2026-12-26T17:53:20+00:00",
-        "status": "completed"
-      },
-      {
-        "scheduled_at": "2026-12-26T19:00:00+00:00",
-        "status": "missed"
-      },
-      {
-        "completed_at": "2026-12-26T22:35:47+00:00",
-        "conclusion": "success",
-        "delay_seconds": 1960,
-        "match": "event",
-        "queued_at": "2026-12-26T22:32:40+00:00",
-        "run_id": "52018676521-1",
-        "scheduled_at": "2026-12-26T22:00:00+00:00",
-        "started_at": "2026-12-26T22:32:40+00:00",
-        "status": "completed"
-      },
       {
         "scheduled_at": "2026-12-27T01:00:00+00:00",
         "status": "missed"
@@ -2334,20 +2286,63 @@
         "status": "missed"
       },
       {
+        "completed_at": "2027-01-01T17:52:42+00:00",
+        "conclusion": "success",
         "delay_seconds": 6555,
         "match": "event",
         "queued_at": "2027-01-01T17:49:15+00:00",
         "run_id": "53175848822-1",
         "scheduled_at": "2027-01-01T16:00:00+00:00",
         "started_at": "2027-01-01T17:49:15+00:00",
-        "status": "in_progress"
+        "status": "completed"
       },
       {
         "scheduled_at": "2027-01-01T19:00:00+00:00",
+        "status": "missed"
+      },
+      {
+        "delay_seconds": 8574,
+        "match": "event",
+        "queued_at": "2027-01-02T00:22:54+00:00",
+        "run_id": "53222385152-1",
+        "scheduled_at": "2027-01-01T22:00:00+00:00",
+        "started_at": "2027-01-02T00:22:54+00:00",
+        "status": "in_progress"
+      },
+      {
+        "scheduled_at": "2027-01-02T01:00:00+00:00",
         "status": "pending"
       },
       {
-        "scheduled_at": "2027-01-01T22:00:00+00:00",
+        "scheduled_at": "2027-01-02T04:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2027-01-02T05:15:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2027-01-02T07:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2027-01-02T10:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2027-01-02T13:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2027-01-02T16:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2027-01-02T19:00:00+00:00",
+        "status": "pending"
+      },
+      {
+        "scheduled_at": "2027-01-02T22:00:00+00:00",
         "status": "pending"
       }
     ],

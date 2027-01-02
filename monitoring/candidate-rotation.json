@@ -1,10 +1,10 @@
 {
-  "added_pairs": 568,
-  "removed_pairs": 565,
-  "unchanged_pairs": 358,
-  "removed_still_active": 21,
+  "added_pairs": 565,
+  "removed_pairs": 562,
+  "unchanged_pairs": 364,
+  "removed_still_active": 26,
   "removed_with_repeated_failures": 0,
-  "events_dropped": 1130,
+  "events_dropped": 1399,
   "observed_events": 10000,
-  "candidate_transitions": 2
+  "candidate_transitions": 269
 }
